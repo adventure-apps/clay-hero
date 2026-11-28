@@ -461,7 +461,8 @@ const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz
 //   önce (tavan 60, duvar 160): 66/41/21/13/11/11/11 · 19 kart   tavan 50 + duvar 200: 71/50/32/26/26/24/24 · 31 kart
 //   + sayı ×1,5, puan ×0,9 (seçilen): 81/47/30/29/29/29/29 · 41 kart   (puan ×1: 77/57/46/44/44/44/44 · 61 kart, fazla kolay)
 const ADET_KAT=1.5,ADET_PUAN=.9;
-const ADET_BOLGE=.1;   // her yeni bölgede düşman sayısı ayrıca +%10 (Erman, 29 Kas: "bölümler ilerledikçe sayıca daha çok düşman")
+const ADET_BOLGE=.1;
+const CAN_CUBUGU_KAT=9;   // 9 × yürüyen canı: zırhlı (160) ve iri (320) yuvarlananlar; düz yuvarlanan (100) ve seçkin yürüyenler çubuksuz   // her yeni bölgede düşman sayısı ayrıca +%10 (Erman, 29 Kas: "bölümler ilerledikçe sayıca daha çok düşman")
 const METEOR_ARALIK=14;   // 6 → 10 → 14 sn (Erman: "3 ise 5 olsun", sonra "5 ise 7 olsun")
 const sehirNo=d=>Math.floor((d-1)/5)%SEHIR_N;
 const SECKIN={
@@ -704,7 +705,8 @@ function ciz(){
     if(e.el){const sk=SECKIN[e.el];ctx.font=`700 ${Math.max(6,8*s)}px ${FONT}`;const tw=ctx.measureText(sk.ad).width+8;
       ctx.fillStyle='rgba(42,29,24,.85)';ctx.beginPath();ctx.roundRect(e.x-tw/2,by-h/2-20*s,tw,10*s+2,5);ctx.fill();
       ctx.fillStyle=sk.renk;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sk.ad,e.x,by-h/2-15*s+1)}
-    if(e.k==='yuv'||e.k==='boss'||e.el){const bw=Math.max(26,w*.8);
+    // can çubuğu yalnız patronda ve gücü yürüyenin CAN_CUBUGU_KAT katını aşanda (Erman, 29 Kas: çubuklar üst üste, hiçbir şey görünmüyordu)
+    if(e.k==='boss'||e.max/(e.hs*(SEHIRLER[e.si].dusZor||1))>=CAN_CUBUGU_KAT*DUS.yur.can){const bw=Math.max(26,w*.8);
       ctx.fillStyle='rgba(42,29,24,.8)';ctx.beginPath();ctx.roundRect(e.x-bw/2-1,by-h/2-9,bw+2,6,3);ctx.fill();
       ctx.fillStyle='#e9483a';ctx.beginPath();ctx.roundRect(e.x-bw/2,by-h/2-8,bw*Math.max(0,e.can/e.max),4,2);ctx.fill()}
   }
