@@ -102,10 +102,10 @@ const SEHIRLER=[
 const HT={
   // ton: kırmızı kostümün boyanacağı renk tonu (derece); ninja orijinal kırmızı kalır
   simit: {ad:'Simitçi',  kost:'k', sehir:0,renk:'#43a047',koyu:'#1b5e20',ton:125,dmg:13,hiz:1.8, mermi:'simit',  hasarP:3,hizP:2,rol:'BOMBA',menzil:145,menzilP:2,acik:'Kısa menzil, simit bombası: alan hasarı ve geri itme'},
-  sis:   {ad:'Sis Ustası',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'YAVAŞLATMA',menzil:180,menzilP:3,acik:'Yola sis bırakır: içindeki düşmanlar %65 yavaşlar'},
-  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'TEK HEDEF',menzil:255,menzilP:5,acik:'Uzun menzil, en hızlı atış, zırhı deler'},
-  boya:  {ad:'Ressam',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'DELİCİ',menzil:215,menzilP:4,acik:'Düşük hasar, geçtiği herkesi boyar: boyananlar +%25 hasar alır'},
-  simsek:{ad:'Şimşek',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'SEKME',menzil:135,menzilP:1,acik:'Kısa menzil, yıldırım 3+ düşmana seker'},
+  sis:   {ad:'Sis Ustası',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'YAVAŞLATMA',menzil:205,menzilP:3,acik:'Yola sis bırakır: içindeki düşmanlar %65 yavaşlar'},
+  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'TEK HEDEF',menzil:265,menzilP:5,acik:'Uzun menzil, en hızlı atış, zırhı deler'},
+  boya:  {ad:'Ressam',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'DELİCİ',menzil:230,menzilP:4,acik:'Düşük hasar, geçtiği herkesi boyar: boyananlar +%25 hasar alır'},
+  simsek:{ad:'Şimşek',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'SEKME',menzil:180,menzilP:2,acik:'Yıldırım 3+ düşmana seker'},
 };
 const TURLER=Object.keys(HT);
 const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(2.3,l-1)*(S?S.B.dmg[t]:1);
