@@ -548,7 +548,7 @@ function patla(x,y,r,d,itme=0,lv=1,kaynak){   // iri düşman (boss, dev) 3. sev
 const menzilHesap=(t,l)=>HT[t].menzil*(1+(HT[t].menzilArt??.06)*(l-1))*(S?S.B.menzil:1);   // Simitçi: kısa menzil, seviyede az büyür, güçlü vurur (Erman, 29 Kas)
 const menzilde=(sx,sy,e,m)=>Math.hypot(e.cx-sx,e.cy-(sy-26))<=m;
 function onHedef(s){const m=menzilHesap(s.u.t,s.u.l);let b=null;
-  if(s.u.t==='akil'){for(const e of S.dus)if(e.canli&&e.k!=='boss'&&!(e.buyu>0)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.can>b.can))b=e;return b}   // patron büyülenmez; en güçlü düşman seçilir
+  if(s.u.t==='akil'){const pt=S.dus.filter(o=>o.k==='boss'&&o.canli);for(const e of S.dus)if(e.canli&&e.k!=='boss'&&!(e.buyu>0)&&!pt.some(o=>Math.hypot(o.x-e.x,o.y-e.y)<o.boy*boyOlcek(o.y)*.6)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.can>b.can))b=e;return b}   // patron büyülenmez; en güçlü düşman seçilir
   for(const e of S.dus)if(e.canli&&!(e.buyu>0)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.y>b.y))b=e;return b}
 
 function ates(s){
@@ -640,7 +640,7 @@ function guncelle(dt){
       const dx=p.h.cx-p.x,dy=p.h.cy-p.y,dd=Math.hypot(dx,dy);
       if(dd<p.h.r+4||(!p.h.canli&&dd<8)){
         if(p.alan){patla(p.h.cx,p.h.cy,p.alan,p.d,0,1,'alev');S.efekt.push({tip:'halka',x:p.h.x,y:p.h.y,r:p.alan,t:.3,max:.3,renk:'#ff8a3a'})}
-        else if(p.buyu){if(p.h.canli&&!(p.h.buyu>0)){p.h.buyu=p.buyu;p.h.buyuD=p.d;p.h.buyuT=0;S.efekt.push({tip:'yazi',yazi:'CHARMED!',x:p.h.cx,y:p.h.cy-30,vx:0,vy:-30,t:.8,max:.8,renk:'#d2b4ff'})}}
+        else if(p.buyu){if(p.h.canli&&p.h.k!=='boss'&&!(p.h.buyu>0)){p.h.buyu=p.buyu;p.h.buyuD=p.d;p.h.buyuT=0;S.efekt.push({tip:'yazi',yazi:'CHARMED!',x:p.h.cx,y:p.h.cy-30,vx:0,vy:-30,t:.8,max:.8,renk:'#d2b4ff'})}}
         else if(p.h.canli)yarala(p.h,p.d,p.delici,p.kaynak);
         if(p.sis){S.sisler.push({x:p.h.x,y:p.h.y,r:p.sis.r,t:p.sis.t,max:p.sis.t,yk:p.sis.yk});p.h.yavas=1;p.h.yavasK=p.sis.yk}
         p.olu=true}
