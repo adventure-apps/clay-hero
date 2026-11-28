@@ -48,11 +48,12 @@
   // kose: keskin köşeler arası süre; bosluk/tam/dron/cift: çatı boşluğu, tam sıra, gezen dron ve çift sıra olasılığı.
   var SEVIYE = [
     { ad: "Seviye 1", hiz: [1000, 1400], sure: 50, ara: [1150, 900], kose: [13, 17], bosluk: 0.10, tam: 0.10, dron: 0, cift: 0, bos: 0.40 },
-    { ad: "Seviye 2", hiz: [1300, 1750], sure: 60, ara: [1000, 780], kose: [10, 13], bosluk: 0.20, tam: 0.22, dron: 0.14, cift: 0.15, bos: 0.22 },
-    { ad: "Seviye 3", hiz: [1550, 2050], sure: 70, ara: [920, 720], kose: [7.5, 10.5], bosluk: 0.26, tam: 0.28, dron: 0.22, cift: 0.28, bos: 0.12 }];
+    { ad: "Seviye 2", hiz: [1200, 1600], sure: 60, ara: [1080, 860], kose: [10, 13], bosluk: 0.15, tam: 0.18, dron: 0.10, cift: 0.10, bos: 0.30 },   // 29 Kas: kolaylaştırıldı (Erman)
+    { ad: "Seviye 3", hiz: [1400, 1850], sure: 70, ara: [1000, 800], kose: [8.5, 11.5], bosluk: 0.20, tam: 0.22, dron: 0.16, cift: 0.20, bos: 0.20 }];   // 29 Kas: kolaylaştırıldı (Erman)
   // Zıplama ve kayma SÜREYE değil YOLA göre: hız artınca zıplama uzarsa kahraman bir sonraki sıranın üstüne iner (ölçüldü: 3. seviyede
   // deneme oyuncusu 20 denemede 0 kazandı, çarpmaların çoğu havadayken gelen sıradandı). Yükseklik sabit, havada kalınan yol sabit.
-  var ZIPLA_YOL = 620, ZIPLA_YUK = 237, KAY_YOL = 620;
+  // 29 Kas 2026 (Erman: "sıçramayı %15 güçlendir, erken düşüyor" · "kaymayı %5 uzat"): 620 → 713 / 620 → 651. 3. seviyede sıralar en az 720 aralıklı: iniş yine sıradan önce.
+  var ZIPLA_YOL = 713, ZIPLA_YUK = 237, KAY_YOL = 651;
   var KOSE_BOY = 900, KOSE_K = Math.PI / 2 / (KOSE_BOY * 2 / Math.PI), KOSE_PENCERE = 950;   // köşe: çeyrek dönüş; kaydırma bu mesafeden itibaren dönüş sayılır
 
   var D = { ekran: "kapak", oyun: null, seviye: 0, vuru: [] };
