@@ -379,6 +379,7 @@ function teklifYap(ilk){
   out.sort(()=>Math.random()-.5);
   return out.map((o,i)=>({...o,x:62+i*118,y:262,cik:-i*.18}));
 }
+const KART_TAVAN=28;   // yeni kart için gereken puan bu değerden sonra artmaz
 const sehirNo=d=>Math.floor((d-1)/5)%5;
 const SECKIN={
   zirh: {ad:'ZIRHLI',renk:'#9fb3c8',acik:'%50 daha az hasar alır (Ninja deler)'},
@@ -551,7 +552,7 @@ function guncelle(dt){
   S.efekt=S.efekt.filter(f=>f.t>0);
   for(const b of S.simsek)b.t-=dt;S.simsek=S.simsek.filter(b=>b.t>0);
 
-  if(!S.teklif.length&&S.xp>=S.xpGerek){S.xp-=S.xpGerek;S.xpGerek=Math.round(S.xpGerek*1.28+2);S.teklif=teklifYap()}
+  if(!S.teklif.length&&S.xp>=S.xpGerek){S.xp-=S.xpGerek;S.xpGerek=Math.min(KART_TAVAN,Math.round(S.xpGerek*1.28+2));S.teklif=teklifYap()}
   for(const o of S.teklif)o.cik=Math.min(1,o.cik+dt*4);
 }
 
