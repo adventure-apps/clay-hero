@@ -250,7 +250,7 @@ const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 4 s�
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 const derinlik=y=>Math.max(0,Math.min(1,(y-UFUK)/(DUR-UFUK)));
 const boyOlcek=y=>.3+.7*derinlik(y);
-const xYol=(u,y)=>W/2+u*(62+114*Math.pow(derinlik(y),.8));
+const xYol=(u,y)=>W/2+u*(78+98*Math.pow(derinlik(y),.8));   // ufukta biraz daha geniş (Erman, 29 Kas: düşmanlar sağa sola yayılsın)
 
 // ---------- Arka plan (şehir başına) ----------
 let arka=null,arkaSehir=-1;
@@ -496,10 +496,10 @@ function dusmanYap(k,si,hs,el,u,y){
   return{k,kare,el,u,y,can,max:can,hiz,boy,dmg,xp,zirh,si,hs,yavas:0,yavasK:.45,boyali:0,vur:0,canli:true,faz:Math.random()*6,don:0,x:0,cx:0,cy:0,r:0,cagir:3.5};
 }
 function uret(q){
-  const grup=q.k==='boss'?1:1+(Math.random()*3|0),u0=(Math.random()*2-1)*.8;
+  const grup=q.k==='boss'?1:1+(Math.random()*3|0),u0=(Math.random()*2-1)*(q.k==='boss'?.5:.95);   // yolun tamamına yayılır (önce ±0,8)
   for(let i=0;i<grup;i++){
     const qq=i===0?q:S.kuyruk.shift();if(!qq)break;
-    S.dus.push(dusmanYap(qq.k,qq.si,qq.hs,qq.el,Math.max(-1,Math.min(1,u0+(i-1)*.18)),UFUK-i*6));
+    S.dus.push(dusmanYap(qq.k,qq.si,qq.hs,qq.el,Math.max(-.97,Math.min(.97,u0+(i-1)*.3)),UFUK-i*6));
     if(qq.k==='boss')S.sarsinti=.4;
   }
 }
