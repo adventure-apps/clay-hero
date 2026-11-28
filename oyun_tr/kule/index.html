@@ -363,7 +363,7 @@ function gucListesi(){
   });
   L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Sur Onarımı',acik:'Sur +30 can kazanır',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+30)});
   L.push({id:'hiz',nad:'nadir',ikon:'kivilcim',ad:'Hızlı Eller',acik:'Tüm kahramanlar %15 daha hızlı atar',kosul:()=>S.B.hiz<2,uygula:()=>S.B.hiz*=1.15});
-  L.push({id:'menzil',nad:'nadir',ikon:'goz',ad:'Kartal Gözü',acik:'Tüm kahramanların menzili +%15',kosul:()=>S.B.menzil<1.6,uygula:()=>S.B.menzil*=1.15});
+  L.push({id:'menzil',nad:'nadir',ikon:'goz',ad:'Kartal Gözü',acik:'Tüm kahramanların menzili +%5',kosul:()=>S.B.menzil<1.25,uygula:()=>S.B.menzil*=1.05});
   L.push({id:'kalin',nad:'nadir',ikon:'kalp',ad:'Kalın Sur',acik:'En fazla can +30, sur tamamen dolar',kosul:()=>true,uygula:()=>{S.surMax+=30;S.sur=S.surMax}});
   L.push({id:'terfi',nad:'destan',ikon:'yildiz',ad:'Terfi',acik:'Rastgele bir kahraman +1 seviye',kosul:()=>slots.some(s=>s.u&&s.u.l<5&&!HT[s.u.t].nadir),
     uygula:()=>{const a=slots.filter(s=>s.u&&s.u.l<5&&!HT[s.u.t].nadir);const s=a[Math.random()*a.length|0];s.u.l++;s.u.parla=1}});
@@ -577,7 +577,7 @@ function meteorYagdir(){
   for(let i=0;i<S.B.meteor*3;i++){
     const e=hedefler.length?hedefler[Math.random()*hedefler.length|0]:null;
     const tx=e?e.x:30+Math.random()*(W-60),ty=e?e.y-6:UFUK+40+Math.random()*(DUR-UFUK-40);
-    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:20*hs,r:28,itme:0,boy:30,don:0,dhiz:4,dusme:true});
+    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:24*hs,r:28,itme:0,boy:30,don:0,dhiz:4,dusme:true});
   }
   cal('meteor',.6,.3);
 }
