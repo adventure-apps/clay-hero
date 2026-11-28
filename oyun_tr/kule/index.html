@@ -555,7 +555,7 @@ function ates(s){
   if(u.t==='ninja'){            // tek hedef, en hızlı, zırh deler
     const n=(u.l>=3?2:1)+ek;for(let i=0;i<n;i++)S.mermi.push({k:'takip',img:'shuriken',kaynak:'ninja',x:ox+(i-(n-1)/2)*9,y:oy,h,hiz:440,d,boy:15,don:0,dhiz:18,delici:true});
   }else if(u.t==='sis'){        // yola sis bırakır: içindekiler yavaşlar
-    S.mermi.push({k:'takip',img:'sis1',kaynak:'sis',x:ox,y:oy,h,hiz:250,d,boy:30,sis:{r:(26+u.l*5)*(1+.2*ek),t:3+u.l*.4+ek,yk:Math.max(.15,.35-.07*ek)}});
+    S.mermi.push({k:'takip',img:'sis1',kaynak:'sis',x:ox,y:oy,h,hiz:250,d,boy:30,sis:{r:31,t:3+u.l*.4+ek,yk:Math.max(.12,.35-.04*(u.l-1)-.07*ek)}});
   }else if(u.t==='simsek'){     // düşmandan düşmana sırayla seker
     S.sekme.push({x:ox,y:oy,h,kalan:2+u.l+2*ek,d,vurulan:[],t:0});cal('elektrik',.35,.15);
   }else if(u.t==='simit'){      // bomba: kavisli atış, alan hasarı, geri itme
@@ -694,7 +694,7 @@ function ciz(){
   if(S.surukle&&!(S.surukle.teklif&&S.surukle.teklif.tur==='guc')){const d=S.surukle,hs=hedefSlot(d);
     if(hs){const t=d.teklif?d.t:d.u.t,l=d.teklif?1:d.u.l,ok=birakilir(d,hs);if(ok)menzilCiz(hs.x,hs.y,t,ok==='birlestir'?hs.u.l+1:l,.9)}}
   // sis alanları
-  for(const p of S.sisler){ctx.globalAlpha=Math.min(1,p.t/p.max*1.5)*.75;resim(IMG.sis1,p.x,p.y-4,p.r*2.4,p.r*.95);ctx.globalAlpha=1}
+  for(const p of S.sisler){ctx.globalAlpha=Math.min(1,p.t/p.max*1.5)*.3;resim(IMG.sis1,p.x,p.y-4,p.r*2.4,p.r*.95);ctx.globalAlpha=1}
   // düşmanlar (uzaktan yakına)
   const sira=[...S.dus].sort((a,b)=>a.y-b.y);
   for(const e of sira){
@@ -706,8 +706,8 @@ function ciz(){
     const by=e.y-h/2-e.ucus+(e.k==='yur'?Math.abs(Math.sin(e.faz*8))*-2*s:0);
     resim(img,e.x,by,w,h,false,e.k==='yuv'?e.don:0);
     if(e.vur>0&&img){ctx.globalAlpha=.75;resim(beyazAl(img),e.x,by,w,h,false,e.k==='yuv'?e.don:0);ctx.globalAlpha=1}
-    if((e.yavas>0||S.donma>0)&&img){ctx.globalAlpha=.45;resim(maviAl(img),e.x,by,w,h,false,e.k==='yuv'?e.don:0);ctx.globalAlpha=1}
-    if(e.yavas>0&&IMG.sis1){ctx.globalAlpha=.6;resim(IMG.sis1,e.x,e.y-h*.12,w*1.3,w*.5);ctx.globalAlpha=1}
+    if((e.yavas>0||S.donma>0)&&img){ctx.globalAlpha=.3;resim(maviAl(img),e.x,by,w,h,false,e.k==='yuv'?e.don:0);ctx.globalAlpha=1}
+    if(e.yavas>0&&IMG.sis1){ctx.globalAlpha=.18;resim(IMG.sis1,e.x,e.y-h*.12,w*1.3,w*.5);ctx.globalAlpha=1}
     if(e.boyali>0&&IMG.dalga){ctx.globalAlpha=.5;resim(IMG.dalga,e.x,by+h*.1,w*.7,w*.6);ctx.globalAlpha=1}
     if(e.buyu>0){const r=Math.max(w,h)*.62,dn=S.t*2.5;ctx.save();ctx.globalAlpha=Math.min(1,e.buyu*2)*.9;ctx.strokeStyle='#b98cff';ctx.shadowColor='#8e5bd6';ctx.shadowBlur=10;ctx.lineWidth=3;ctx.setLineDash([7,5]);ctx.lineDashOffset=-dn*10;   // büyü çemberi
       ctx.beginPath();ctx.ellipse(e.x,by,r,r*.9,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(185,140,255,.18)';ctx.fill();ctx.restore();
