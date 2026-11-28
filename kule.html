@@ -463,7 +463,7 @@ function ates(s){
     S.mermi.push({k:'kavis',img:'simit',x:ox,y:oy,sx:ox,sy:oy,tx:xYol(h.u,ty),ty:ty-h.boy*boyOlcek(ty)*.4,p:0,sure:.6,d,r:(30+u.l*7)*(1+.4*ek),itme:10+u.l*3,boy:22,don:0,dhiz:9});
   }else if(u.t==='boya'){       // deler geçer, boyanan düşman fazla hasar alır
     const a=Math.atan2(h.cy-oy,h.cx-ox);
-    S.mermi.push({k:'cizgi',img:'dalga',x:ox,y:oy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,a,omur:2.4,d:d*(1+.25*ek),r:20+u.l*3+ek*6,boy:(40+u.l*4)*(1+.2*ek),vurulan:new Set()});
+    S.mermi.push({k:'cizgi',img:'dalga',x:ox,y:oy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,a,omur:2.4,d:d*(1+.25*ek),r:(20+u.l*3+ek*6)*.8,boy:(40+u.l*4)*(1+.2*ek)*.8,vurulan:new Set()});
   }
   return true;
 }
