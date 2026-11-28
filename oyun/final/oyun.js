@@ -191,9 +191,14 @@
       }
     }
   }
+  function bonusAc(y) {   // bonus: Kule Bekçileri (bonus_bagla.py)
+    try { localStorage.setItem("ch_bonus_kule", "1"); } catch (e) {}
+    $("sonucBaslik").textContent = 'Congratulations, you finished the game!'; $("sonucYazi").textContent = "★".repeat(y) + "☆".repeat(3 - y) + "   " + 'Zorgo is beaten and Istanbul is safe. A new game is unlocked: Tower Guardians! Play it now, or continue the story.';
+    $("bonus").style.display = "";
+  }
   function yildiz(n) { return n <= 3 ? 3 : n === 4 ? 2 : 1; }
   function bitir(kazandi) {
-    var o = D.oyun; o.durum = "bitti"; muzik(false);
+    var o = D.oyun; o.durum = "bitti"; muzik(false); $("bonus").style.display = "none";
     if (kazandi) {
       if (window.HK) HK.bitir("final");
       var yeni = rekorYaz(o.atilan), y = yildiz(o.atilan);
@@ -201,7 +206,7 @@
       $("sonucYazi").textContent = "★".repeat(y) + "☆".repeat(3 - y) + "   Zorgo is beaten and Istanbul is safe. " + (yeni ? "New record!" : "Your record: " + rekorOku() + " simits.") + " But wait! Zorgo's giant caterpillar is coming for you…";
       D.sonraki = D.seviye < 4; $("devam").textContent = D.sonraki ? "Next level ▶" : "▶ Continue";
       if (D.sonraki) { $("sonucBaslik").textContent = "Level " + (D.seviye + 1) + " complete!"; $("sonucYazi").textContent = "★".repeat(y) + "☆".repeat(3 - y) + "   You used " + o.atilan + (o.atilan === 1 ? " simit" : " simits") + ". The next tower is bigger!"; }
-      else { D.seviye = 0; seviyeYaz(); }
+      else { D.seviye = 0; seviyeYaz(); bonusAc(y); }
       try { localStorage.setItem("ch_final", "1"); } catch (e) {}
     } else {
       $("sonucBaslik").textContent = "Out of simits!";

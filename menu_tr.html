@@ -33,7 +33,7 @@
   #degis { font-size: clamp(16px, 2vw, 22px); padding: 10px 24px; background-color: #6a55d8; margin-left: 12px; border-width: 4px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
   .satir { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
   h2 { margin: 6px 0 0; font-size: clamp(18px, 2.4vw, 26px); color: #ffd23a; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.4); }
-  #gorevler { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; animation: pop .5s .16s ease-out both; }
+  #gorevler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; animation: pop .5s .16s ease-out both; }
   .kart { position: relative; display: block; text-decoration: none; color: #fff; border-radius: 26px; overflow: hidden; border: 5px solid #fff; aspect-ratio: 3 / 4;
     background-size: cover; background-position: center; box-shadow: 0 8px 0 rgba(0,0,0,.35); }
   .kart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,12,50,0) 35%, rgba(20,12,50,.92) 78%); }
@@ -43,6 +43,8 @@
   .kart .yazi { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 10px 12px 12px; }
   .kart b { display: block; font-size: clamp(14px, 1.7vw, 19px); line-height: 1.15; }
   .kart span { display: block; font-size: clamp(11px, 1.2vw, 13px); color: #d9d1f7; margin-top: 4px; }
+  .kart.kilitli { cursor: default; filter: grayscale(.85) brightness(.75); }
+  .kart.bonus .no { width: auto; padding: 0 10px; border-radius: 19px; font-size: 14px; background: #ff5a4d; color: #fff; }
   .kart img { position: absolute; left: 50%; top: 34%; width: 62%; transform: translate(-50%, -50%); }
   #uygulama { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; min-height: 28px; color: #d9d1f7; font-size: 15px; }
   #uygKur, #uygTamam { font: inherit; font-weight: 900; color: #fff; background: #2fb86a; border: 3px solid #fff; border-radius: 24px; padding: 8px 18px; min-height: 44px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
@@ -102,6 +104,16 @@
     if (g[5]) h += '<img src="' + g[5] + '" alt="">';
     a.innerHTML = h + '<div class="yazi"><b>' + g[1] + "</b><span>" + g[2] + "</span></div>"; $("gorevler").appendChild(a);
   });
+  // Bonus oyun (bonus_bagla.py): ana oyun bitince (beşinci kule yıkılınca) açılır
+  var bonusAcik = false; try { bonusAcik = localStorage.getItem("ch_bonus_kule") === "1"; } catch (e) {}
+  var B = ["kule", "Kule Bekçileri", "Bonus oyun · kule savunma", "oyun_tr/kule/index.html", "oyun_tr/varlik/arka_l.jpg", "oyun_tr/varlik/kral.png", "🔒 Oyunu bitirince açılır"];
+  (function () {
+    var a = document.createElement("a"); a.className = "kart bonus" + (bonusAcik ? "" : " kilitli"); a.href = bonusAcik ? B[3] : "#";
+    if (!bonusAcik) a.addEventListener("click", function (e) { e.preventDefault(); });
+    a.style.backgroundImage = "url(" + B[4] + ")";
+    var h = '<div class="no">BONUS</div>' + (bonusAcik && oyn[B[0]] ? '<div class="tik">oynandı</div>' : "") + '<img src="' + B[5] + '" alt="">';
+    a.innerHTML = h + '<div class="yazi"><b>' + B[1] + "</b><span>" + (bonusAcik ? B[2] : B[6]) + "</span></div>"; $("gorevler").appendChild(a);
+  })();
   $("oyna").addEventListener("click", function () { location.href = "oyun_tr/index.html"; });
   $("degis").addEventListener("click", function () { location.href = "index_tr.html?edit=1"; });
   var kapali = false; try { kapali = localStorage.getItem("ch_ses") === "0"; } catch (e) {}
