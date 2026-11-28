@@ -106,14 +106,17 @@
     a.innerHTML = h + '<div class="yazi"><b>' + g[1] + "</b><span>" + g[2] + "</span></div>"; $("gorevler").appendChild(a);
   });
   // Bonus oyun (bonus_bagla.py): ana oyun bitince (beşinci kule yıkılınca) açılır
-  var bonusAcik = false; try { bonusAcik = localStorage.getItem("ch_bonus_kule") === "1"; } catch (e) {}
+  // 29 Kas 2026 (Erman): sitede (bağlantıyla açılınca) bonus her zaman açık; uygulamalarda (iOS clayhero:, Android appassets) ana oyun bitince açılır
+  var uygulamada = location.protocol === "clayhero:" || location.hostname === "appassets.androidplatform.net";
+  var bonusKazanildi = false; try { bonusKazanildi = localStorage.getItem("ch_bonus_kule") === "1"; } catch (e) {}
+  var bonusAcik = bonusKazanildi || !uygulamada;
   var B = ["kule", "Tower Guardians", "Bonus game · tower defense", "oyun/kule/index.html", "oyun/varlik/arka_l.jpg", "oyun/varlik/kral.png", "🔒 Finish the game to unlock"];
   (function () {
     var a = document.createElement("a"); a.className = "kart bonus" + (bonusAcik ? "" : " kilitli"); a.href = bonusAcik ? B[3] : "#";
     if (!bonusAcik) a.addEventListener("click", function (e) { e.preventDefault(); });
     a.style.backgroundImage = "url(" + B[4] + ")";
     var h = '<div class="no">BONUS</div>' + (bonusAcik && oyn[B[0]] ? '<div class="tik">played</div>' : "") + '<img src="' + B[5] + '" alt="">';
-    if (bonusAcik) h = '<div class="acildi">🔓 UNLOCKED</div>' + h;   // kırmızı açıldı işareti (Erman, 29 Kas)
+    if (bonusKazanildi) h = '<div class="acildi">🔓 UNLOCKED</div>' + h;   // rozet yalnız oyunu bitirene   // kırmızı açıldı işareti (Erman, 29 Kas)
     a.innerHTML = h + '<div class="yazi"><b>' + B[1] + "</b><span>" + (bonusAcik ? B[2] : B[6]) + "</span></div>"; $("gorevler").appendChild(a);
   })();
   $("oyna").addEventListener("click", function () { location.href = "oyun/index.html"; });
