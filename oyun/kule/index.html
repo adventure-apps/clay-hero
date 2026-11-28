@@ -123,8 +123,8 @@ const SEHIRLER=[
   {ad:'Istanbul',arka:'arka.jpg',  yur:['yur1','yur2'],    uc:['uc1','uc2'],    yuv:'meteor',boss:'kral',    bossAd:'The Meteor King'},
   {ad:'London',  arka:'arka_l.jpg',yur:['l_yur1','l_yur2'],uc:['l_uc1','l_uc2'],yuv:'l_yuv', boss:'kont',    bossAd:'The Fog Count'},
   {ad:'Tokyo',   arka:'arka_t.jpg',yur:['t_yur1','t_yur2'],uc:['t_uc1','t_uc2'],yuv:'t_yuv', boss:'ejder',   bossAd:'The Neon Dragon'},
-  {ad:'Paris',   arka:'arka_p.jpg',yur:['p_yur1','p_yur2'],uc:['p_uc1','p_uc2'],yuv:'p_yuv', boss:'ressam',  bossAd:'The Shadow Painter'},
-  {ad:'Los Angeles',arka:'arka_a.jpg',yur:['a_yur1','a_yur2'],uc:['a_uc1','a_uc2'],yuv:'a_yuv',boss:'yonetmen',bossAd:'The Director'},
+  {ad:'Paris',   arka:'arka_p.jpg',yur:['p_yur1','p_yur2'],uc:['p_uc1','p_uc2'],yuv:'p_yuv', boss:'ressam',  bossAd:'The Shadow Painter',bossZor:1.2},
+  {ad:'Los Angeles',arka:'arka_a.jpg',yur:['a_yur1','a_yur2'],uc:['a_uc1','a_uc2'],yuv:'a_yuv',boss:'yonetmen',bossAd:'The Director',bossZor:1.2},
   // 6. ve 7. bölge: ana oyunun son iki durağı (Uzaylı Tırtıl, Gezegenden Kaçış). Erman, 29 Kas: "gittikçe zorlaşsın, o oyunlar son 2 şehir".
   // Görseller o oyunların klasöründen ('/' içeren ad = oyun/<ad>.png). Arka dikey bir görsel: kirp ile ilgili dilim alınır (kaynak 720x1290).
   {ad:'Candy Planet',arka:'../kacis/varlik/arka.jpg',kirp:[0,470,720,402],zor:2,yur:['tirtil/varlik/j_ayi','tirtil/varlik/top_mor'],uc:['tirtil/varlik/ufo','kacis/varlik/u_kanat'],yuv:'tirtil/varlik/j_yumurta',boss:'tirtil/varlik/bas',bossAd:'The Alien Caterpillar'},
@@ -473,7 +473,7 @@ function dalgaBasla(){
   if(S.dalga>0&&S.sur<S.surMax){const o=Math.min(10,S.surMax-S.sur);S.sur+=o;S.efekt.push({tip:'yazi',yazi:'Wall +'+Math.round(o),x:W/2,y:HUD_Y-14,vx:0,vy:-25,t:1.2,max:1.2,renk:'#9be36d'})}
   S.dalga++;const si=sehirNo(S.dalga),tur=Math.floor((S.dalga-1)/TUR_DALGA),bolum=(S.dalga-1)%5+1;
   if(si!==arkaSehir){arka=arkaKur(si);arkaSehir=si;if(S.dalga>1)konfetiPatla(W/2,150,30)}
-  const hs=Math.pow(1.15,S.dalga-1)*(1+tur*.6)*(SEHIRLER[si].zor||1);   // gezegenler: ek zorluk (zor)
+  const hs=Math.pow(1.15,S.dalga-1)*(1+tur*.6)*(SEHIRLER[si].zor||1)*(bolum===5?SEHIRLER[si].bossZor||1:1);   // gezegenler: ek zorluk (zor); Paris ve LA'nın patron dalgası +%20 (bossZor, Erman 29 Kas)
   const n=Math.round((5+S.dalga*3)*ADET_KAT*(1+ADET_BOLGE*si)),ep=S.dalga>=4?Math.min(.4,(S.dalga-3)*.03):0;
   for(let i=0;i<n;i++){
     let k='yur',r=Math.random();if(S.dalga>=2&&r<.3)k='uc';else if(S.dalga>=2&&r>.87-S.dalga*.004)k='yuv';
