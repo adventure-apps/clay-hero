@@ -822,7 +822,7 @@ function hudCiz(){
     resim(IMG[ikon],28,y,24,24);ctx.textAlign='center';yaziKontur(ctx,yazi,46+(W-62)/2,y+.5,10);
   };
   bar('kalp',HUD_Y+20,S.sur/S.surMax,S.sur/S.surMax>.3?'#6cc04a':'#e9483a','WALL '+Math.ceil(S.sur)+' / '+S.surMax);
-  bar('yildiz',HUD_Y+46,Math.min(1,S.xp/S.xpGerek),'#f39a2b',S.teklif.length?'CARD READY':'NEW CARD '+S.xp+' / '+S.xpGerek);
+  bar('yildiz',HUD_Y+46,Math.min(1,S.xp/S.xpGerek),'#f39a2b',S.teklif.length?'CARD READY':'NEW CARD '+Math.floor(S.xp)+' / '+S.xpGerek);
   if(S.afis){const a=S.afis;ctx.globalAlpha=Math.min(1,a.t*1.5);ctx.textAlign='center';
     yaziKontur(ctx,a.ust,W/2,108,a.zafer?26:32,a.zafer?'#9be36d':'#ffd27a');
     yaziKontur(ctx,a.alt,W/2,140,16,a.boss?'#ff8a6a':'#fff');ctx.globalAlpha=1}
