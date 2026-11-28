@@ -229,8 +229,9 @@ function yaziKontur(g,t,x,y,boy,renk='#fff',kontur='#2a1d18',agirlik=700){
 }
 
 // ================= Düzen =================
-const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,GX=(W-5*CELL)/2,GY=388,SUR_Y=504,HUD_Y=574;
-const slots=[];for(let r=0;r<2;r++)for(let c=0;c<5;c++)slots.push({x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
+const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=4,GX=(W-SUTUN*CELL)/2,GY=388,SUR_Y=504,HUD_Y=574;
+const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 4 sütun: alt sıra boş kalıyordu (Erman, 29 Kas)
+  {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 const derinlik=y=>Math.max(0,Math.min(1,(y-UFUK)/(DUR-UFUK)));
 const boyOlcek=y=>.3+.7*derinlik(y);
 const xYol=(u,y)=>W/2+u*(62+114*Math.pow(derinlik(y),.8));
@@ -431,7 +432,7 @@ function teklifYap(ilk){
 }
 const KART_TAVAN=60;   // yeni kart için gereken puan bu değerden sonra artmaz. 29 Kas ölçümü (otomatik oyuncu, 40 oyun, İstanbul/Londra/Tokyo/Paris/hepsi):
                        // tavan 22: 29/26/26/26/26 (Tokyo'yu geçen her şeyi kazanıyor) · 40: 32/25/21/21/21 · 60: 34/25/14/13/12 · tavansız: 35/26/13/7/3
-const METEOR_ARALIK=10;   // 6 sn çok sıktı (Erman: "3 ise 5 olsun" → 6×5/3)
+const METEOR_ARALIK=14;   // 6 → 10 → 14 sn (Erman: "3 ise 5 olsun", sonra "5 ise 7 olsun")
 const sehirNo=d=>Math.floor((d-1)/5)%SEHIR_N;
 const SECKIN={
   zirh: {ad:'ARMORED',renk:'#9fb3c8',acik:'Takes 50% less damage (Ninja pierces)'},
@@ -523,12 +524,12 @@ function ates(s){
   return true;
 }
 function meteorYagdir(){
-  // 29 Kas (Erman): meteor 6 değil 10 saniyede bir düşer (METEOR_ARALIK); hasar düşman canıyla aynı hızda büyür (1.2 değil 1.15), meteor 7 hasar (yürüyen canavar canı 16: tek meteor öldürmez), seviye başına 2 meteor, alan 28 (Erman: gelince herkesi öldürüyor)
+  // 29 Kas (Erman): meteor 6 değil 10 saniyede bir düşer (METEOR_ARALIK); hasar düşman canıyla aynı hızda büyür (1.2 değil 1.15), meteor güçlü kalır (20 hasar, seviye başına 3) ama seyrek gelir: 14 sn (Erman: "5 saniyede bir geliyorsa 7")
   const hs=Math.pow(1.15,Math.max(0,S.dalga-1)),hedefler=S.dus.filter(e=>e.canli&&e.y>UFUK);
-  for(let i=0;i<S.B.meteor*2;i++){
+  for(let i=0;i<S.B.meteor*3;i++){
     const e=hedefler.length?hedefler[Math.random()*hedefler.length|0]:null;
     const tx=e?e.x:30+Math.random()*(W-60),ty=e?e.y-6:UFUK+40+Math.random()*(DUR-UFUK-40);
-    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:7*hs,r:28,itme:0,boy:30,don:0,dhiz:4,dusme:true});
+    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:20*hs,r:28,itme:0,boy:30,don:0,dhiz:4,dusme:true});
   }
   cal('meteor',.6,.3);
 }
@@ -704,7 +705,7 @@ function ciz(){
 function ipucuCiz(){
   const T=S.teklif.filter(o=>o.cik>.9),bos=slots.find(s=>!s.u),sahadaki=slots.filter(s=>s.u);let yazi='Drag a hero onto the grid, tap a power card',el=null,hedef=null;
   const es=T.map(o=>o.tur==='kahraman'?[o,slots.find(s=>s.u&&s.u.t===o.t&&s.u.l===1)]:null).find(x=>x&&x[1]);
-  if(!IPUCU.koy&&!sahadaki.length){const o=T.find(o=>o.tur==='kahraman');if(o&&bos){el=o;hedef=slots[2];yazi='Hold the card, drop it on a square below'}}
+  if(!IPUCU.koy&&!sahadaki.length){const o=T.find(o=>o.tur==='kahraman');if(o&&bos){el=o;hedef=slots[1];yazi='Hold the card, drop it on a square below'}}
   else if(!IPUCU.birlestir&&es){el=es[0];hedef=es[1];yazi='Drop the same hero on top: they merge and get stronger!'}
   else if(!IPUCU.guc){const o=T.find(o=>o.tur==='guc');if(o){el=o;yazi='Tap the power card: it works right away'}}
   ctx.textAlign='center';ctx.textBaseline='middle';yaziKontur(ctx,yazi,W/2,184,yazi.length>40?11:12.5);
