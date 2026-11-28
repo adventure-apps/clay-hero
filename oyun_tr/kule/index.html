@@ -559,7 +559,7 @@ function ates(s){
   if(u.t==='ninja'){            // tek hedef, en hızlı, zırh deler
     const n=(u.l>=3?2:1)+ek;for(let i=0;i<n;i++)S.mermi.push({k:'takip',img:'shuriken',kaynak:'ninja',x:ox+(i-(n-1)/2)*9,y:oy,h,hiz:440,d,boy:15,don:0,dhiz:18,delici:true});
   }else if(u.t==='sis'){        // yola sis bırakır: içindekiler yavaşlar
-    S.mermi.push({k:'takip',img:'sis1',kaynak:'sis',x:ox,y:oy,h,hiz:250,d,boy:30,sis:{r:31,t:3+u.l*.4+ek,yk:Math.max(.12,.35-.04*(u.l-1)-.07*ek)}});
+    S.mermi.push({k:'takip',img:'sis1',kaynak:'sis',x:ox,y:oy,h,hiz:250,d,boy:30,sis:{r:31,t:3+u.l*.4+ek,yk:Math.max(.3,.35-.02*(u.l-1)-.02*ek)}});
   }else if(u.t==='simsek'){     // düşmandan düşmana sırayla seker
     S.sekme.push({x:ox,y:oy,h,kalan:2+u.l+2*ek,d,vurulan:[],t:0});cal('elektrik',.35,.15);
   }else if(u.t==='simit'){      // bomba: kavisli atış, alan hasarı, geri itme
