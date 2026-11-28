@@ -361,10 +361,10 @@ function gucListesi(){
     L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Power',acik:HT[t].ad+' damage +30%',kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=1.3});
     L.push({id:'ozel_'+t,nad:'nadir',tur:t,ikon:HT[t].mermi,ad:OZEL[t].ad,acik:OZEL[t].acik,kosul:()=>sahada(t)&&S.B.ek[t]<3,uygula:()=>S.B.ek[t]++});
   });
-  L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Wall Repair',acik:'The wall gets +30 health',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+30)});
+  L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Wall Repair',acik:'The wall gets +100 health',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+100)});
   L.push({id:'hiz',nad:'nadir',ikon:'kivilcim',ad:'Quick Hands',acik:'All heroes throw 15% faster',kosul:()=>S.B.hiz<2,uygula:()=>S.B.hiz*=1.15});
   L.push({id:'menzil',nad:'nadir',ikon:'goz',ad:'Eagle Eye',acik:'All heroes get +5% range',kosul:()=>S.B.menzil<1.25,uygula:()=>S.B.menzil*=1.05});
-  L.push({id:'kalin',nad:'nadir',ikon:'kalp',ad:'Thick Wall',acik:'Max health +30, the wall is fully repaired',kosul:()=>true,uygula:()=>{S.surMax+=30;S.sur=S.surMax}});
+  L.push({id:'kalin',nad:'nadir',ikon:'kalp',ad:'Thick Wall',acik:'Max health +100, the wall is fully repaired',kosul:()=>true,uygula:()=>{S.surMax+=100;S.sur=S.surMax}});
   L.push({id:'terfi',nad:'destan',ikon:'yildiz',ad:'Promotion',acik:'A random hero gets +1 level',kosul:()=>slots.some(s=>s.u&&s.u.l<5&&!HT[s.u.t].nadir),
     uygula:()=>{const a=slots.filter(s=>s.u&&s.u.l<5&&!HT[s.u.t].nadir);const s=a[Math.random()*a.length|0];s.u.l++;s.u.parla=1}});
   L.push({id:'kritik',nad:'destan',ikon:'kivilcim',ad:'Critical Hit',acik:'15% chance of 3x damage',kosul:()=>S.B.kritik<.45,uygula:()=>S.B.kritik+=.15});

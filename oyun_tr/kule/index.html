@@ -361,10 +361,10 @@ function gucListesi(){
     L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Gücü',acik:HT[t].ad+' hasarı +%30',kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=1.3});
     L.push({id:'ozel_'+t,nad:'nadir',tur:t,ikon:HT[t].mermi,ad:OZEL[t].ad,acik:OZEL[t].acik,kosul:()=>sahada(t)&&S.B.ek[t]<3,uygula:()=>S.B.ek[t]++});
   });
-  L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Sur Onarımı',acik:'Sur +30 can kazanır',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+30)});
+  L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Sur Onarımı',acik:'Sur +100 can kazanır',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+100)});
   L.push({id:'hiz',nad:'nadir',ikon:'kivilcim',ad:'Hızlı Eller',acik:'Tüm kahramanlar %15 daha hızlı atar',kosul:()=>S.B.hiz<2,uygula:()=>S.B.hiz*=1.15});
   L.push({id:'menzil',nad:'nadir',ikon:'goz',ad:'Kartal Gözü',acik:'Tüm kahramanların menzili +%5',kosul:()=>S.B.menzil<1.25,uygula:()=>S.B.menzil*=1.05});
-  L.push({id:'kalin',nad:'nadir',ikon:'kalp',ad:'Kalın Sur',acik:'En fazla can +30, sur tamamen dolar',kosul:()=>true,uygula:()=>{S.surMax+=30;S.sur=S.surMax}});
+  L.push({id:'kalin',nad:'nadir',ikon:'kalp',ad:'Kalın Sur',acik:'En fazla can +100, sur tamamen dolar',kosul:()=>true,uygula:()=>{S.surMax+=100;S.sur=S.surMax}});
   L.push({id:'terfi',nad:'destan',ikon:'yildiz',ad:'Terfi',acik:'Rastgele bir kahraman +1 seviye',kosul:()=>slots.some(s=>s.u&&s.u.l<5&&!HT[s.u.t].nadir),
     uygula:()=>{const a=slots.filter(s=>s.u&&s.u.l<5&&!HT[s.u.t].nadir);const s=a[Math.random()*a.length|0];s.u.l++;s.u.parla=1}});
   L.push({id:'kritik',nad:'destan',ikon:'kivilcim',ad:'Kritik Vuruş',acik:'Atışlar %15 ihtimalle 3 kat hasar',kosul:()=>S.B.kritik<.45,uygula:()=>S.B.kritik+=.15});
