@@ -160,6 +160,15 @@ function boyaDegis(img,ton,parlak=1){
 
 const IMG={};
 function yukle(ad,src){return new Promise(res=>{const i=new Image();i.onload=()=>{IMG[ad]=i;res(i)};i.onerror=()=>{console.warn('yüklenemedi',src);res(null)};i.src=src})}
+// Kartal Gözü kartının simgesi: hamur göz (canvas'ta çizilir). Yıldız yalnız seviye veren Terfi'de kalsın (Erman, 29 Kas: yıldızlı kartı seçti, seviye atlamadı)
+IMG.goz=(()=>{const c=document.createElement('canvas');c.width=96;c.height=64;const g=c.getContext('2d');
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(49,36,42,24,0,0,7);g.fill();
+  let r=g.createRadialGradient(40,24,4,48,32,44);r.addColorStop(0,'#ffffff');r.addColorStop(1,'#d9d4cc');g.fillStyle=r;g.beginPath();g.ellipse(48,32,42,24,0,0,7);g.fill();
+  g.lineWidth=3;g.strokeStyle='#6b5a48';g.stroke();
+  r=g.createRadialGradient(44,28,2,48,32,17);r.addColorStop(0,'#ffd36a');r.addColorStop(1,'#c47a12');g.fillStyle=r;g.beginPath();g.arc(48,32,17,0,7);g.fill();
+  g.fillStyle='#1b1410';g.beginPath();g.arc(48,32,8,0,7);g.fill();
+  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(43,26,4,0,7);g.fill();
+  return c})();
 const ORTAK=['bariyer','shuriken','simit','sis1','dalga','simsek','yildiz','kalp','kivilcim'];
 SEHIRLER.forEach(s=>ORTAK.push(...s.yur,...s.uc,s.yuv,s.boss));
 const SEHIR_N=SEHIRLER.length,TUR_DALGA=5*SEHIR_N;   // bir tur: her bölgede 5 dalga
@@ -333,7 +342,7 @@ function gucListesi(){
   });
   L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Sur Onarımı',acik:'Sur +30 can kazanır',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+30)});
   L.push({id:'hiz',nad:'nadir',ikon:'kivilcim',ad:'Hızlı Eller',acik:'Tüm kahramanlar %15 daha hızlı atar',kosul:()=>S.B.hiz<2,uygula:()=>S.B.hiz*=1.15});
-  L.push({id:'menzil',nad:'nadir',ikon:'yildiz',ad:'Kartal Gözü',acik:'Tüm kahramanların menzili +%15',kosul:()=>S.B.menzil<1.6,uygula:()=>S.B.menzil*=1.15});
+  L.push({id:'menzil',nad:'nadir',ikon:'goz',ad:'Kartal Gözü',acik:'Tüm kahramanların menzili +%15',kosul:()=>S.B.menzil<1.6,uygula:()=>S.B.menzil*=1.15});
   L.push({id:'kalin',nad:'nadir',ikon:'kalp',ad:'Kalın Sur',acik:'En fazla can +30, sur tamamen dolar',kosul:()=>true,uygula:()=>{S.surMax+=30;S.sur=S.surMax}});
   L.push({id:'terfi',nad:'destan',ikon:'yildiz',ad:'Terfi',acik:'Rastgele bir kahraman +1 seviye',kosul:()=>slots.some(s=>s.u&&s.u.l<5),
     uygula:()=>{const a=slots.filter(s=>s.u&&s.u.l<5);const s=a[Math.random()*a.length|0];s.u.l++;s.u.parla=1}});
@@ -514,12 +523,12 @@ function ates(s){
   return true;
 }
 function meteorYagdir(){
-  // 29 Kas (Erman): meteor 6 değil 10 saniyede bir düşer (METEOR_ARALIK); hasar düşman canıyla aynı hızda büyür (1.2 değil 1.15), meteor 20 hasar / 28 alan (30/34'tü)
+  // 29 Kas (Erman): meteor 6 değil 10 saniyede bir düşer (METEOR_ARALIK); hasar düşman canıyla aynı hızda büyür (1.2 değil 1.15), meteor 7 hasar (yürüyen canavar canı 16: tek meteor öldürmez), seviye başına 2 meteor, alan 28 (Erman: gelince herkesi öldürüyor)
   const hs=Math.pow(1.15,Math.max(0,S.dalga-1)),hedefler=S.dus.filter(e=>e.canli&&e.y>UFUK);
-  for(let i=0;i<S.B.meteor*3;i++){
+  for(let i=0;i<S.B.meteor*2;i++){
     const e=hedefler.length?hedefler[Math.random()*hedefler.length|0]:null;
     const tx=e?e.x:30+Math.random()*(W-60),ty=e?e.y-6:UFUK+40+Math.random()*(DUR-UFUK-40);
-    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:20*hs,r:28,itme:0,boy:30,don:0,dhiz:4,dusme:true});
+    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:7*hs,r:28,itme:0,boy:30,don:0,dhiz:4,dusme:true});
   }
   cal('meteor',.6,.3);
 }
