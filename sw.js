@@ -1,7 +1,7 @@
 /* Clay Hero: çevrimdışı katman. SURUM satırını oyun_kaynak/uygulama_bagla.py yazar; elle değiştirme.
    Kural: sayfa ve kod ÖNCE internetten (yeni sürüm hemen gelsin), olmazsa kayıttan; görsel, ses ve film ÖNCE kayıttan.
    Film dosyaları parça parça istenir (Range); kayıttaki tam dosyadan istenen parça kesilip verilir. */
-var SURUM = "c968be86df";
+var SURUM = "e55a8925e2";
 var KOD = "ch-kod", MEDYA = "ch-medya";
 var MEDYA_UZ = /\.(png|jpg|jpeg|webp|mp3|mp4|webmanifest)$/i;
 
