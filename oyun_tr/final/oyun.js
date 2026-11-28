@@ -191,9 +191,14 @@
       }
     }
   }
+  function bonusAc(y) {   // bonus: Kule Bekçileri (bonus_bagla.py)
+    try { localStorage.setItem("ch_bonus_kule", "1"); } catch (e) {}
+    $("sonucBaslik").textContent = 'Tebrikler, oyunu bitirdin!'; $("sonucYazi").textContent = "★".repeat(y) + "☆".repeat(3 - y) + "   " + 'Zorgo yenildi, İstanbul kurtuldu. Yeni bir oyun açıldı: Kule Bekçileri! İstersen şimdi oyna, istersen hikâyeye devam et.';
+    $("bonus").style.display = "";
+  }
   function yildiz(n) { return n <= 3 ? 3 : n === 4 ? 2 : 1; }
   function bitir(kazandi) {
-    var o = D.oyun; o.durum = "bitti"; muzik(false);
+    var o = D.oyun; o.durum = "bitti"; muzik(false); $("bonus").style.display = "none";
     if (kazandi) {
       if (window.HK) HK.bitir("final");
       var yeni = rekorYaz(o.atilan), y = yildiz(o.atilan);
@@ -201,7 +206,7 @@
       $("sonucYazi").textContent = "★".repeat(y) + "☆".repeat(3 - y) + "   Zorgo yenildi, İstanbul kurtuldu. " + (yeni ? "Yeni rekor!" : "Rekorun: " + rekorOku() + " simit.") + " Ama dur! Zorgo'nun dev tırtılı senin için geliyor…";
       D.sonraki = D.seviye < 4; $("devam").textContent = D.sonraki ? "Sıradaki seviye ▶" : "▶ Devam et";
       if (D.sonraki) { $("sonucBaslik").textContent = "Seviye " + (D.seviye + 1) + " tamam!"; $("sonucYazi").textContent = "★".repeat(y) + "☆".repeat(3 - y) + "   " + o.atilan + " simit kullandın. Sıradaki kule daha büyük!"; }
-      else { D.seviye = 0; seviyeYaz(); }
+      else { D.seviye = 0; seviyeYaz(); bonusAc(y); }
       try { localStorage.setItem("ch_final", "1"); } catch (e) {}
     } else {
       $("sonucBaslik").textContent = "Simitler bitti!";
