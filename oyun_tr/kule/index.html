@@ -139,14 +139,14 @@ const HT={
   boya:  {ad:'Ressam',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'DELİCİ',menzil:245,menzilP:4,acik:'Düşük hasar, geçtiği herkesi boyar: boyananlar +%25 hasar alır'},
   simsek:{ad:'Şimşek',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'SEKME',menzil:195,menzilP:2,acik:'Yıldırım 3+ düşmana seker'},
   // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas). Görünüşe göre değişmez, kendi çizimleri var (sabit).
-  alev:  {ad:'Alev Büyücüsü',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:5.5,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'ALEV',menzil:300,menzilP:5,acik:'Uzağa alev topu atar: küçük alana hasar verir'},
-  akil:  {ad:'Akıl Büyücüsü',kost:'akil',sabit:true,nadir:true,sehir:3,renk:'#8e5bd6',koyu:'#3e1f6e',ton:null,dmg:3,hiz:4.5,mermi:'akilgirdap',hasarP:2,hizP:1,rol:'AKIL KONTROLÜ',menzil:240,menzilP:3,acik:'Bir düşmanı büyüler: arkadaşlarına saldırır'},
+  alev:  {ad:'Alev Büyücüsü',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'ALEV',menzil:150,menzilP:2,acik:'Uzağa alev topu atar: küçük alana hasar verir'},
+  akil:  {ad:'Akıl Büyücüsü',kost:'akil',sabit:true,nadir:true,sehir:3,renk:'#8e5bd6',koyu:'#3e1f6e',ton:null,dmg:5,hiz:4.5,mermi:'akilgirdap',hasarP:2,hizP:1,rol:'AKIL KONTROLÜ',menzil:9999,menzilP:5,acik:'Bir düşmanı büyüler: arkadaşlarına saldırır'},
 };
 const TURLER=Object.keys(HT);
 // boss üstündeki vuruş sayısı kahramanın renginde (açık tonu, koyu konturla okunur)
 const SAYI_RENK={simit:'#9be36d',sis:'#9cc4ff',ninja:'#ff8a80',boya:'#e1a6ff',simsek:'#ffe066',alev:'#ffb36b',akil:'#d2b4ff'};
 const BUYU_BOLGE=2;   // nadir büyücüler bu bölgeden (0'dan sayılır: 2 = Tokyo, 3. bölge) itibaren kartta çıkar
-const BUYU_IHTIMAL=.025;   // 29 Kas: .35'te ve sahadaki büyücü her teklife girdiği için Tokyo'da 3 büyücü oluyordu (Erman)
+const BUYU_IHTIMAL=.015;   // çok nadir: oyun başına ~0,2 teklif; güç düşürülmedi, güç kartları kaldırıldı (Erman, 29 Kas)   // 29 Kas: .35'te ve sahadaki büyücü her teklife girdiği için Tokyo'da 3 büyücü oluyordu (Erman)
 const NADIR_SEVIYE=3;   // büyücüler tek seviye ama 3 yıldız gücünde doğar (Erman, 29 Kas: "3. oyundan sonra çıkacakları için 1. seviyeleri güçlü olmalı, tek seviye ama 3 yıldız")   // açıldıktan sonra her teklifte bir büyücünün aday olma ihtimali (nadir)TURLER.forEach(t=>HT[t].sayiRenk=SAYI_RENK[t]||'#fff1c9');
 const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(2.3,l-1)*(S?S.B.dmg[t]:1);
 
@@ -334,7 +334,9 @@ function kartCiz(t,l=1){
 }
 function kartGoster(c,x,y,s=1,parla=0){
   const w=(KW+12)*s,h=(KH+12)*s;
-  if(parla){ctx.save();ctx.globalAlpha=(parla===2?.55:.35)+.25*Math.sin(performance.now()/180);ctx.fillStyle=parla===2?'#ffe08a':'#fff3c4';ctx.beginPath();ctx.roundRect(x-KW*s/2-5,y-KH*s/2-5,KW*s+10,KH*s+10,16*s);ctx.fill();ctx.restore()}
+  if(parla===3){ctx.save();const t=performance.now();for(let i=0;i<3;i++){ctx.globalAlpha=.5-i*.13+.2*Math.sin(t/150);ctx.fillStyle=`hsl(${(t/6+i*60)%360},95%,65%)`;   // nadir büyücü kartı: gökkuşağı ışıltı
+    ctx.beginPath();ctx.roundRect(x-KW*s/2-6-i*5,y-KH*s/2-6-i*5,KW*s+12+i*10,KH*s+12+i*10,(16+i*4)*s);ctx.fill()}ctx.restore()}
+  else if(parla){ctx.save();ctx.globalAlpha=(parla===2?.55:.35)+.25*Math.sin(performance.now()/180);ctx.fillStyle=parla===2?'#ffe08a':'#fff3c4';ctx.beginPath();ctx.roundRect(x-KW*s/2-5,y-KH*s/2-5,KW*s+10,KH*s+10,16*s);ctx.fill();ctx.restore()}
   ctx.drawImage(c,x-w/2,y-h/2+2*s,w,h);
 }
 
@@ -452,7 +454,9 @@ function teklifYap(ilk){
   const buyuAcik=!ilk&&sehirNo(Math.max(1,S.dalga))>=BUYU_BOLGE&&Math.random()<BUYU_IHTIMAL;   // nadir büyücü: bölge açıldıysa ve şans tutarsa tek biri aday olur
   const adaylar=TURLER.filter(t=>HT[t].nadir&&!S.alinanBuyu.has(t)),buyucu=buyuAcik&&adaylar.length?adaylar[Math.random()*adaylar.length|0]:null;   // her büyücüden oyun boyunca yalnız bir tane (Erman, 29 Kas: "kesinlikle 1 tane, cidden nadir")
   const tl=(ilk?TURLER.filter(t=>t!=='sis'&&t!=='simit'&&!HT[t].nadir):TURLER.filter(t=>!HT[t].nadir||t===buyucu)).sort(()=>Math.random()-.5),out=[],haric=[];
-  if(buyucu){tl.splice(tl.indexOf(buyucu),1);tl.unshift(buyucu)}   // ilk kart: Sis Ustası ve kısa menzilli Simitçi tek başına ilk dalgayı tutamaz (ölçüldü: Sis 15/15, Simitçi 20'de 4-8 ilk dalgada düştü)
+  if(buyucu){tl.splice(tl.indexOf(buyucu),1);tl.unshift(buyucu);   // kutlama: konfeti, afiş, ses (Erman: "çıkınca oynayan aşırı sevinsin")
+    konfetiPatla(W/2,250,90);setTimeout(()=>konfetiPatla(W/2,250,60),450);cal('zafer',.9);S.sarsinti=.25;
+    S.afis={ust:'NADİR KART!',alt:HT[buyucu].ad+' geldi!',t:3,boss:true}}   // ilk kart: Sis Ustası ve kısa menzilli Simitçi tek başına ilk dalgayı tutamaz (ölçüldü: Sis 15/15, Simitçi 20'de 4-8 ilk dalgada düştü)
   for(let i=0;i<hk;i++)out.push({tur:'kahraman',t:tl[i]});
   while(out.length<3){const g=gucSec(haric);if(!g){out.push({tur:'kahraman',t:tl[out.length]});continue}haric.push(g.id);out.push({tur:'guc',g})}
   out.sort(()=>Math.random()-.5);
@@ -626,6 +630,7 @@ function guncelle(dt){
 
   for(const s of slots)if(s.u&&!(S.surukle&&S.surukle.from===s)){
     const u=s.u;if(u.tas>0){u.tas-=dt;u.atT=0;continue}if(u.atT>0)u.atT-=dt;if(u.parla>0)u.parla-=dt;if(u.mg>0)u.mg-=dt;
+    if(u.u2){const v=u.u2;if(v.atT>0)v.atT-=dt;v.cd-=dt;if(v.cd<=0){if(ates({x:s.x,y:s.y,u:v}))v.cd=HT[v.t].hiz/S.B.hiz;else v.cd=.1}}
     u.cd-=dt;if(u.cd<=0){if(ates(s))u.cd=HT[u.t].hiz*(u.t==='ninja'?Math.pow(.9,u.l-1):1)/S.B.hiz;else u.cd=.1}
   }
 
@@ -685,7 +690,7 @@ function ciz(){
 
   // bırakılabilir kareler
   if(S.surukle)for(const s of slots){const ok=birakilir(S.surukle,s);if(!ok)continue;
-    ctx.fillStyle=ok==='birlestir'?'rgba(255,214,107,.55)':'rgba(255,255,255,.28)';ctx.beginPath();ctx.roundRect(s.x-CELL/2+4,s.y-CELL/2+4,CELL-8,CELL-8,12);ctx.fill()}
+    ctx.fillStyle=ok==='birlestir'||ok==='buyubirles'?'rgba(255,214,107,.55)':'rgba(255,255,255,.28)';ctx.beginPath();ctx.roundRect(s.x-CELL/2+4,s.y-CELL/2+4,CELL-8,CELL-8,12);ctx.fill()}
 
   // menzil çemberleri
   const menzilCiz=(x,y,t,l,a)=>{const m=menzilHesap(t,l),c=HT[t].renk;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=c+'26';ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.setLineDash([8,6]);
@@ -755,7 +760,7 @@ function ciz(){
   // kart teklifi
   if(S.teklif.length){
     ctx.fillStyle="rgba(26,17,14,.2)";ctx.fillRect(0,0,W,SUR_Y);
-    for(const o of S.teklif)if(!(S.surukle&&S.surukle.teklif===o)){const q=Math.max(0,o.cik),e=q<=0?0:1+2.5*Math.pow(q-1,3)+1.5*Math.pow(q-1,2);if(e>0)kartGoster(kartAl(o),o.x,o.y+Math.sin(S.t*3+o.x)*2,e,o.tur==='guc'&&o.g.nad!=='sira'?2:1)}
+    for(const o of S.teklif)if(!(S.surukle&&S.surukle.teklif===o)){const q=Math.max(0,o.cik),e=q<=0?0:1+2.5*Math.pow(q-1,3)+1.5*Math.pow(q-1,2);if(e>0)kartGoster(kartAl(o),o.x,o.y+Math.sin(S.t*3+o.x)*2,e,o.tur==='guc'&&o.g.nad!=='sira'?2:o.tur==='kahraman'&&HT[o.t].nadir?3:1)}
     if(!S.surukle)ipucuCiz();
   }else if(!IPUCU.menzil&&S.dalga<=3&&slots.filter(s=>s.u).length>=2&&!S.surukle){ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=.85;yaziKontur(ctx,'İpucu: kahramana dokun, menzilini gör',W/2,184,11.5);ctx.globalAlpha=1}
   if(S.surukle){const d=S.surukle;
@@ -791,6 +796,10 @@ function hamurAnlik(x,y,w,h,renk){ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';c
   ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.clip();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(0,0,0,.25)');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.restore()}
 
 function kahramanCiz(x,y,u,alfa=1){
+  if(u.u2){kahramanCiz1(x+11,y,{...u.u2,tas:u.tas},alfa,.82);kahramanCiz1(x-11,y,u,alfa,.82);return}
+  kahramanCiz1(x,y,u,alfa,1);
+}
+function kahramanCiz1(x,y,u,alfa=1,olc=1){
   const d=HT[u.t],img=IMG['h_'+d.kost+(u.atT>0?'_at':'_dur')];
   ctx.globalAlpha=alfa;
   // renkli hamur taban halkası
@@ -798,7 +807,7 @@ function kahramanCiz(x,y,u,alfa=1){
   ctx.strokeStyle=d.renk;ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(x,y+18,19,7,0,0,7);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y+17,19,7,0,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
   if(u.parla>0){ctx.fillStyle=`rgba(255,220,120,${u.parla})`;ctx.beginPath();ctx.ellipse(x,y,26,34,0,0,7);ctx.fill()}
-  const hh=60+u.l*2,[w]=boyut(img,hh);
+  const hh=(60+u.l*2)*olc,[w]=boyut(img,hh);
   resim(u.tas>0&&img?griAl(img):img,x+(u.atT>0?u.yon*6:0),y+20-hh/2,w,hh,u.yon<0);
   if(u.tas>0){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';yaziKontur(ctx,String(Math.ceil(u.tas)),x,y-6,16,'#f1ede6','#4a4540');ctx.restore()}
   for(let i=0;i<u.l;i++)resim(IMG.yildiz,x-(u.l-1)*5.5+i*11,y-hh+14,11,11);
@@ -833,6 +842,7 @@ function birakilir(d,s){
   const t=d.teklif?d.t:d.u.t,l=d.teklif?1:d.u.l;
   if(s===d.from)return null;if(!s.u)return 'koy';
   if(s.u.t===t&&s.u.l===l&&l<5&&!HT[t].nadir)return 'birlestir';   // büyücüler tek seviye, birleşmez
+  if(HT[t].nadir&&HT[s.u.t].nadir&&s.u.t!==t&&!s.u.u2&&!(d.u&&d.u.u2))return 'buyubirles';   // iki farklı büyücü aynı karede durur, ikisi de büyü yapar (Erman, 29 Kas: "yer açmak için birleşebilsin")
   if(d.from)return 'degistir';return null;
 }
 function hedefSlot(d){
@@ -865,6 +875,8 @@ cv.addEventListener('pointerup',()=>{
   else if(is==='birlestir'){s.u.l++;s.u.parla=.9;if(d.from)d.from.u=null;cal('zafer',.35,.3);ipucuBitti('birlestir');
     S.efekt.push({tip:'yazi',yazi:'Sv '+s.u.l+'!',x:s.x,y:s.y-62,vx:0,vy:-30,t:.9,max:.9,renk:'#ffd447'});
     for(let i=0;i<8;i++)S.efekt.push({tip:'yildiz',x:s.x+(Math.random()-.5)*50,y:s.y-20+(Math.random()-.5)*40,t:.7,max:.7,s:10+Math.random()*8})}
+  else if(is==='buyubirles'){s.u.u2=birim;s.u.parla=.9;if(d.from)d.from.u=null;cal('zafer',.5,.3);konfetiPatla(s.x,s.y-30,30);
+    S.efekt.push({tip:'yazi',yazi:'BÜYÜCÜLER BİRLEŞTİ!',x:s.x,y:s.y-66,vx:0,vy:-30,t:1.2,max:1.2,renk:'#d2b4ff'})}
   else if(is==='degistir'){const t=s.u;s.u=birim;d.from.u=t}
   if(d.teklif)S.teklif=[];
 });
