@@ -146,7 +146,7 @@ const TURLER=Object.keys(HT);
 // boss üstündeki vuruş sayısı kahramanın renginde (açık tonu, koyu konturla okunur)
 const SAYI_RENK={simit:'#9be36d',sis:'#9cc4ff',ninja:'#ff8a80',boya:'#e1a6ff',simsek:'#ffe066',alev:'#ffb36b',akil:'#d2b4ff'};
 const BUYU_BOLGE=2;   // nadir büyücüler bu bölgeden (0'dan sayılır: 2 = Tokyo, 3. bölge) itibaren kartta çıkar
-const BUYU_IHTIMAL=.35;
+const BUYU_IHTIMAL=.04;   // 29 Kas: .35'te ve sahadaki büyücü her teklife girdiği için Tokyo'da 3 büyücü oluyordu (Erman)
 const NADIR_SEVIYE=3;   // büyücüler tek seviye ama 3 yıldız gücünde doğar (Erman, 29 Kas: "3. oyundan sonra çıkacakları için 1. seviyeleri güçlü olmalı, tek seviye ama 3 yıldız")   // açıldıktan sonra her teklifte bir büyücünün aday olma ihtimali (nadir)TURLER.forEach(t=>HT[t].sayiRenk=SAYI_RENK[t]||'#fff1c9');
 const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(2.3,l-1)*(S?S.B.dmg[t]:1);
 
@@ -441,7 +441,7 @@ function beyazAl(img){let b=beyazOnbellek.get(img);if(!b){b=beyaz(img);beyazOnbe
 function yeniOyun(){
   slots.forEach(s=>s.u=null);
   const bir=()=>Object.fromEntries(TURLER.map(t=>[t,1])),sifir=()=>Object.fromEntries(TURLER.map(t=>[t,0]));
-  S={dalga:0,olen:0,sur:200,surMax:200,dus:[],mermi:[],efekt:[],simsek:[],sekme:[],sisler:[],kuyruk:[],uretT:0,araT:4,xp:0,xpGerek:5,teklif:[],surukle:null,
+  S={alinanBuyu:new Set(),dalga:0,olen:0,sur:200,surMax:200,dus:[],mermi:[],efekt:[],simsek:[],sekme:[],sisler:[],kuyruk:[],uretT:0,araT:4,xp:0,xpGerek:5,teklif:[],surukle:null,
      calisiyor:true,afis:null,t:0,sarsinti:0,donma:0,
      B:{dmg:bir(),hiz:1,menzil:1,ek:sifir(),kritik:0,meteor:0,meteorT:METEOR_ARALIK,zaman:false,zamanT:15}};
   S.teklif=teklifYap(true);   // ilk seçim: 3 kahramandan biri, oyun tek kahramanla başlar
@@ -450,8 +450,8 @@ function yeniOyun(){
 function teklifYap(ilk){
   const sahadaki=slots.filter(s=>s.u).length,hk=ilk?3:sahadaki<3?2:(Math.random()<.45?1:2);
   const buyuAcik=!ilk&&sehirNo(Math.max(1,S.dalga))>=BUYU_BOLGE&&Math.random()<BUYU_IHTIMAL;   // nadir büyücü: bölge açıldıysa ve şans tutarsa tek biri aday olur
-  const buyucu=buyuAcik?TURLER.filter(t=>HT[t].nadir)[Math.random()*2|0]:null;
-  const tl=(ilk?TURLER.filter(t=>t!=='sis'&&t!=='simit'&&!HT[t].nadir):TURLER.filter(t=>!HT[t].nadir||t===buyucu||sahada(t))).sort(()=>Math.random()-.5),out=[],haric=[];
+  const adaylar=TURLER.filter(t=>HT[t].nadir&&!S.alinanBuyu.has(t)),buyucu=buyuAcik&&adaylar.length?adaylar[Math.random()*adaylar.length|0]:null;   // her büyücüden oyun boyunca yalnız bir tane (Erman, 29 Kas: "kesinlikle 1 tane, cidden nadir")
+  const tl=(ilk?TURLER.filter(t=>t!=='sis'&&t!=='simit'&&!HT[t].nadir):TURLER.filter(t=>!HT[t].nadir||t===buyucu)).sort(()=>Math.random()-.5),out=[],haric=[];
   if(buyucu){tl.splice(tl.indexOf(buyucu),1);tl.unshift(buyucu)}   // ilk kart: Sis Ustası ve kısa menzilli Simitçi tek başına ilk dalgayı tutamaz (ölçüldü: Sis 15/15, Simitçi 20'de 4-8 ilk dalgada düştü)
   for(let i=0;i<hk;i++)out.push({tur:'kahraman',t:tl[i]});
   while(out.length<3){const g=gucSec(haric);if(!g){out.push({tur:'kahraman',t:tl[out.length]});continue}haric.push(g.id);out.push({tur:'guc',g})}
@@ -860,7 +860,7 @@ cv.addEventListener('pointerup',()=>{
   if(d.from&&!kipirdadi){d.u.mg=2;ipucuBitti('menzil');return}            // dokununca menzili göster
   const s=hedefSlot(d);
   if(!s)return;const is=birakilir(d,s);if(!is)return;
-  const birim=d.teklif?{t:d.t,l:HT[d.t].nadir?NADIR_SEVIYE:1,cd:.2,atT:0,yon:1,parla:.6,mg:1.5}:d.u;if(!d.teklif)d.u.mg=1.2;
+  const birim=d.teklif?{t:d.t,l:HT[d.t].nadir?NADIR_SEVIYE:1,cd:.2,atT:0,yon:1,parla:.6,mg:1.5}:d.u;if(d.teklif&&HT[d.t].nadir)S.alinanBuyu.add(d.t);if(!d.teklif)d.u.mg=1.2;
   if(is==='koy'){s.u=birim;if(d.from)d.from.u=null;cal('ag',.5);ipucuBitti('koy')}
   else if(is==='birlestir'){s.u.l++;s.u.parla=.9;if(d.from)d.from.u=null;cal('zafer',.35,.3);ipucuBitti('birlestir');
     S.efekt.push({tip:'yazi',yazi:'Lv '+s.u.l+'!',x:s.x,y:s.y-62,vx:0,vy:-30,t:.9,max:.9,renk:'#ffd447'});
