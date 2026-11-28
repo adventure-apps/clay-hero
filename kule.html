@@ -379,7 +379,7 @@ function teklifYap(ilk){
   out.sort(()=>Math.random()-.5);
   return out.map((o,i)=>({...o,x:62+i*118,y:262,cik:-i*.18}));
 }
-const KART_TAVAN=28;   // yeni kart için gereken puan bu değerden sonra artmaz
+const KART_TAVAN=22;   // yeni kart için gereken puan bu değerden sonra artmaz
 const sehirNo=d=>Math.floor((d-1)/5)%5;
 const SECKIN={
   zirh: {ad:'ZIRHLI',renk:'#9fb3c8',acik:'%50 daha az hasar alır (Ninja deler)'},
