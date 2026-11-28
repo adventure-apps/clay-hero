@@ -67,7 +67,7 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
     <div class="ov" id="basOv">
       <div class="panel">
         <h1><small>HAMUR KAHRAMAN</small>Kule Bekçileri</h1>
-        <p>Hamur canavarlar beş şehirde surlara yürüyor. Tek kahramanla başla, her kahramanın menzili var: nereye koyduğun önemli. Aynı kahramanları üst üste koyup güçlendir, nadir güç kartlarını kaçırma.</p>
+        <p>Hamur canavarlar beş şehirde ve iki uzak gezegende surlara yürüyor. Tek kahramanla başla, her kahramanın menzili var: nereye koyduğun önemli. Aynı kahramanları üst üste koyup güçlendir, nadir güç kartlarını kaçırma.</p>
         <div id="kartlar" aria-hidden="true"></div>
         <div class="etiket">Kahramanını seç</div>
         <div id="gorunus" role="group" aria-label="Kahraman görünüşü"></div>
@@ -83,8 +83,8 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
     <div class="ov" id="zaferOv" hidden>
       <div id="konfeti"></div>
       <div class="panel">
-        <h1><small>TEBRİKLER!</small>Beş şehri kurtardın!</h1>
-        <p>İstanbul, Londra, Tokyo, Paris ve Los Angeles güvende. Bütün hamur canavarlar yenildi!</p>
+        <h1><small>TEBRİKLER!</small>Dünyayı ve iki gezegeni kurtardın!</h1>
+        <p>İstanbul, Londra, Tokyo, Paris, Los Angeles, Şeker Gezegeni ve Lav Gezegeni güvende. Zorgo bile yenildi!</p>
         <p>Yenilen canavar: <span class="sayi" id="zOlen"></span></p>
         <div class="ikili"><button class="dugme" id="sonsuzBtn">Sonsuz moda devam ▶</button><button class="dugme ikinci" id="zTekrar">↻ Baştan oyna</button></div>
       </div>
@@ -125,6 +125,10 @@ const SEHIRLER=[
   {ad:'Tokyo',   arka:'arka_t.jpg',yur:['t_yur1','t_yur2'],uc:['t_uc1','t_uc2'],yuv:'t_yuv', boss:'ejder',   bossAd:'Neon Ejder'},
   {ad:'Paris',   arka:'arka_p.jpg',yur:['p_yur1','p_yur2'],uc:['p_uc1','p_uc2'],yuv:'p_yuv', boss:'ressam',  bossAd:'Gölge Ressam'},
   {ad:'Los Angeles',arka:'arka_a.jpg',yur:['a_yur1','a_yur2'],uc:['a_uc1','a_uc2'],yuv:'a_yuv',boss:'yonetmen',bossAd:'Yönetmen'},
+  // 6. ve 7. bölge: ana oyunun son iki durağı (Uzaylı Tırtıl, Gezegenden Kaçış). Erman, 29 Kas: "gittikçe zorlaşsın, o oyunlar son 2 şehir".
+  // Görseller o oyunların klasöründen ('/' içeren ad = oyun/<ad>.png). Arka dikey bir görsel: kirp ile ilgili dilim alınır (kaynak 720x1290).
+  {ad:'Şeker Gezegeni',arka:'../kacis/varlik/arka.jpg',kirp:[0,470,720,402],zor:2,yur:['tirtil/varlik/j_ayi','tirtil/varlik/top_mor'],uc:['tirtil/varlik/ufo','kacis/varlik/u_kanat'],yuv:'tirtil/varlik/j_yumurta',boss:'tirtil/varlik/bas',bossAd:'Uzaylı Tırtıl'},
+  {ad:'Lav Gezegeni', arka:'../kacis/varlik/arka.jpg',kirp:[0,888,720,402],zor:3.5,yur:['kacis/varlik/u_goz','tirtil/varlik/top_mor'],uc:['kacis/varlik/u_kanat','tirtil/varlik/ufo'],yuv:'kacis/varlik/lav1',boss:'final/varlik/zorgo',bossAd:'Zorgo'},
 ];
 // Kahraman kartları: her biri bir şehrin kostümü ve o şehrin gücü
 const HT={
@@ -158,6 +162,7 @@ const IMG={};
 function yukle(ad,src){return new Promise(res=>{const i=new Image();i.onload=()=>{IMG[ad]=i;res(i)};i.onerror=()=>{console.warn('yüklenemedi',src);res(null)};i.src=src})}
 const ORTAK=['bariyer','shuriken','simit','sis1','dalga','simsek','yildiz','kalp','kivilcim'];
 SEHIRLER.forEach(s=>ORTAK.push(...s.yur,...s.uc,s.yuv,s.boss));
+const SEHIR_N=SEHIRLER.length,TUR_DALGA=5*SEHIR_N;   // bir tur: her bölgede 5 dalga
 let gorunus=GORUNUSLER[0];
 try{const k=JSON.parse(localStorage.getItem('clayHero')||'{}')||{};const g=k.sac+'_'+k.renk+'_'+k.ten;if(GORUNUSLER.includes(g))gorunus=g}catch(_){}
 try{const g=localStorage.getItem('kule_gorunus');if(GORUNUSLER.includes(g))gorunus=g}catch(_){}
@@ -227,7 +232,9 @@ function arkaKur(si){
   const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);
   const img=IMG['arka_'+si];
   // gökyüzü ve şehir
-  if(img){const sc=IMG_H/img.height,sw=W/sc;g.drawImage(img,(img.width-sw)/2,0,sw,img.height,0,0,W,IMG_H)}
+  const kp=SEHIRLER[si]&&SEHIRLER[si].kirp;
+  if(img&&kp)g.drawImage(img,kp[0],kp[1],kp[2],kp[3],0,0,W,IMG_H);
+  else if(img){const sc=IMG_H/img.height,sw=W/sc;g.drawImage(img,(img.width-sw)/2,0,sw,img.height,0,0,W,IMG_H)}
   // yol rengi şehirden örneklenir
   let yol=[176,160,140];
   try{const d=g.getImageData(0,(IMG_H-6)*2,W*2,4).data;let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=16){r+=d[i];gg+=d[i+1];b+=d[i+2];n++}yol=[r/n|0,gg/n|0,b/n|0]}catch(_){}
@@ -331,10 +338,9 @@ function gucListesi(){
   L.push({id:'terfi',nad:'destan',ikon:'yildiz',ad:'Terfi',acik:'Rastgele bir kahraman +1 seviye',kosul:()=>slots.some(s=>s.u&&s.u.l<5),
     uygula:()=>{const a=slots.filter(s=>s.u&&s.u.l<5);const s=a[Math.random()*a.length|0];s.u.l++;s.u.parla=1}});
   L.push({id:'kritik',nad:'destan',ikon:'kivilcim',ad:'Kritik Vuruş',acik:'Atışlar %15 ihtimalle 3 kat hasar',kosul:()=>S.B.kritik<.45,uygula:()=>S.B.kritik+=.15});
-  L.push({id:'meteor',nad:'efsane',ikon:'meteor',ad:'Meteor Yağmuru',acik:'Her 6 saniyede düşmanlara meteor yağar',kosul:()=>S.B.meteor<3,uygula:()=>{S.B.meteor++;S.B.meteorT=1}});
+  L.push({id:'meteor',nad:'efsane',ikon:'meteor',ad:'Meteor Yağmuru',acik:'Her '+METEOR_ARALIK+' saniyede düşmanlara meteor yağar',kosul:()=>S.B.meteor<3,uygula:()=>{S.B.meteor++;S.B.meteorT=1}});
   L.push({id:'zaman',nad:'efsane',ikon:'sis1',ad:'Zaman Durdur',acik:'Her 15 saniyede tüm düşmanlar 2 saniye donar',kosul:()=>!S.B.zaman,uygula:()=>{S.B.zaman=true;S.B.zamanT=2}});
-  L.push({id:'yildizlar',nad:'efsane',ikon:'yildiz',ad:'Yıldız Ordusu',acik:'Sahadaki tüm kahramanlar +1 seviye',kosul:()=>slots.some(s=>s.u&&s.u.l<5),
-    uygula:()=>slots.forEach(s=>{if(s.u&&s.u.l<5){s.u.l++;s.u.parla=1}})});
+  // Yıldız Ordusu (tüm kahramanlar +1) kaldırıldı, 29 Kas (Erman: yıldız kartı yalnız rastgele bir kahramanı 1 seviye yükseltsin = Terfi)
   return L;
 }
 function satirlar(g,metin,genislik){const k=metin.split(' '),out=[];let s='';for(const w of k){const d=s?s+' '+w:w;if(g.measureText(d).width>genislik&&s){out.push(s);s=w}else s=d}if(s)out.push(s);return out}
@@ -402,7 +408,7 @@ function yeniOyun(){
   const bir=()=>Object.fromEntries(TURLER.map(t=>[t,1])),sifir=()=>Object.fromEntries(TURLER.map(t=>[t,0]));
   S={dalga:0,olen:0,sur:160,surMax:160,dus:[],mermi:[],efekt:[],simsek:[],sekme:[],sisler:[],kuyruk:[],uretT:0,araT:4,xp:0,xpGerek:5,teklif:[],surukle:null,
      calisiyor:true,afis:null,t:0,sarsinti:0,donma:0,
-     B:{dmg:bir(),hiz:1,menzil:1,ek:sifir(),kritik:0,meteor:0,meteorT:6,zaman:false,zamanT:15}};
+     B:{dmg:bir(),hiz:1,menzil:1,ek:sifir(),kritik:0,meteor:0,meteorT:METEOR_ARALIK,zaman:false,zamanT:15}};
   S.teklif=teklifYap(true);   // ilk seçim: 3 kahramandan biri, oyun tek kahramanla başlar
 }
 // Teklif: 3 kart; kahraman kartları ile nadirlikli güç kartları karışık gelir
@@ -416,7 +422,8 @@ function teklifYap(ilk){
 }
 const KART_TAVAN=60;   // yeni kart için gereken puan bu değerden sonra artmaz. 29 Kas ölçümü (otomatik oyuncu, 40 oyun, İstanbul/Londra/Tokyo/Paris/hepsi):
                        // tavan 22: 29/26/26/26/26 (Tokyo'yu geçen her şeyi kazanıyor) · 40: 32/25/21/21/21 · 60: 34/25/14/13/12 · tavansız: 35/26/13/7/3
-const sehirNo=d=>Math.floor((d-1)/5)%5;
+const METEOR_ARALIK=10;   // 6 sn çok sıktı (Erman: "3 ise 5 olsun" → 6×5/3)
+const sehirNo=d=>Math.floor((d-1)/5)%SEHIR_N;
 const SECKIN={
   zirh: {ad:'ZIRHLI',renk:'#9fb3c8',acik:'%50 daha az hasar alır (Ninja deler)'},
   hizli:{ad:'HIZLI', renk:'#ffd447'},
@@ -424,9 +431,9 @@ const SECKIN={
 };
 function dalgaBasla(){
   if(S.dalga>0&&S.sur<S.surMax){const o=Math.min(10,S.surMax-S.sur);S.sur+=o;S.efekt.push({tip:'yazi',yazi:'Sur +'+Math.round(o),x:W/2,y:HUD_Y-14,vx:0,vy:-25,t:1.2,max:1.2,renk:'#9be36d'})}
-  S.dalga++;const si=sehirNo(S.dalga),tur=Math.floor((S.dalga-1)/25),bolum=(S.dalga-1)%5+1;
+  S.dalga++;const si=sehirNo(S.dalga),tur=Math.floor((S.dalga-1)/TUR_DALGA),bolum=(S.dalga-1)%5+1;
   if(si!==arkaSehir){arka=arkaKur(si);arkaSehir=si;if(S.dalga>1)konfetiPatla(W/2,150,30)}
-  const hs=Math.pow(1.15,S.dalga-1)*(1+tur*.6);
+  const hs=Math.pow(1.15,S.dalga-1)*(1+tur*.6)*(SEHIRLER[si].zor||1);   // gezegenler: ek zorluk (zor)
   const n=Math.round(5+S.dalga*3),ep=S.dalga>=4?Math.min(.4,(S.dalga-3)*.03):0;
   for(let i=0;i<n;i++){
     let k='yur',r=Math.random();if(S.dalga>=2&&r<.3)k='uc';else if(S.dalga>=2&&r>.87-S.dalga*.004)k='yuv';
@@ -470,7 +477,7 @@ function yarala(e,d,delici){
     if(e.k==='boss'){
       cal('zafer',.8);S.sarsinti=.5;S.sur=Math.min(S.surMax,S.sur+30);
       const si=sehirNo(S.dalga);S.afis={ust:SEHIRLER[si].ad+' kurtarıldı!',alt:'Sur onarıldı +30',t:2.6,zafer:true};
-      konfetiPatla(e.cx,e.cy,50);if(S.dalga%25===0&&!S.zaferGoruldu)S.zaferT=2.4;   // beşinci şehir: zafer ekranı
+      konfetiPatla(e.cx,e.cy,50);if(S.dalga%TUR_DALGA===0&&!S.zaferGoruldu)S.zaferT=2.4;   // son bölge: zafer ekranı
     }
   }
 }
@@ -507,11 +514,12 @@ function ates(s){
   return true;
 }
 function meteorYagdir(){
-  const hs=Math.pow(1.2,Math.max(0,S.dalga-1)),hedefler=S.dus.filter(e=>e.canli&&e.y>UFUK);
+  // 29 Kas (Erman): meteor 6 değil 10 saniyede bir düşer (METEOR_ARALIK); hasar düşman canıyla aynı hızda büyür (1.2 değil 1.15), meteor 20 hasar / 28 alan (30/34'tü)
+  const hs=Math.pow(1.15,Math.max(0,S.dalga-1)),hedefler=S.dus.filter(e=>e.canli&&e.y>UFUK);
   for(let i=0;i<S.B.meteor*3;i++){
     const e=hedefler.length?hedefler[Math.random()*hedefler.length|0]:null;
     const tx=e?e.x:30+Math.random()*(W-60),ty=e?e.y-6:UFUK+40+Math.random()*(DUR-UFUK-40);
-    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:30*hs,r:34,itme:0,boy:30,don:0,dhiz:4,dusme:true});
+    S.mermi.push({k:'kavis',img:'meteor',x:tx,y:-30,sx:tx+(Math.random()-.5)*60,sy:-30-i*25,tx,ty,p:-i*.12,sure:.7,d:20*hs,r:28,itme:0,boy:30,don:0,dhiz:4,dusme:true});
   }
   cal('meteor',.6,.3);
 }
@@ -525,7 +533,7 @@ function guncelle(dt){
   else if(!S.dus.length){S.araT-=dt;if(S.araT<=0){dalgaBasla();S.araT=3}}
   if(S.afis){S.afis.t-=dt;if(S.afis.t<=0)S.afis=null}
   // efsanevi güçler
-  if(S.B.meteor>0){S.B.meteorT-=dt;if(S.B.meteorT<=0){S.B.meteorT=6;meteorYagdir()}}
+  if(S.B.meteor>0){S.B.meteorT-=dt;if(S.B.meteorT<=0){S.B.meteorT=METEOR_ARALIK;meteorYagdir()}}
   if(S.B.zaman){S.B.zamanT-=dt;if(S.B.zamanT<=0){S.B.zamanT=15;S.donma=2;cal('elektrik',.5)}}
   if(S.donma>0)S.donma-=dt;
   for(const p of S.sisler)p.t-=dt;S.sisler=S.sisler.filter(p=>p.t>0);
@@ -729,7 +737,7 @@ function hudCiz(){
   const si=Math.max(0,sehirNo(Math.max(1,S.dalga)));
   hamurAnlik(52,10,150,34,'#4a3329');
   ctx.textAlign='left';yaziKontur(ctx,SEHIRLER[si].ad,62,22,13,'#ffd27a');
-  ctx.font=`600 10px ${FONT}`;ctx.fillStyle='#f6e7cf';ctx.fillText('Dalga '+Math.max(1,S.dalga)+(S.dalga>25?'  · Tur '+(Math.floor((S.dalga-1)/25)+1):''),62,35);
+  ctx.font=`600 10px ${FONT}`;ctx.fillStyle='#f6e7cf';ctx.fillText('Dalga '+Math.max(1,S.dalga)+(S.dalga>TUR_DALGA?'  · Tur '+(Math.floor((S.dalga-1)/TUR_DALGA)+1):''),62,35);
   hamurAnlik(W-112,10,58,34,'#4a3329');
   resim(IMG.kivilcim,W-98,27,18,18);ctx.textAlign='left';yaziKontur(ctx,String(S.olen),W-87,27,13);
   // alt: sur canı ve kart çubuğu
@@ -840,7 +848,7 @@ function bitti(){
 baslaBtn.onclick=basla;document.getElementById('tekrar').onclick=basla;
 
 Promise.all([
-  ...ORTAK.map(a=>yukle(a,V+a+'.png')),
+  ...ORTAK.map(a=>yukle(a,a.includes('/')?R+'oyun/'+a+'.png':V+a+'.png')),
   ...SEHIRLER.map((s,i)=>yukle('arka_'+i,V+s.arka)),
   yukle('kapi',R+'oyun/tirtil/varlik/kapi.png'),
 ]).then(()=>{arka=arkaKur(0);arkaSehir=0;gorunusSec(gorunus)});

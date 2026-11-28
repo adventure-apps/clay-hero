@@ -44,6 +44,7 @@
   .kart b { display: block; font-size: clamp(14px, 1.7vw, 19px); line-height: 1.15; }
   .kart span { display: block; font-size: clamp(11px, 1.2vw, 13px); color: #d9d1f7; margin-top: 4px; }
   .kart.kilitli { cursor: default; filter: grayscale(.85) brightness(.75); }
+  .kart .acildi { position: absolute; left: 10px; top: 56px; z-index: 2; background: #e53935; color: #fff; border: 3px solid #fff; border-radius: 18px; padding: 3px 10px; font-size: 13px; font-weight: 800; letter-spacing: .5px; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
   .kart.bonus .no { width: auto; padding: 0 10px; border-radius: 19px; font-size: 14px; background: #ff5a4d; color: #fff; }
   .kart img { position: absolute; left: 50%; top: 34%; width: 62%; transform: translate(-50%, -50%); }
   #uygulama { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; min-height: 28px; color: #d9d1f7; font-size: 15px; }
@@ -112,6 +113,7 @@
     if (!bonusAcik) a.addEventListener("click", function (e) { e.preventDefault(); });
     a.style.backgroundImage = "url(" + B[4] + ")";
     var h = '<div class="no">BONUS</div>' + (bonusAcik && oyn[B[0]] ? '<div class="tik">played</div>' : "") + '<img src="' + B[5] + '" alt="">';
+    if (bonusAcik) h = '<div class="acildi">🔓 UNLOCKED</div>' + h;   // kırmızı açıldı işareti (Erman, 29 Kas)
     a.innerHTML = h + '<div class="yazi"><b>' + B[1] + "</b><span>" + (bonusAcik ? B[2] : B[6]) + "</span></div>"; $("gorevler").appendChild(a);
   })();
   $("oyna").addEventListener("click", function () { location.href = "oyun/index.html"; });
