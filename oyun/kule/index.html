@@ -139,14 +139,14 @@ const HT={
   boya:  {ad:'Painter',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'PIERCE',menzil:245,menzilP:4,acik:'Low damage, paints everyone it passes: painted enemies take +25% damage'},
   simsek:{ad:'Lightning',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'CHAIN',menzil:195,menzilP:2,acik:'Lightning chains to 3+ enemies'},
   // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas). Görünüşe göre değişmez, kendi çizimleri var (sabit).
-  alev:  {ad:'Fire Wizard',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'FIRE',menzil:300,menzilP:5,acik:'Throws fireballs far: damages a small area'},
-  akil:  {ad:'Mind Wizard',kost:'akil',sabit:true,nadir:true,sehir:3,renk:'#8e5bd6',koyu:'#3e1f6e',ton:null,dmg:5,hiz:4.5,mermi:'akilgirdap',hasarP:2,hizP:1,rol:'MIND CONTROL',menzil:240,menzilP:3,acik:'Charms an enemy: it attacks its friends'},
+  alev:  {ad:'Fire Wizard',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:5.5,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'FIRE',menzil:300,menzilP:5,acik:'Throws fireballs far: damages a small area'},
+  akil:  {ad:'Mind Wizard',kost:'akil',sabit:true,nadir:true,sehir:3,renk:'#8e5bd6',koyu:'#3e1f6e',ton:null,dmg:3,hiz:4.5,mermi:'akilgirdap',hasarP:2,hizP:1,rol:'MIND CONTROL',menzil:240,menzilP:3,acik:'Charms an enemy: it attacks its friends'},
 };
 const TURLER=Object.keys(HT);
 // boss üstündeki vuruş sayısı kahramanın renginde (açık tonu, koyu konturla okunur)
 const SAYI_RENK={simit:'#9be36d',sis:'#9cc4ff',ninja:'#ff8a80',boya:'#e1a6ff',simsek:'#ffe066',alev:'#ffb36b',akil:'#d2b4ff'};
 const BUYU_BOLGE=2;   // nadir büyücüler bu bölgeden (0'dan sayılır: 2 = Tokyo, 3. bölge) itibaren kartta çıkar
-const BUYU_IHTIMAL=.04;   // 29 Kas: .35'te ve sahadaki büyücü her teklife girdiği için Tokyo'da 3 büyücü oluyordu (Erman)
+const BUYU_IHTIMAL=.025;   // 29 Kas: .35'te ve sahadaki büyücü her teklife girdiği için Tokyo'da 3 büyücü oluyordu (Erman)
 const NADIR_SEVIYE=3;   // büyücüler tek seviye ama 3 yıldız gücünde doğar (Erman, 29 Kas: "3. oyundan sonra çıkacakları için 1. seviyeleri güçlü olmalı, tek seviye ama 3 yıldız")   // açıldıktan sonra her teklifte bir büyücünün aday olma ihtimali (nadir)TURLER.forEach(t=>HT[t].sayiRenk=SAYI_RENK[t]||'#fff1c9');
 const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(2.3,l-1)*(S?S.B.dmg[t]:1);
 
@@ -357,7 +357,7 @@ const OZEL={
 };
 function gucListesi(){
   const L=[];
-  TURLER.forEach(t=>{
+  TURLER.filter(t=>!HT[t].nadir).forEach(t=>{   // büyücülerin güç kartı yok (Erman, 29 Kas: "hep onlarla ilgili kart geliyor, ana oyunu çok etkiledi")
     L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Power',acik:HT[t].ad+' damage +30%',kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=1.3});
     L.push({id:'ozel_'+t,nad:'nadir',tur:t,ikon:HT[t].mermi,ad:OZEL[t].ad,acik:OZEL[t].acik,kosul:()=>sahada(t)&&S.B.ek[t]<3,uygula:()=>S.B.ek[t]++});
   });
