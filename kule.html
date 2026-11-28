@@ -365,7 +365,7 @@ function beyazAl(img){let b=beyazOnbellek.get(img);if(!b){b=beyaz(img);beyazOnbe
 function yeniOyun(){
   slots.forEach(s=>s.u=null);
   const bir=()=>Object.fromEntries(TURLER.map(t=>[t,1])),sifir=()=>Object.fromEntries(TURLER.map(t=>[t,0]));
-  S={dalga:0,olen:0,sur:100,surMax:100,dus:[],mermi:[],efekt:[],simsek:[],sekme:[],sisler:[],kuyruk:[],uretT:0,araT:4,xp:0,xpGerek:7,teklif:[],surukle:null,
+  S={dalga:0,olen:0,sur:160,surMax:160,dus:[],mermi:[],efekt:[],simsek:[],sekme:[],sisler:[],kuyruk:[],uretT:0,araT:4,xp:0,xpGerek:7,teklif:[],surukle:null,
      calisiyor:true,afis:null,t:0,sarsinti:0,donma:0,
      B:{dmg:bir(),hiz:1,menzil:1,ek:sifir(),kritik:0,meteor:0,meteorT:6,zaman:false,zamanT:15}};
   S.teklif=teklifYap(true);   // ilk seçim: 3 kahramandan biri, oyun tek kahramanla başlar
@@ -386,6 +386,7 @@ const SECKIN={
   dev:  {ad:'DEV',   renk:'#ff5a3c'},
 };
 function dalgaBasla(){
+  if(S.dalga>0&&S.sur<S.surMax){const o=Math.min(10,S.surMax-S.sur);S.sur+=o;S.efekt.push({tip:'yazi',yazi:'Sur +'+Math.round(o),x:W/2,y:HUD_Y-14,vx:0,vy:-25,t:1.2,max:1.2,renk:'#9be36d'})}
   S.dalga++;const si=sehirNo(S.dalga),tur=Math.floor((S.dalga-1)/25),bolum=(S.dalga-1)%5+1;
   if(si!==arkaSehir){arka=arkaKur(si);arkaSehir=si}
   const hs=Math.pow(1.2,S.dalga-1)*(1+tur*.6);
