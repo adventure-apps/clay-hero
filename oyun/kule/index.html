@@ -529,7 +529,7 @@ function yarala(e,d,delici,kaynak){   // kaynak: vuran kahraman türü (boss üs
 }
 // Simit bombası: alan hasarı + geri itme
 function patla(x,y,r,d,itme=0,lv=1,kaynak){   // iri düşman (boss, dev) 3. seviyeden itibaren az geri teper (Erman, 29 Kas)
-  S.dus.forEach(e=>{if(e.canli&&Math.hypot(e.cx-x,(e.cy-y)*1.4)<r+e.r){yarala(e,d,false,kaynak);const iri=e.k==='boss'||e.el==='dev',m=iri?(lv>=3?.15+.05*(lv-3):0):1;if(itme&&m)e.y=Math.max(UFUK,e.y-itme*m)}});
+  S.dus.forEach(e=>{if(e.canli&&Math.hypot(e.cx-x,(e.cy-y)*1.4)<r+e.r){yarala(e,d,false,kaynak);const iri=e.k==='boss'||e.el==='dev',m=e.k==='boss'?(lv>=3?.06:0):e.el==='dev'?(lv>=3?.15:0):1;if(itme&&m)e.y=Math.max(UFUK,e.y-itme*m)}});
   S.efekt.push({tip:'halka',x,y,r,t:.4,max:.4});
   S.efekt.push({tip:'kivilcim',x,y,t:.35,max:.35,s:r*1.1});
   for(let i=0;i<10;i++){const a=Math.random()*7;S.efekt.push({tip:'parca',x,y,vx:Math.cos(a)*170,vy:Math.sin(a)*120-60,t:.5,max:.5,r:2.5+Math.random()*2,renk:i%2?'#e2a457':'#8a5426'})}
@@ -554,7 +554,7 @@ function ates(s){
     S.sekme.push({x:ox,y:oy,h,kalan:2+u.l+2*ek,d,vurulan:[],t:0});cal('elektrik',.35,.15);
   }else if(u.t==='simit'){      // bomba: kavisli atış, alan hasarı, geri itme
     const ileri=h.hiz*(h.yavas>0?h.yavasK:1)*.55;const ty=Math.min(DUR-10,h.y+ileri);
-    S.mermi.push({k:'kavis',img:'simit',kaynak:'simit',x:ox,y:oy,sx:ox,sy:oy,tx:xYol(h.u,ty),ty:ty-h.boy*boyOlcek(ty)*.4,p:0,sure:.6,d,r:(30+u.l*7)*(1+.4*ek),itme:Math.min(20,8+u.l*4),lv:u.l,boy:22,don:0,dhiz:9});
+    S.mermi.push({k:'kavis',img:'simit',kaynak:'simit',x:ox,y:oy,sx:ox,sy:oy,tx:xYol(h.u,ty),ty:ty-h.boy*boyOlcek(ty)*.4,p:0,sure:.6,d,r:(30+u.l*7)*(1+.4*ek),itme:Math.min(14,6+u.l*2),lv:u.l,boy:22,don:0,dhiz:9});
   }else if(u.t==='alev'){       // uzağa alev topu: küçük alanda hasar, geri itme yok (simit kadar güçlü değil)
     S.mermi.push({k:'takip',img:'alevtopu',kaynak:'alev',x:ox,y:oy,h,hiz:330,d,boy:20,don:0,dhiz:6,alan:(22+u.l*4)*(1+.35*ek)});cal('simit',.3,.18);
   }else if(u.t==='akil'){       // akıl kontrolü: düşmanı çembere alır, büyü süresince arkadaşlarına saldırır
@@ -595,7 +595,7 @@ function guncelle(dt){
     if(e.yavas>0)e.yavas-=dt;if(e.vur>0)e.vur-=dt;if(e.boyali>0)e.boyali-=dt;
     const s=boyOlcek(e.y);
     for(const p of S.sisler)if(Math.hypot(e.x-p.x,(e.y-p.y)*1.6)<p.r){e.yavas=Math.max(e.yavas,.3);e.yavasK=p.yk;break}
-    const yk=e.yavas>0?e.yavasK:1;
+    const yk=e.yavas>0?(e.k==='boss'?Math.max(.7,e.yavasK):e.yavasK):1;   // patron sisten en çok %30 yavaşlar (Erman, 29 Kas: sis + simit patronu hiç ilerletmiyordu)
     e.faz+=dt*(S.donma>0?0:yk);   // yavaşlayanın animasyonu da yavaşlar
     if(e.buyu>0){e.buyu-=dt;e.buyuT-=dt;   // büyülü: durur, en yakın düşmana saldırır (Erman, 29 Kas: "çembere alsın, arkadaşlarına saldırsın")
       if(e.buyuT<=0){let h=null,hd=90;for(const o of S.dus)if(o!==e&&o.canli&&!(o.buyu>0)){const dd=Math.hypot(o.cx-e.cx,o.cy-e.cy);if(dd<hd){hd=dd;h=o}}
