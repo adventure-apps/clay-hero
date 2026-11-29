@@ -297,7 +297,8 @@ function yaziKontur(g,t,x,y,boy,renk='#fff',kontur='#2a1d18',agirlik=700){
 }
 
 // ================= Düzen =================
-const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=5,GX=(W-SUTUN*CELL)/2,GY=388,SUR_Y=504,HUD_Y=574;
+// 29 Kas (Erman: "bariyeri biraz aşağı çekmemiz lazım, kendimize daha yakın"): DUR 316→352, BAR_Y 326→362; barikat kahraman kutularının hemen önünde.
+const IMG_H=201,UFUK=142,DUR=352,BAR_Y=362,CELL=58,SUTUN=5,GX=(W-SUTUN*CELL)/2,GY=388,SUR_Y=504,HUD_Y=574;
 const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 Kas: 4 sütun (alt sıra boş kalıyordu), aynı gün yeniden 5 sütun = 10 kutu (daha çok düşman, büyücüler)
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 // Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
@@ -320,6 +321,8 @@ function portalCiz(){
   ctx.fillStyle='#3b1a5c';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();
   ctx.strokeStyle='#d07af2';ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.ellipse(0,0,rx*.8,ry*.8,0,0,7);ctx.stroke();ctx.restore();
 }
+// 29 Kas: barikat aşağı inince yol uzadı; düşman hızı yol oranında artar ki portaldan barikata varış süresi eskisiyle aynı kalsın (ölçüldü: hız artışı olmadan Tokyo'yu geçen 100 oyunda ~12 → ~37).
+const YOL_KAT=(DUR-UFUK)/(316-UFUK);
 const derinlik=y=>Math.max(0,Math.min(1,(y-UFUK)/(DUR-UFUK)));
 const boyOlcek=y=>.16+.84*derinlik(y);   // 29 Kas gecesi (Erman: "uzaklardayken zeminle ilişkileri olmadı, küçükten büyüğe biraz perspektif"): ufukta daha küçük (eski .3)
 const xYol=(u,y)=>{const uy=UFUK_YARI();return W/2+u*(uy+(176-uy)*Math.pow(derinlik(y),uy<30?1:.8))};   // derin sahnede düz yol doğrusal genişler (29 Kas gecesi: düşmanlar yol kenarındaki evlerin üstüne taşıyordu)   // 29 Kas: yeni sahnelerde yol ufukta dar başlar, yaratıklar evlerin üstüne taşmasın (eski 78)
@@ -605,7 +608,7 @@ function dusmanYap(k,si,hs,el,u,y){
   const d=DUS[k],se=SEHIRLER[si];
   const kare=k==='yur'?se.yur:k==='uc'?se.uc:k==='yuv'?[se.yuv]:[se.boss];
   let can=d.can*hs*(k==='boss'?1:(se.dusZor||1)*YAKIN_CAN),   // gezegenlerde patron dışı canavarlar ×dusZor (Erman, 29 Kas: "oraya gelince bizim karakterler çok güçlü oluyor")
-      hiz=d.hiz*(.8+Math.random()*.4)*Math.min(1,.6+S.dalga*.04),boy=d.boy,dmg=d.dmg,xp=d.xp*(k==='boss'?1:ADET_PUAN*(si>=2?TOKYO_PUAN*(1-BOLGE_PUAN_DUS*(si-2)):1)),zirh=0;
+      hiz=d.hiz*YOL_KAT*(.8+Math.random()*.4)*Math.min(1,.6+S.dalga*.04),boy=d.boy,dmg=d.dmg,xp=d.xp*(k==='boss'?1:ADET_PUAN*(si>=2?TOKYO_PUAN*(1-BOLGE_PUAN_DUS*(si-2)):1)),zirh=0;
   if(el==='zirh'){can*=1.6;zirh=.5;xp*=2}
   if(el==='hizli'){hiz*=1.9;can*=.8;xp*=2}
   if(el==='dev'){can*=3.2;boy*=1.45;dmg*=2;xp*=3}
@@ -655,7 +658,9 @@ function patla(x,y,r,d,itme=0,lv=1,kaynak){   // iri düşman (boss, dev) 3. sev
   for(let i=0;i<10;i++){const a=Math.random()*7;S.efekt.push({tip:'parca',x,y,vx:Math.cos(a)*170,vy:Math.sin(a)*120-60,t:.5,max:.5,r:2.5+Math.random()*2,renk:i%2?'#e2a457':'#8a5426'})}
   S.sarsinti=Math.max(S.sarsinti,.1);
 }
-const menzilHesap=(t,l)=>HT[t].menzil*(1+(HT[t].menzilArt??.06)*(l-1))*(S?S.B.menzil:1);   // Simitçi: kısa menzil, seviyede az büyür, güçlü vurur (Erman, 29 Kas)
+// 29 Kas: barikat 36 birim yaklaştı ve oyun kolaylaştı; menzil 15 kısalır (36 kısaltma ölçüldü, oyunu oynanmaz yaptı).
+const MENZIL_KAYMA=15;
+const menzilHesap=(t,l)=>(HT[t].menzil-MENZIL_KAYMA)*(1+(HT[t].menzilArt??.06)*(l-1))*(S?S.B.menzil:1);   // Simitçi: kısa menzil, seviyede az büyür, güçlü vurur (Erman, 29 Kas)
 // 29 Kas gecesi (Erman: "menziller fazla güçlü kaldı, özellikle dalga ve shuriken"): derin sahnede shuriken 320, dalga 245 px ile düşmanı
 // portalın ağzında vuruyordu → 285 / 225 (sis 220 → 215), sonra Erman: "biraz daha" → 260 / 205 / sis 195. Portaldan yeni çıkan (yolun ilk %8'i) hedef alınmaz.
 const menzilde=(sx,sy,e,m)=>derinlik(e.y)>=.08&&Math.hypot(e.cx-sx,e.cy-(sy-26))<=m;
@@ -1064,7 +1069,7 @@ function ornekKartlar(){
 }
 // gerçek sayılar oyunun kendi formülünden: hasar = taban × 2,3^(seviye-1), menzil = taban × (1 + artış × (seviye-1)); kartlar hariç
 function kahTablo(t){const d=HT[t],sv=d.nadir?[NADIR_SEVIYE]:[1,2,3,4,5],f=v=>Math.round(v).toLocaleString(document.documentElement.lang||'tr');
-  const hs=l=>d.dmg*Math.pow(d.seviyeKat??2.3,l-1),mz=l=>d.menzil>=9999?KAH_YAZI.tum:f(d.menzil*(1+(d.menzilArt??.06)*(l-1)));
+  const hs=l=>d.dmg*Math.pow(d.seviyeKat??2.3,l-1),mz=l=>d.menzil>=9999?KAH_YAZI.tum:f((d.menzil-MENZIL_KAYMA)*(1+(d.menzilArt??.06)*(l-1)));
   const ar=l=>(d.hiz*(t==='ninja'?Math.pow(.9,l-1):1)).toFixed(2).replace(/0$/,'').replace('.',document.documentElement.lang==='en'?'.':',');
   const kp=HASAR_KART_PCT,kx=Math.pow(1+kp/100,5),l4=d.nadir?NADIR_SEVIYE:4;
   return `<table class="kahTab"><tr><th>${KAH_YAZI.seviye}</th><th>${KAH_YAZI.vurus}</th><th>${KAH_YAZI.menz}</th><th>${KAH_YAZI.aralik}</th></tr>`+
