@@ -301,7 +301,7 @@ const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=5,GX=(W-SUTUN*CELL)/2,G
 const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 Kas: 4 sütun (alt sıra boş kalıyordu), aynı gün yeniden 5 sütun = 10 kutu (daha çok düşman, büyücüler)
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 // Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
-const PORTAL_CIKIS=.55,KRITIK_SURE=10,HASAR_KART_PCT=15;
+const PORTAL_CIKIS=.55,KRITIK_SURE=10,HASAR_KART_PCT=15,ILK_IKILI=2;
 function portalCiz(){
   // 29 Kas gecesi (Erman: "portal tasarımını daha iyi yapalım"): Higgsfield'da üretilmiş hamur parçalar — rünlü taş çerçeve + Zorgo kafatası,
   // içinde dönen mor girdap. Portal yolun ucunda dik durur (yassılmaz), alt kenarı yola oturur. Görsel yoksa eski çizim.
@@ -533,7 +533,9 @@ function yeniOyun(){
 }
 // Teklif: 3 kart; kahraman kartları ile nadirlikli güç kartları karışık gelir
 function teklifYap(ilk){
-  const sahadaki=slots.filter(s=>s.u).length,hk=ilk?3:sahadaki<3?3:(r=>r<.2?3:r<.85?2:1)(Math.random());   // 29 Kas: kahraman ort. 2 (eski 1,55), güç ort. 1 (eski 1,45) — Erman: "biraz daha çok karakter, güçlenme biraz azalsın, aşırı değil"
+  // 29 Kas gecesi (Erman: "ilk 2 seferde sadece 2 kart sorsak, karakter kartı; sonra 3 olsa — stratejiyi belirleme açısından")
+  S.teklifSay=(S.teklifSay||0)+1;const az=S.teklifSay<=ILK_IKILI;
+  const sahadaki=slots.filter(s=>s.u).length,hk=az?2:ilk?3:sahadaki<3?3:(r=>r<.2?3:r<.85?2:1)(Math.random());   // 29 Kas: kahraman ort. 2 (eski 1,55), güç ort. 1 (eski 1,45) — Erman: "biraz daha çok karakter, güçlenme biraz azalsın, aşırı değil"
   const buyuAcik=!ilk&&sehirNo(Math.max(1,S.dalga))>=BUYU_BOLGE&&Math.random()<BUYU_IHTIMAL;   // nadir büyücü: bölge açıldıysa ve şans tutarsa tek biri aday olur
   const adaylar=TURLER.filter(t=>HT[t].nadir&&!S.alinanBuyu.has(t)),buyucu=buyuAcik&&adaylar.length?adaylar[Math.random()*adaylar.length|0]:null;   // her büyücüden oyun boyunca yalnız bir tane (Erman, 29 Kas: "kesinlikle 1 tane, cidden nadir")
   const tl=(ilk?TURLER.filter(t=>t!=='sis'&&t!=='simit'&&!HT[t].nadir):TURLER.filter(t=>!HT[t].nadir||t===buyucu)).sort(()=>Math.random()-.5),out=[],haric=[];
@@ -541,9 +543,9 @@ function teklifYap(ilk){
     konfetiPatla(W/2,250,90);setTimeout(()=>konfetiPatla(W/2,250,60),450);cal('zafer',.9);S.sarsinti=.25;
     S.afis={ust:'NADİR KART!',alt:HT[buyucu].ad+' geldi!',t:3,boss:true}}   // ilk kart: Sis Ustası ve kısa menzilli Simitçi tek başına ilk dalgayı tutamaz (ölçüldü: Sis 15/15, Simitçi 20'de 4-8 ilk dalgada düştü)
   for(let i=0;i<hk;i++)out.push({tur:'kahraman',t:tl[i]});
-  while(out.length<3){const g=gucSec(haric);if(!g){out.push({tur:'kahraman',t:tl[out.length]});continue}haric.push(g.id);out.push({tur:'guc',g})}
+  while(!az&&out.length<3){const g=gucSec(haric);if(!g){out.push({tur:'kahraman',t:tl[out.length]});continue}haric.push(g.id);out.push({tur:'guc',g})}
   out.sort(()=>Math.random()-.5);
-  return out.map((o,i)=>({...o,x:62+i*118,y:262,cik:-i*.18}));
+  const x0=out.length===2?121:62;return out.map((o,i)=>({...o,x:x0+i*118,y:262,cik:-i*.18}));
 }
 const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz. 29 Kas akşamı 60 → 50 (Erman: geç dalgalarda kart gelmeyince kahramanlar güçlenmiyor, oyun kaybediliyor)
 // 29 Kas gecesi: 5,7,9,12,15 → 3'er → 5'er → 70 merdiveni ölçüldü, ×1,1'den zor çıktı (100 oyun: kart 16, tavan 50 ile 22; ×1,1: 28). ×1,1 zaten
