@@ -268,7 +268,7 @@ const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=5,GX=(W-SUTUN*CELL)/2,G
 const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 Kas: 4 sütun (alt sıra boş kalıyordu), aynı gün yeniden 5 sütun = 10 kutu (daha çok düşman, büyücüler)
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 // Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
-const PORTAL_CIKIS=.55;
+const PORTAL_CIKIS=.55,KRITIK_SURE=10;
 function portalCiz(){
   // 29 Kas gecesi (Erman: "portal tasarımını daha iyi yapalım"): Higgsfield'da üretilmiş hamur parçalar — rünlü taş çerçeve + Zorgo kafatası,
   // içinde dönen mor girdap. Portal yolun ucunda dik durur (yassılmaz), alt kenarı yola oturur. Görsel yoksa eski çizim.
@@ -416,7 +416,8 @@ function gucListesi(){
       this._alt=HT[s.u.t].ad+' → Sv '+s.u.l;
       S.efekt.push({tip:'altinisin',x:W/2,y:262,x2:s.x,y2:s.y-20,t:.6,max:.6},{tip:'halka',x:s.x,y:s.y+14,r:34,t:.8,max:.8,renk:'#ffd447'},{tip:'yazi',yazi:'★ Sv '+s.u.l+'!',x:s.x,y:s.y-70,vx:0,vy:-22,t:1.6,max:1.6,renk:'#ffd447'});
       for(let i=0;i<14;i++)S.efekt.push({tip:'yildiz',x:s.x+(Math.random()-.5)*60,y:s.y-20+(Math.random()-.5)*50,t:1,max:1,s:10+Math.random()*10})}});
-  L.push({id:'kritik',nad:'destan',ikon:'kivilcim',ad:'Kritik Vuruş',acik:'Atışlar %15 ihtimalle 3 kat hasar',kosul:()=>S.B.kritik<.45,uygula:()=>S.B.kritik+=.15});
+  // 29 Kas gecesi (Erman: "critical hit süreli olsa, 10 saniye boyunca tüm atışlar 3x"): kalıcı %15 ihtimal yerine 10 sn çılgınlık; süre bitmeden kart yeniden gelmez
+  L.push({id:'kritik',nad:'destan',ikon:'kivilcim',ad:'Kritik Vuruş',acik:'10 saniye boyunca tüm atışlar 3 kat hasar',kosul:()=>!(S.kritikT>0),uygula:()=>{S.kritikT=(S.kritikT>0?S.kritikT:0)+KRITIK_SURE;cal('terfi',.6,.3)}});
   L.push({id:'meteor',nad:'efsane',ikon:'meteor',ad:'Meteor Yağmuru'+(S.B.meteor?' · Sv '+(S.B.meteor+1):''),acik:S.B.meteor?'Daha çok meteor, her biri %30 daha güçlü':'Her '+METEOR_ARALIK+' saniyede düşmanlara meteor yağar',kosul:()=>S.B.meteor<3,uygula:()=>{S.B.meteor++;S.B.meteorT=1}});
   L.push({id:'zaman',nad:'efsane',ikon:'sis1',ad:'Zaman Durdur',acik:'Her 15 saniyede tüm düşmanlar 2 saniye donar',kosul:()=>!S.B.zaman,uygula:()=>{S.B.zaman=true;S.B.zamanT=2}});
   // Yıldız Ordusu (tüm kahramanlar +1) kaldırıldı, 29 Kas (Erman: yıldız kartı yalnız rastgele bir kahramanı 1 seviye yükseltsin = Terfi)
@@ -521,7 +522,7 @@ const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz
 // Ölçüm (otomatik oyuncu, 100 oyun; dalga 5/10/15/20/25/30 geçen / zafer · oyun başına kart):
 //   önce (tavan 60, duvar 160): 66/41/21/13/11/11/11 · 19 kart   tavan 50 + duvar 200: 71/50/32/26/26/24/24 · 31 kart
 //   + sayı ×1,5, puan ×0,9 (seçilen): 81/47/30/29/29/29/29 · 41 kart   (puan ×1: 77/57/46/44/44/44/44 · 61 kart, fazla kolay)
-const YAKIN_CAN=.85;   // 29 Kas gecesi (Erman: "düşmanları yakına getirtmemiz lazım ki zevki olsun"): menziller kısaldı, düşman yaklaşıyor; patron dışı can ×0,85 ki yakında erisin (önce ×0,75; Erman: "hâlâ biraz kolay geliyor")
+const YAKIN_CAN=.8;   // 29 Kas gecesi (Erman: "düşmanları yakına getirtmemiz lazım ki zevki olsun"): menziller kısaldı, düşman yaklaşıyor; patron dışı can ×0,80 ki yakında erisin (önce ×0,75, sonra ×0,85; süreli kritik gelince ×0,80)
 const ADET_KAT=1.5,ADET_PUAN=.9;
 const ADET_TOKYO=1.35,TOKYO_PUAN=.85,BOLGE_PUAN_DUS=.06;   // Tokyo+ puan ×0,85, sonra her bölgede %6 daha az: oyun zorlaşarak gitsin (Erman, 29 Kas gecesi: "Evet, zorlaştır" — Tokyo'yu geçen herkes bitiriyordu)
    // 29 Kas gecesi (Erman: "karakter sayısını Tokyo ile birlikte çoğaltalım, çıkan NPC az oldu"): Tokyo ve sonrası ×1,35
@@ -617,7 +618,7 @@ function onHedef(s){const m=menzilHesap(s.u.t,s.u.l);let b=null;
 function ates(s){
   const u=s.u,h=onHedef(s);if(!h)return false;
   const ek=S.B.ek[u.t];let d=hasarHesap(u.t,u.l);
-  if(Math.random()<S.B.kritik){d*=3;S.efekt.push({tip:'yazi',yazi:'KRİTİK!',x:s.x,y:s.y-50,vy:-30,vx:0,t:.7,max:.7,renk:'#ffd447'})}
+  if(S.kritikT>0){d*=3;if(Math.random()<.18)S.efekt.push({tip:'yazi',yazi:'KRİTİK!',x:s.x,y:s.y-50,vy:-30,vx:0,t:.7,max:.7,renk:'#ffd447'})}
   const ox=s.x,oy=s.y-26;u.atT=.22;u.yon=h.cx<s.x-4?-1:1;atisSesi(u.t);
   if(u.t==='ninja'){            // tek hedef, en hızlı, zırh deler
     const n=(u.l>=3?2:1)+ek;for(let i=0;i<n;i++)S.mermi.push({k:'takip',img:'shuriken',kaynak:'ninja',x:ox+(i-(n-1)/2)*9,y:oy,h,hiz:440,d,boy:15,don:0,dhiz:18,delici:true});
@@ -652,7 +653,7 @@ function meteorYagdir(){
 // ================= Güncelle =================
 function guncelle(dt){
   if(!S||!S.calisiyor)return;
-  S.t+=dt;if(S.sarsinti>0)S.sarsinti-=dt;
+  S.t+=dt;if(S.sarsinti>0)S.sarsinti-=dt;if(S.kritikT>0)S.kritikT-=dt;
   if(S.zaferT>0){S.zaferT-=dt;if(S.zaferT<=0){zaferGoster();return}}
   if(S.kuyruk.length){S.uretT-=dt;if(S.uretT<=0){uret(S.kuyruk.shift());S.uretT=Math.max(.28,1.35-S.dalga*.06)}}
   else if(!S.dus.length){S.araT-=dt;if(S.araT<=0){dalgaBasla();S.araT=3}}
@@ -797,6 +798,9 @@ function ciz(){
   }
   ctx.globalAlpha=1;
   if(S.donma>0){ctx.fillStyle=`rgba(150,210,255,${Math.min(.3,S.donma*.3)})`;ctx.fillRect(0,UFUK-20,W,DUR-UFUK+40)}
+  if(S.kritikT>0){const a=.35+.25*Math.sin(S.t*10);ctx.save();ctx.strokeStyle=`rgba(255,200,40,${a})`;ctx.lineWidth=8;ctx.shadowColor='#ffb300';ctx.shadowBlur=18;ctx.strokeRect(4,4,W-8,HUD_Y-8);   // kritik süresi: altın çerçeve + geri sayım
+    ctx.shadowBlur=0;ctx.font=`800 15px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';const y=UFUK+40;ctx.fillStyle='rgba(42,29,24,.8)';ctx.beginPath();ctx.roundRect(W/2-62,y-11,124,22,11);ctx.fill();
+    ctx.fillStyle='#ffd447';ctx.fillText('KRİTİK ×3 · '+Math.ceil(S.kritikT)+' sn',W/2,y+1);ctx.restore()}
   if(S.dus.some(e=>e.k==='boss')){const a=.16+.12*Math.sin(S.t*5),g=ctx.createRadialGradient(W/2,H*.42,H*.28,W/2,H*.42,H*.78);
     g.addColorStop(0,'rgba(217,69,59,0)');g.addColorStop(1,`rgba(217,69,59,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   // bariyerler
