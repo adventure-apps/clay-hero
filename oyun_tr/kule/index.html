@@ -120,7 +120,7 @@ const R='../../',V=R+'oyun/varlik/',SES=R+'oyun/ses/';
 const GORUNUSLER=['dikenli_kahve_acik','dikenli_kahve_bugday','dikenli_sari_acik','dikenli_siyah_acik','dikenli_siyah_bugday','dikenli_siyah_koyu',
   'duz_kahve_acik','duz_kahve_bugday','duz_sari_acik','duz_siyah_acik','duz_siyah_bugday','duz_siyah_koyu'];
 const SEHIRLER=[
-  {ad:'İstanbul',arka:'arka.jpg',kule:'kule_ist.jpg',  yur:['yur1','yur2'],    uc:['uc1','uc2'],    yuv:'meteor',boss:'kral',    bossAd:'Meteor Kralı'},
+  {ad:'İstanbul',arka:'arka.jpg',kule:'kule_ist.jpg',ufukYari:16,  yur:['yur1','yur2'],    uc:['uc1','uc2'],    yuv:'meteor',boss:'kral',    bossAd:'Meteor Kralı'},
   {ad:'Londra',  arka:'arka_l.jpg',yur:['l_yur1','l_yur2'],uc:['l_uc1','l_uc2'],yuv:'l_yuv', boss:'kont',    bossAd:'Sis Kontu'},
   {ad:'Tokyo',   arka:'arka_t.jpg',yur:['t_yur1','t_yur2'],uc:['t_uc1','t_uc2'],yuv:'t_yuv', boss:'ejder',   bossAd:'Neon Ejder'},
   {ad:'Paris',   arka:'arka_p.jpg',yur:['p_yur1','p_yur2'],uc:['p_uc1','p_uc2'],yuv:'p_yuv', boss:'ressam',  bossAd:'Gölge Ressam',bossZor:1.2},
@@ -205,13 +205,27 @@ let atisSon=0;const atisTur={};
 function atisSesi(t){const k=ATIS_SES[t];if(!k)return;const n=performance.now()/1000;if(n-atisSon<.28||n<(atisTur[t]||0))return;atisSon=n;atisTur[t]=n+1+Math.random()*1.2;cal(k,t==='simsek'?.26:.32,0)}
 const sesHavuz={},sesSon={};let sessiz=false,muzik=null;
 try{sessiz=localStorage.getItem('kule_sessiz')==='1'}catch(_){}
+// 29 Kas gecesi (Erman: tablette "hiç ses yok ne müzik ne efekt"): efektler 17 ses × 3 = 51 ayrı <audio> açıyordu, iPad bu kadarını
+// kaldırmıyor. Efektler artık tek bir Web Audio bağlamından çalar (ses başına bir çözülmüş tampon); müzik tek <audio>, önce yüklenir.
+// Bağlam ilk dokunuşta açılır (iOS kuralı); çözülemeyen ses için yedek tek <audio>.
+let actx=null;const sesTampon={};
 function sesHazirla(){
-  for(const k in SESLER){sesHavuz[k]=[0,1,2].map(()=>{const a=new Audio(SES+SESLER[k]+'.mp3');a.preload='auto';return a})}
-  muzik=new Audio(SES+'muzik.mp3');muzik.loop=true;muzik.volume=.3;
+  muzik=new Audio(SES+'muzik.mp3');muzik.loop=true;muzik.volume=.3;muzik.preload='auto';
+  try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(_){actx=null}
+  for(const k in SESLER){
+    const yedek=()=>{const a=new Audio(SES+SESLER[k]+'.mp3');a.preload='auto';sesHavuz[k]=[a]};
+    if(!actx){yedek();continue}
+    fetch(SES+SESLER[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+      .then(b=>new Promise((ok,no)=>actx.decodeAudioData(b,ok,no))).then(t=>{sesTampon[k]=t;sesHavuz[k]=1}).catch(yedek);
+  }
+  sesAc();
 }
+function sesAc(){try{if(actx&&actx.state!=='running')actx.resume()}catch(_){}}
+document.addEventListener('pointerdown',()=>{sesAc();if(muzik&&muzik.paused&&!sessiz&&S&&S.calisiyor&&!S.durdu)muzik.play().catch(()=>{})},true);
 function cal(k,ses=.6,ara=.08){
   if(sessiz||!sesHavuz[k])return;const n=performance.now()/1000;if(sesSon[k]&&n-sesSon[k]<ara)return;sesSon[k]=n;
-  const a=sesHavuz[k].find(a=>a.paused||a.ended)||sesHavuz[k][0];try{a.currentTime=0;a.volume=ses;a.play().catch(()=>{})}catch(_){}
+  if(actx&&sesTampon[k]){try{const src=actx.createBufferSource(),g=actx.createGain();src.buffer=sesTampon[k];g.gain.value=ses;src.connect(g);g.connect(actx.destination);src.start()}catch(_){}return}
+  const a=sesHavuz[k][0];if(!a||!a.play)return;try{a.currentTime=0;a.volume=ses;a.play().catch(()=>{})}catch(_){}
 }
 const sesBtn=document.getElementById('ses');
 function sesGuncelle(){sesBtn.textContent=sessiz?'×':'♪';sesBtn.setAttribute('aria-pressed',sessiz);sesBtn.setAttribute('aria-label',sessiz?'Sesi aç':'Sesi kapat');
@@ -253,10 +267,25 @@ function yaziKontur(g,t,x,y,boy,renk='#fff',kontur='#2a1d18',agirlik=700){
 const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=5,GX=(W-SUTUN*CELL)/2,GY=388,SUR_Y=504,HUD_Y=574;
 const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 Kas: 4 sütun (alt sıra boş kalıyordu), aynı gün yeniden 5 sütun = 10 kutu (daha çok düşman, büyücüler)
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
+// Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
+const PORTAL_CIKIS=.55;
+function portalCiz(){
+  const x=W/2,y=UFUK-2,nb=S.portalNabiz>0?S.portalNabiz:0,rx=30+nb*10,ry=rx*.62,t=S.t||0;
+  if(S.portalNabiz>0)S.portalNabiz-=1/60;
+  ctx.save();ctx.translate(x,y-ry*.75);
+  ctx.shadowColor='#b14cff';ctx.shadowBlur=18+nb*30;ctx.fillStyle='#3b1a5c';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();ctx.shadowBlur=0;
+  const renk=['#7a3fc4','#a35be0','#d07af2','#f2b6ff'];
+  for(let i=0;i<4;i++){const k=1-i*.22;ctx.strokeStyle=renk[i];ctx.lineWidth=3.2-i*.5;ctx.setLineDash([10*k,6*k]);ctx.lineDashOffset=(i%2?1:-1)*t*(30+i*12);
+    ctx.beginPath();ctx.ellipse(0,0,rx*k,ry*k,0,0,7);ctx.stroke()}
+  ctx.setLineDash([]);const gr=ctx.createRadialGradient(0,0,1,0,0,rx*.5);gr.addColorStop(0,'rgba(255,230,255,.9)');gr.addColorStop(1,'rgba(160,80,230,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,rx*.5,ry*.5,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(-rx*.35,-ry*.45,rx*.25,ry*.12,-.3,0,7);ctx.fill();   // hamur parlaması
+  ctx.restore();
+}
 const derinlik=y=>Math.max(0,Math.min(1,(y-UFUK)/(DUR-UFUK)));
-const boyOlcek=y=>.3+.7*derinlik(y);
+const boyOlcek=y=>.16+.84*derinlik(y);   // 29 Kas gecesi (Erman: "uzaklardayken zeminle ilişkileri olmadı, küçükten büyüğe biraz perspektif"): ufukta daha küçük (eski .3)
 const xYol=(u,y)=>W/2+u*(UFUK_YARI()+(176-UFUK_YARI())*Math.pow(derinlik(y),.8));   // 29 Kas: yeni sahnelerde yol ufukta dar başlar, yaratıklar evlerin üstüne taşmasın (eski 78)
-const UFUK_YARI=()=>S&&IMG['kule_'+sehirNo(Math.max(1,S.dalga))]?52:78;   // ufukta biraz daha geniş (Erman, 29 Kas: düşmanlar sağa sola yayılsın)
+const UFUK_YARI=()=>{const n=S?sehirNo(Math.max(1,S.dalga)):0;return S&&IMG['kule_'+n]?(SEHIRLER[n].ufukYari??52):78};   // sahne başına: yolun ufuktaki yarı genişliği (İstanbul 16 — 29 Kas gecesi derin perspektifli sahne)   // ufukta biraz daha geniş (Erman, 29 Kas: düşmanlar sağa sola yayılsın)
 
 // ---------- Arka plan (şehir başına) ----------
 let arka=null,arkaSehir=-1;
@@ -478,7 +507,10 @@ function teklifYap(ilk){
   out.sort(()=>Math.random()-.5);
   return out.map((o,i)=>({...o,x:62+i*118,y:262,cik:-i*.18}));
 }
-const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz. 29 Kas akşamı 60 → 50 (Erman: geç dalgalarda kart gelmeyince kahramanlar güçlenmiyor, oyun kaybediliyor). 29 Kas ölçümü (otomatik oyuncu, 40 oyun, İstanbul/Londra/Tokyo/Paris/hepsi):
+const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz. 29 Kas akşamı 60 → 50 (Erman: geç dalgalarda kart gelmeyince kahramanlar güçlenmiyor, oyun kaybediliyor)
+// 29 Kas gecesi: 5,7,9,12,15 → 3'er → 5'er → 70 merdiveni ölçüldü, ×1,1'den zor çıktı (100 oyun: kart 16, tavan 50 ile 22; ×1,1: 28). ×1,1 zaten
+// 15,18,21,24,27,31,35,40,45,50 diye ilerliyor, merdivenin 50 tavanlı hali.
+// Eski tavan ölçümü, 29 Kas (otomatik oyuncu, 40 oyun, İstanbul/Londra/Tokyo/Paris/hepsi):
                        // tavan 22: 29/26/26/26/26 (Tokyo'yu geçen her şeyi kazanıyor) · 40: 32/25/21/21/21 · 60: 34/25/14/13/12 · tavansız: 35/26/13/7/3
 // Dalga başına düşman sayısı ×ADET_KAT, tek düşmanın canı ×ADET_CAN (Erman, 29 Kas: "sayıca güç değil sayıları fazla olsun ki kart açabilelim").
 // Tek düşmanın canı aynı; düşman başına puan ×ADET_PUAN. Patron değişmez.
@@ -532,7 +564,11 @@ function uret(q){
   for(let k=0;k<3;k++){const a=(Math.random()*2-1)*(q.k==='boss'?.5:.95),m=Math.abs(a-(S.sonU??9));if(m>uz){uz=m;u0=a}}S.sonU=u0;
   for(let i=0;i<grup;i++){
     const qq=i===0?q:S.kuyruk.shift();if(!qq)break;
-    S.dus.push(dusmanYap(qq.k,qq.si,qq.hs,qq.el,Math.max(-.97,Math.min(.97,u0+(i-1)*.3)),UFUK-i*30));
+    // 29 Kas gecesi (Erman: "gökyüzünde yürüyorlar gibi başlıyor" · "Zorgo'nun dev portalı açılsın, oradan çıksınlar"): eskiden grup ufkun
+    // 30-60 px üstünde (gökte) doğuyordu. Artık hepsi yolun ufuktaki ucundaki portaldan sırayla çıkar: bekleyen görünmez ve hedef olmaz
+    // (y ufkun 3 px üstünde), çıkınca portalın ağzından başlayıp kendi şeridine açılır.
+    const e=dusmanYap(qq.k,qq.si,qq.hs,qq.el,Math.max(-.97,Math.min(.97,u0+(i-1)*.3)),UFUK-3);
+    e.uHedef=e.u;e.u*=.25;e.cik=i*.7;S.dus.push(e);
     if(qq.k==='boss')S.sarsinti=.4;
   }
 }
@@ -620,6 +656,9 @@ function guncelle(dt){
 
   const yeni=[];
   for(const e of S.dus){
+    if(e.cik!=null){if((e.cik-=dt)>0){e.x=xYol(e.u,UFUK);e.cx=e.x;e.cy=UFUK;e.r=0;continue}e.cik=null;e.y=UFUK;e.dog=PORTAL_CIKIS;S.portalNabiz=.5}
+    if(e.dog>0)e.dog-=dt;
+    if(e.uHedef!=null){e.u+=(e.uHedef-e.u)*Math.min(1,dt*1.6);if(Math.abs(e.uHedef-e.u)<.01){e.u=e.uHedef;e.uHedef=null}}
     if(e.yavas>0)e.yavas-=dt;if(e.vur>0)e.vur-=dt;if(e.boyali>0)e.boyali-=dt;
     const s=boyOlcek(e.y);
     for(const p of S.sisler)if(Math.hypot(e.x-p.x,(e.y-p.y)*1.6)<p.r){e.yavas=Math.max(e.yavas,.3);e.yavasK=p.yk;break}
@@ -690,7 +729,7 @@ function guncelle(dt){
   S.efekt=S.efekt.filter(f=>f.t>0);
   for(const b of S.simsek)b.t-=dt;S.simsek=S.simsek.filter(b=>b.t>0);
 
-  if(!S.teklif.length&&S.xp>=S.xpGerek&&!(S.zaferT>0)){S.xp-=S.xpGerek;S.xpGerek=Math.min(KART_TAVAN,Math.round(S.xpGerek*1.1+1));/* 29 Kas: kart puanı daha yavaş artar (×1,2 → ×1,1; Erman: "12. dalgada patlıyorum") */S.teklif=teklifYap()}
+  if(!S.teklif.length&&S.xp>=S.xpGerek&&!(S.zaferT>0)){S.xp-=S.xpGerek;S.xpGerek=Math.min(KART_TAVAN,Math.round(S.xpGerek*1.1+1));/* 29 Kas: ×1,2 → ×1,1 (Erman: "12. dalgada patlıyorum") */S.teklif=teklifYap()}
   for(const o of S.teklif)o.cik=Math.min(1,o.cik+dt*4);
 }
 
@@ -720,8 +759,11 @@ function ciz(){
   for(const p of S.sisler){ctx.globalAlpha=Math.min(1,p.t/p.max*1.5)*.3;resim(IMG.sis1,p.x,p.y-4,p.r*2.4,p.r*.95);ctx.globalAlpha=1}
   // düşmanlar (uzaktan yakına)
   const sira=[...S.dus].sort((a,b)=>a.y-b.y);
+  portalCiz();
   for(const e of sira){
-    const s=boyOlcek(e.y),img=IMG[e.kare.length>1?e.kare[(e.faz*4|0)%2]:e.kare[0]];
+    if(e.cik!=null)continue;
+    const cikA=e.dog>0?1-e.dog/PORTAL_CIKIS:1;ctx.globalAlpha=cikA;
+    const s=boyOlcek(e.y)*(.5+.5*cikA),img=IMG[e.kare.length>1?e.kare[(e.faz*4|0)%2]:e.kare[0]];
     const[w,h]=boyut(img,e.boy*s);
     if(e.el){const c=SECKIN[e.el].renk;ctx.save();ctx.globalAlpha=.55+.25*Math.sin(e.faz*6);ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=12;
       ctx.beginPath();ctx.ellipse(e.x,e.y-1,w*.55,w*.18,0,0,7);ctx.fill();ctx.restore()}
@@ -744,6 +786,7 @@ function ciz(){
       ctx.fillStyle='rgba(42,29,24,.8)';ctx.beginPath();ctx.roundRect(e.x-bw/2-1,by-h/2-9,bw+2,6,3);ctx.fill();
       ctx.fillStyle='#e9483a';ctx.beginPath();ctx.roundRect(e.x-bw/2,by-h/2-8,bw*Math.max(0,e.can/e.max),4,2);ctx.fill()}
   }
+  ctx.globalAlpha=1;
   if(S.donma>0){ctx.fillStyle=`rgba(150,210,255,${Math.min(.3,S.donma*.3)})`;ctx.fillRect(0,UFUK-20,W,DUR-UFUK+40)}
   if(S.dus.some(e=>e.k==='boss')){const a=.16+.12*Math.sin(S.t*5),g=ctx.createRadialGradient(W/2,H*.42,H*.28,W/2,H*.42,H*.78);
     g.addColorStop(0,'rgba(217,69,59,0)');g.addColorStop(1,`rgba(217,69,59,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
