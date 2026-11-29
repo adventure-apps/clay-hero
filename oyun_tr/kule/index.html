@@ -245,8 +245,8 @@ function yaziKontur(g,t,x,y,boy,renk='#fff',kontur='#2a1d18',agirlik=700){
 }
 
 // ================= Düzen =================
-const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=4,GX=(W-SUTUN*CELL)/2,GY=388,SUR_Y=504,HUD_Y=574;
-const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 4 sütun: alt sıra boş kalıyordu (Erman, 29 Kas)
+const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=5,GX=(W-SUTUN*CELL)/2,GY=388,SUR_Y=504,HUD_Y=574;
+const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 Kas: 4 sütun (alt sıra boş kalıyordu), aynı gün yeniden 5 sütun = 10 kutu (daha çok düşman, büyücüler)
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 const derinlik=y=>Math.max(0,Math.min(1,(y-UFUK)/(DUR-UFUK)));
 const boyOlcek=y=>.3+.7*derinlik(y);
@@ -450,7 +450,7 @@ function yeniOyun(){
 }
 // Teklif: 3 kart; kahraman kartları ile nadirlikli güç kartları karışık gelir
 function teklifYap(ilk){
-  const sahadaki=slots.filter(s=>s.u).length,hk=ilk?3:sahadaki<3?2:(Math.random()<.45?1:2);
+  const sahadaki=slots.filter(s=>s.u).length,hk=ilk?3:sahadaki<3?3:(r=>r<.2?3:r<.85?2:1)(Math.random());   // 29 Kas: kahraman ort. 2 (eski 1,55), güç ort. 1 (eski 1,45) — Erman: "biraz daha çok karakter, güçlenme biraz azalsın, aşırı değil"
   const buyuAcik=!ilk&&sehirNo(Math.max(1,S.dalga))>=BUYU_BOLGE&&Math.random()<BUYU_IHTIMAL;   // nadir büyücü: bölge açıldıysa ve şans tutarsa tek biri aday olur
   const adaylar=TURLER.filter(t=>HT[t].nadir&&!S.alinanBuyu.has(t)),buyucu=buyuAcik&&adaylar.length?adaylar[Math.random()*adaylar.length|0]:null;   // her büyücüden oyun boyunca yalnız bir tane (Erman, 29 Kas: "kesinlikle 1 tane, cidden nadir")
   const tl=(ilk?TURLER.filter(t=>t!=='sis'&&t!=='simit'&&!HT[t].nadir):TURLER.filter(t=>!HT[t].nadir||t===buyucu)).sort(()=>Math.random()-.5),out=[],haric=[];
