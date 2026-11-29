@@ -834,8 +834,10 @@ function ciz(){
   ctx.globalAlpha=1;
   if(S.donma>0){ctx.fillStyle=`rgba(150,210,255,${Math.min(.3,S.donma*.3)})`;ctx.fillRect(0,UFUK-20,W,DUR-UFUK+40)}
   if(S.kritikT>0){const a=.35+.25*Math.sin(S.t*10);ctx.save();ctx.strokeStyle=`rgba(255,200,40,${a})`;ctx.lineWidth=8;ctx.shadowColor='#ffb300';ctx.shadowBlur=18;ctx.strokeRect(4,4,W-8,HUD_Y-8);   // kritik süresi: altın çerçeve + geri sayım
-    ctx.shadowBlur=0;ctx.font=`800 15px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';const y=UFUK+40;ctx.fillStyle='rgba(42,29,24,.8)';ctx.beginPath();ctx.roundRect(W/2-62,y-11,124,22,11);ctx.fill();
-    ctx.fillStyle='#ffd447';ctx.fillText('KRİTİK ×3 · '+Math.ceil(S.kritikT)+' sn',W/2,y+1);ctx.restore()}
+    ctx.shadowBlur=0;const yz='KRİTİK ×3 · '+Math.ceil(S.kritikT)+' sn',y=(UFUK+DUR)/2,nb=1+.06*Math.sin(S.t*8);   // 29 Kas gecesi (Erman: "critical yazısı ekranın ortasında olmamış"): alanın ortasında, kutu yazıya göre ölçülür
+    ctx.font=`800 20px ${FONT}`;const tw=ctx.measureText(yz).width+28;ctx.globalAlpha=.88;ctx.translate(W/2,y);ctx.scale(nb,nb);
+    ctx.fillStyle='rgba(42,29,24,.75)';ctx.beginPath();ctx.roundRect(-tw/2,-17,tw,34,17);ctx.fill();ctx.globalAlpha=1;
+    ctx.textAlign='center';ctx.textBaseline='middle';yaziKontur(ctx,yz,0,1,20,'#ffd447');ctx.restore()}
   if(S.dus.some(e=>e.k==='boss')){const a=.16+.12*Math.sin(S.t*5),g=ctx.createRadialGradient(W/2,H*.42,H*.28,W/2,H*.42,H*.78);
     g.addColorStop(0,'rgba(217,69,59,0)');g.addColorStop(1,`rgba(217,69,59,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   // bariyerler
