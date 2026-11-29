@@ -543,7 +543,13 @@ function teklifYap(ilk){
   const hk=bos>0?hk0:Math.min(hk0,birlesir.length,1);   // 29 Kas: kahraman ort. 2 (eski 1,55), güç ort. 1 (eski 1,45) — Erman: "biraz daha çok karakter, güçlenme biraz azalsın, aşırı değil"
   const buyuAcik=!ilk&&bos>0&&sehirNo(Math.max(1,S.dalga))>=BUYU_BOLGE&&Math.random()<BUYU_IHTIMAL;   // nadir büyücü: bölge açıldıysa ve şans tutarsa tek biri aday olur
   const adaylar=TURLER.filter(t=>HT[t].nadir&&!S.alinanBuyu.has(t)),buyucu=buyuAcik&&adaylar.length?adaylar[Math.random()*adaylar.length|0]:null;   // her büyücüden oyun boyunca yalnız bir tane (Erman, 29 Kas: "kesinlikle 1 tane, cidden nadir")
-  const tl=(ilk?TURLER.filter(t=>t!=='sis'&&t!=='simit'&&!HT[t].nadir):TURLER.filter(t=>!HT[t].nadir||t===buyucu)).sort(()=>Math.random()-.5),out=[],haric=[];
+  // 29 Kas gecesi (Erman: "ilk 2 kart hep aynı karakterler geliyor gibi, random olmalı"): eskiden ilk teklif yalnız Ninja/Ressam/Şimşek'ten seçiyordu.
+  // Artık ilk teklifte bir kart ilk dalgayı tek başına tutabilen üçlüden, öteki beş kahramanın herhangi biri; ikinci teklif ilkinde çıkmayanları öne alır.
+  const tum=TURLER.filter(t=>!HT[t].nadir||t===buyucu).sort(()=>Math.random()-.5);let tl;
+  if(ilk){const guclu=tum.filter(t=>t!=='sis'&&t!=='simit');const a=guclu[0];tl=[a,...tum.filter(t=>t!==a)];S.ilkTeklif=[a,tl[1]]}
+  else if(S.teklifSay===2&&S.ilkTeklif){tl=[...tum.filter(t=>!S.ilkTeklif.includes(t)),...tum.filter(t=>S.ilkTeklif.includes(t))]}
+  else tl=tum;
+  const out=[],haric=[];
   if(buyucu){tl.splice(tl.indexOf(buyucu),1);tl.unshift(buyucu);   // kutlama: konfeti, afiş, ses (Erman: "çıkınca oynayan aşırı sevinsin")
     konfetiPatla(W/2,250,90);setTimeout(()=>konfetiPatla(W/2,250,60),450);cal('zafer',.9);S.sarsinti=.25;
     S.afis={ust:'RARE CARD!',alt:HT[buyucu].ad+' is here!',t:3,boss:true}}   // ilk kart: Sis Ustası ve kısa menzilli Simitçi tek başına ilk dalgayı tutamaz (ölçüldü: Sis 15/15, Simitçi 20'de 4-8 ilk dalgada düştü)
