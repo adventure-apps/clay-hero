@@ -839,7 +839,8 @@ function hudCiz(){
 
 // ================= Sürükle bırak =================
 function birakilir(d,s){
-  const t=d.teklif?d.t:d.u.t,l=d.teklif?1:d.u.l;
+  if(d.teklif&&d.teklif.tur==='guc')return null;   // güç kartı kutuya bırakılmaz (29 Kas: sürüklerken HT[undefined] okunuyor, oyun donuyordu)
+  const t=d.teklif?d.t:d.u.t,l=d.teklif?1:d.u.l;if(!HT[t])return null;
   if(s===d.from)return null;if(!s.u)return 'koy';
   if(s.u.t===t&&s.u.l===l&&l<5&&!HT[t].nadir)return 'birlestir';   // büyücüler tek seviye, birleşmez
   if(HT[t].nadir&&HT[s.u.t].nadir&&s.u.t!==t&&!s.u.u2&&!(d.u&&d.u.u2))return 'buyubirles';   // iki farklı büyücü aynı karede durur, ikisi de büyü yapar (Erman, 29 Kas: "yer açmak için birleşebilsin")
@@ -886,8 +887,9 @@ cv.addEventListener('pointercancel',()=>{if(S)S.surukle=null});
 let son=performance.now();
 function dongu(n){
   const dt=Math.min(.05,(n-son)/1000);son=n;
-  if(S&&!S.durdu)guncelle(S.teklif.length?dt*.3:dt);   // kart seçerken zaman yavaşlar
-  ciz();requestAnimationFrame(dongu);
+  requestAnimationFrame(dongu);   // önce sıradaki kare istenir: bir karede hata olsa da oyun donmaz (29 Kas: boş ekranda kalıyordu)
+  try{if(S&&!S.durdu)guncelle(S.teklif.length?dt*.3:dt)}catch(e){console.error(e)}   // kart seçerken zaman yavaşlar
+  try{ciz()}catch(e){console.error(e);try{ctx.restore()}catch(_){}}
 }
 
 const basOv=document.getElementById('basOv'),sonOv=document.getElementById('sonOv'),baslaBtn=document.getElementById('basla');
