@@ -42,8 +42,33 @@ canvas{display:block;border-radius:18px;touch-action:none;box-shadow:0 24px 70px
 .dugme:disabled{filter:grayscale(.7);opacity:.7;cursor:wait}
 button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 .sayi{font-variant-numeric:tabular-nums;font-weight:700;color:var(--krem)}
-#kartlar{display:flex;justify-content:center;gap:4px}
-#kartlar canvas{border-radius:6px;box-shadow:none;width:52px;height:auto}
+/* 29 Kas gecesi (Erman: "ilk giriş ekranı kaymış" · "kartlar tam anlaşılmıyor, sağa kaydırmalı detaylı sayfa"): giriş panelindeki 7 küçük kart
+   paneli taşırıyordu; yerine "Kahramanları tanı" düğmesi ve kahraman başına bir sayfalık kaydırmalı tanıtım */
+#gorunus{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kahPanel{width:min(100%,330px);padding:14px 10px 12px;gap:8px;display:flex;flex-direction:column;max-height:100%}
+#kahOv{display:flex;align-items:center;justify-content:center;padding:54px 10px 12px;box-sizing:border-box}
+#kahOv[hidden]{display:none}
+#kahSerit{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#kahSerit::-webkit-scrollbar{display:none}
+#kahSerit section{flex:0 0 100%;scroll-snap-align:center;overflow-y:auto;scrollbar-width:none;align-content:start;display:grid;gap:7px;justify-items:center;padding:2px 8px;box-sizing:border-box;text-align:center}
+.kahUst{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;text-align:left;width:100%}
+.kahUst p{font-size:13px!important}.kahUst h3{margin-bottom:4px!important}
+#kahSerit canvas{width:86px;height:auto;border-radius:10px;box-shadow:0 8px 20px #0008;touch-action:pan-x}
+#kahSerit h3{margin:0;font-size:22px;line-height:1.1}
+.kahRol{font-size:11px;letter-spacing:.1em;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff}
+#kahSerit p{font-size:14px;line-height:1.4;margin:0;color:#ecd9bb}
+.kahStat{display:grid;grid-template-columns:62px 1fr;gap:5px 8px;align-items:center;width:100%;max-width:240px;font-size:12px;letter-spacing:.06em;color:#cdb594;text-align:left}
+.kahBar{display:flex;gap:4px}.kahBar i{flex:1;height:9px;border-radius:5px;background:#0005}.kahBar i.d{background:var(--c)}
+.kahTab{width:100%;max-width:260px;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.kahTab th{font-size:10.5px;letter-spacing:.08em;color:#cdb594;font-weight:700;padding:2px 4px}
+.kahTab td{padding:3px 4px;color:var(--krem);border-top:1px solid #ffffff14}
+.kahTab td:first-child{color:#ffd447;text-align:left}
+.kahKart{font-size:12.5px;line-height:1.35;color:#ffd9a0}
+.kahNot{font-size:12.5px;line-height:1.35;color:#cdb594;background:#0003;border-radius:12px;padding:7px 10px}
+#kahNokta{display:flex;justify-content:center;gap:6px}#kahNokta i{width:8px;height:8px;border-radius:50%;background:#ffffff33}#kahNokta i.a{background:var(--turuncu)}
+.kahAlt{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.kahOk{width:44px;height:44px;border-radius:50%;border:0;background:#2a1d18;color:var(--krem);font:700 22px var(--yazi);cursor:pointer;box-shadow:inset 0 -3px 0 #0006}
+.kahOk:disabled{opacity:.35;cursor:default}
 #dur{position:absolute;top:10px;left:10px;width:38px;height:38px;border-radius:50%;border:0;padding:0;cursor:pointer;
   background:#2a1d18cc;color:var(--krem);font:700 15px var(--yazi);box-shadow:inset 0 -3px 0 #0006}
 #ses,#ev{z-index:2}   /* menü katmanlarının üstünde tıklanabilsin */
@@ -68,10 +93,18 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
       <div class="panel">
         <h1><small>HAMUR KAHRAMAN</small>Kule Bekçileri</h1>
         <p>Hamur canavarlar beş şehirde ve iki uzak gezegende surlara yürüyor. Tek kahramanla başla, her kahramanın menzili var: nereye koyduğun önemli. Aynı kahramanları üst üste koyup güçlendir, nadir güç kartlarını kaçırma.</p>
-        <div id="kartlar" aria-hidden="true"></div>
+        <button class="dugme ikinci" id="kahBtn" type="button">Kahramanları tanı ›</button>
         <div class="etiket">Kahramanını seç</div>
         <div id="gorunus" role="group" aria-label="Kahraman görünüşü"></div>
         <button class="dugme" id="basla" disabled>Yükleniyor…</button>
+      </div>
+    </div>
+    <div class="ov" id="kahOv" hidden>
+      <div class="panel kahPanel" role="dialog" aria-label="Kahramanlar">
+        <h2 style="color:var(--turuncu);text-shadow:0 3px 0 #7a3c0c;font-size:24px">Kahramanlar</h2>
+        <div id="kahSerit"></div>
+        <div id="kahNokta" aria-hidden="true"></div>
+        <div class="kahAlt"><button class="kahOk" id="kahGeri" type="button" aria-label="Önceki">‹</button><button class="dugme" id="kahKapat" type="button">Tamam</button><button class="kahOk" id="kahIleri" type="button" aria-label="Sonraki">›</button></div>
       </div>
     </div>
     <div class="ov" id="durOv" hidden>
@@ -992,7 +1025,44 @@ function gorunusSec(g){
   baslaBtn.disabled=true;baslaBtn.textContent='Yükleniyor…';
   kahramanYukle(g).then(()=>{if(g!==gorunus)return;Object.keys(kartOnbellek).forEach(k=>delete kartOnbellek[k]);ornekKartlar();baslaBtn.disabled=false;baslaBtn.textContent='Savunmaya başla'});
 }
-function ornekKartlar(){const k=document.getElementById('kartlar');k.innerHTML='';TURLER.forEach(t=>{const c=kartCiz(t,HT[t].nadir?NADIR_SEVIYE:1);k.appendChild(c)})}
+// Kahraman tanıtımı: her kahraman bir sayfa, sağa kaydırılır (29 Kas gecesi, Erman)
+const KAH_YAZI={hasar:'HASAR',hiz:'HIZ',menzil:'MENZİL',
+  nadir:'Nadir büyücü: Tokyo’dan itibaren arada bir kartta çıkar, her oyunda en çok bir kez. Tek seviyedir, doğrudan 3 yıldızla gelir.',
+  normal:'Aynı kahramandan ikisini üst üste koy, seviye atlar (en çok 5 yıldız). Güç kartlarıyla hasarını, hızını, menzilini artır.',
+  sehir:'Kostümü: ',seviye:'SEVİYE',vurus:'HASAR / ATIŞ',menz:'MENZİL',aralik:'Atış aralığı',sn:' sn',tum:'tüm saha',
+  kiyas:'Çubuklar kahramanları birbiriyle kıyaslar.',
+  kart:(p,c,x,y)=>'Her hasar kartı +%'+p+': 5 kartla ×'+x+' (ör. '+y+'★ '+c+')'};
+const kahSerit=document.getElementById('kahSerit'),kahNokta=document.getElementById('kahNokta'),kahOv=document.getElementById('kahOv');
+function ornekKartlar(){
+  kahSerit.innerHTML='';kahNokta.innerHTML='';
+  TURLER.forEach(t=>{const d=HT[t],sec=document.createElement('section');sec.setAttribute('aria-label',d.ad);
+    const ust=document.createElement('div');ust.className='kahUst';ust.appendChild(kartCiz(t,d.nadir?NADIR_SEVIYE:1));sec.appendChild(ust);
+    const bar=(ad,n)=>`<span>${ad}</span><span class="kahBar" style="--c:${d.renk}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'d':''}"></i>`).join('')}</span>`;
+    ust.insertAdjacentHTML('beforeend',`<div><h3 style="color:${renkKar(d.renk,.35)}">${d.ad}</h3><span class="kahRol" style="background:${d.koyu}">${d.rol}</span><p>${d.acik}</p></div>`);
+    sec.insertAdjacentHTML('beforeend',kahTablo(t)+
+      `<div class="kahStat">${bar(KAH_YAZI.hasar,d.hasarP)}${bar(KAH_YAZI.hiz,d.hizP)}${bar(KAH_YAZI.menzil,d.menzilP)}</div><div class="kahNot" style="padding:3px 8px">${KAH_YAZI.kiyas}</div>`+
+      `<div class="kahNot">${d.nadir?KAH_YAZI.nadir:KAH_YAZI.normal}${d.nadir?'':'<br>'+KAH_YAZI.sehir+SEHIRLER[d.sehir].ad}</div>`);
+    kahSerit.appendChild(sec);kahNokta.appendChild(document.createElement('i'))});
+  kahGuncelle();
+}
+// gerçek sayılar oyunun kendi formülünden: hasar = taban × 2,3^(seviye-1), menzil = taban × (1 + artış × (seviye-1)); kartlar hariç
+function kahTablo(t){const d=HT[t],sv=d.nadir?[NADIR_SEVIYE]:[1,2,3,4,5],f=v=>Math.round(v).toLocaleString(document.documentElement.lang||'tr');
+  const hs=l=>d.dmg*Math.pow(2.3,l-1),mz=l=>d.menzil>=9999?KAH_YAZI.tum:f(d.menzil*(1+(d.menzilArt??.06)*(l-1)));
+  const ar=l=>(d.hiz*(t==='ninja'?Math.pow(.9,l-1):1)).toFixed(2).replace(/0$/,'').replace('.',document.documentElement.lang==='en'?'.':',');
+  const kp=t==='boya'?20:30,kx=Math.pow(1+kp/100,5),l4=d.nadir?NADIR_SEVIYE:4;
+  return `<table class="kahTab"><tr><th>${KAH_YAZI.seviye}</th><th>${KAH_YAZI.vurus}</th><th>${KAH_YAZI.menz}</th><th>${KAH_YAZI.aralik}</th></tr>`+
+    sv.map(l=>`<tr><td>${'★'.repeat(l)}</td><td>${f(hs(l))}</td><td>${mz(l)}</td><td>${ar(l)}${KAH_YAZI.sn}</td></tr>`).join('')+'</table>'+
+    `<div class="kahKart">${KAH_YAZI.kart(kp,f(hs(l4)*kx),kx.toFixed(1).replace('.',document.documentElement.lang==='en'?'.':','),l4)}</div>`;
+}
+function kahSayfa(){return Math.round(kahSerit.scrollLeft/Math.max(1,kahSerit.clientWidth))}
+function kahGuncelle(){const n=kahSayfa();[...kahNokta.children].forEach((e,i)=>e.className=i===n?'a':'');
+  document.getElementById('kahGeri').disabled=n<=0;document.getElementById('kahIleri').disabled=n>=TURLER.length-1}
+function kahGit(n){kahSerit.scrollTo({left:n*kahSerit.clientWidth,behavior:'smooth'})}
+kahSerit.addEventListener('scroll',()=>kahGuncelle(),{passive:true});
+document.getElementById('kahGeri').onclick=()=>kahGit(kahSayfa()-1);
+document.getElementById('kahIleri').onclick=()=>kahGit(kahSayfa()+1);
+document.getElementById('kahBtn').onclick=()=>{kahOv.hidden=false;kahSerit.scrollLeft=0;kahGuncelle()};
+document.getElementById('kahKapat').onclick=()=>{kahOv.hidden=true};
 const gr=document.getElementById('gorunus');
 GORUNUSLER.forEach(g=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;b.setAttribute('aria-label','Görünüş '+g.replace(/_/g,' '));
   const i=document.createElement('img');i.src=R+'portre/'+g+'.jpg';i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>gorunusSec(g);gr.appendChild(b)});
