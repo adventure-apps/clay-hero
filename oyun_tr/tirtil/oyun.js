@@ -8,6 +8,7 @@
    zayıflar; taş kalmayınca kahraman kurtulur. Kahraman tuzağa varırsa oyun kaybedilir. */
 (function () {
   "use strict";
+  function olay(ad, p) { try { p = p || {}; p.ad = ad; window.webkit.messageHandlers.olay.postMessage(p); } catch (e) {} } // iOS uygulamasına seviye olayı (Adjust sayımı); tarayıcıda sessizce geçer
   var CH = (function () { var k = {}; try { k = JSON.parse(localStorage.getItem("clayHero") || "{}") || {}; } catch (e) {} var L = ["duz_siyah_acik", "dikenli_siyah_acik", "duz_kahve_acik", "dikenli_kahve_acik", "duz_sari_acik", "dikenli_sari_acik", "duz_siyah_bugday", "dikenli_siyah_bugday", "duz_kahve_bugday", "dikenli_kahve_bugday", "duz_siyah_koyu", "dikenli_siyah_koyu"], g = new URLSearchParams(location.search).get("h") || (k.sac + "_" + k.renk + "_" + k.ten);
     return { gorunus: L.indexOf(g) >= 0 ? g : "dikenli_kahve_acik", isim: String(k.isim || "").trim().slice(0, 14) }; })(), KYOL = "../../oyun/kahraman/" + CH.gorunus + "/"; // Clay Hero: seçilen kahraman
   var G = 720, Y = 1280, POZ = 12; // dikey ekran (telefon) // saniyede 12 poz: stop motion
@@ -372,6 +373,7 @@
   }
   function sonucGoster(kazandi) {
     var o = D.oyun; if (o.durum === "bitti") return;
+    olay(kazandi ? "level_complete" : "level_fail", { oyun: "tirtil", seviye: D.bolum || 1 });
     o.yildiz = kazandi ? (o.kalan > 0.4 ? 3 : o.kalan > 0.15 ? 2 : 1) : 0; o.durum = "bitti"; muzikDur();
     var son = D.bolum >= BOLUM_SAYISI; D.sonraki = kazandi && !son; var skorBolum = D.bolum || 1;
     if (kazandi && son && window.HK) HK.bitir("tirtil");

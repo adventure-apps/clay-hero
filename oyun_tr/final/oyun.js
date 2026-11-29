@@ -6,6 +6,7 @@
    Fizik bilerek basit: bloklar dönmez; düşer, kayar, üst üste oturur. Bütün görseller oyun hamuru. */
 (function () {
   "use strict";
+  function olay(ad, p) { try { p = p || {}; p.ad = ad; window.webkit.messageHandlers.olay.postMessage(p); } catch (e) {} } // iOS uygulamasına seviye olayı (Adjust sayımı); tarayıcıda sessizce geçer
   var CH = (function () { var k = {}; try { k = JSON.parse(localStorage.getItem("clayHero") || "{}") || {}; } catch (e) {} var L = ["duz_siyah_acik", "dikenli_siyah_acik", "duz_kahve_acik", "dikenli_kahve_acik", "duz_sari_acik", "dikenli_sari_acik", "duz_siyah_bugday", "dikenli_siyah_bugday", "duz_kahve_bugday", "dikenli_kahve_bugday", "duz_siyah_koyu", "dikenli_siyah_koyu"], g = new URLSearchParams(location.search).get("h") || (k.sac + "_" + k.renk + "_" + k.ten);
     return { gorunus: L.indexOf(g) >= 0 ? g : "dikenli_kahve_acik", isim: String(k.isim || "").trim().slice(0, 14) }; })(), KYOL = "../../oyun/kahraman/" + CH.gorunus + "/"; // Clay Hero: seçilen kahraman
   var G = 1280, Y = 720, $ = function (i) { return document.getElementById(i); };
@@ -198,7 +199,7 @@
   }
   function yildiz(n) { return n <= 3 ? 3 : n === 4 ? 2 : 1; }
   function bitir(kazandi) {
-    var o = D.oyun; o.durum = "bitti"; muzik(false); $("bonus").style.display = "none";
+    var o = D.oyun; if (o.durum !== "bitti") olay(kazandi ? "level_complete" : "level_fail", { oyun: "final", seviye: D.seviye + 1 }); o.durum = "bitti"; muzik(false); $("bonus").style.display = "none";
     if (kazandi) {
       if (window.HK) HK.bitir("final");
       var yeni = rekorYaz(o.atilan), y = yildiz(o.atilan);

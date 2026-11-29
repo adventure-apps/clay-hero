@@ -1031,6 +1031,7 @@ durBtn.onclick=()=>duraklat(true);document.getElementById('devamBtn').onclick=()
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.calisiyor&&!S.durdu)duraklat(true)});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(S&&S.durdu)duraklat(false);else duraklat(true)}});
 function zaferGoster(){
+  try{window.webkit.messageHandlers.olay.postMessage({ad:'level_complete',oyun:'kule',seviye:1})}catch(_){} // iOS uygulamasına olay (Adjust)
   S.calisiyor=false;S.zaferGoruldu=true;durBtn.hidden=true;evGoster(true);if(muzik)muzik.pause();cal('zafer',.8);
   try{localStorage.setItem('kule_kazandi',String((+localStorage.getItem('kule_kazandi')||0)+1))}catch(_){}
   document.getElementById('zOlen').textContent=S.olen;const k=document.getElementById('konfeti');k.innerHTML='';
