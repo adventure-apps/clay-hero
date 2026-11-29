@@ -169,7 +169,7 @@ const HT={
   simit: {ad:'Simitçi',  kost:'k', sehir:0,renk:'#43a047',koyu:'#1b5e20',ton:125,dmg:26.4,hiz:1.6, mermi:'simit',  hasarP:4,hizP:2,rol:'BOMBA',menzil:160,menzilP:2,menzilArt:.03,acik:'Kısa menzil, simit bombası: alan hasarı ve geri itme'},
   sis:   {ad:'Sis Ustası',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'YAVAŞLATMA',menzil:195,menzilP:3,acik:'Yola sis bırakır: içindeki düşmanlar %65 yavaşlar'},
   ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'TEK HEDEF',menzil:260,menzilP:5,acik:'Uzun menzil, en hızlı atış, zırhı deler'},
-  boya:  {ad:'Ressam',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:2.3, mermi:'dalga',  hasarP:1,hizP:1,rol:'DELİCİ',menzil:205,menzilP:4,/* 29 Kas gecesi: atış aralığı 1,7 → 2,3 sn (Erman: herkese vurduğu için fazla güçlü) */acik:'Düşük hasar, geçtiği herkesi boyar: boyananlar +%25 hasar alır'},
+  boya:  {ad:'Ressam',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:2.3,seviyeKat:1.7, mermi:'dalga',  hasarP:1,hizP:1,rol:'DELİCİ',menzil:205,menzilP:4,/* 29 Kas gecesi: atış aralığı 1,7 → 2,3 sn (Erman: herkese vurduğu için fazla güçlü) */acik:'Düşük hasar, geçtiği herkesi boyar: boyananlar +%25 hasar alır'},
   simsek:{ad:'Şimşek',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'SEKME',menzil:195,menzilP:2,acik:'Yıldırım 3+ düşmana seker'},
   // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas). Görünüşe göre değişmez, kendi çizimleri var (sabit).
   alev:  {ad:'Alev Büyücüsü',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'ALEV',menzil:150,menzilP:2,acik:'Uzağa alev topu atar: küçük alana hasar verir'},
@@ -181,7 +181,7 @@ const SAYI_RENK={simit:'#9be36d',sis:'#9cc4ff',ninja:'#ff8a80',boya:'#e1a6ff',si
 const BUYU_BOLGE=2;   // nadir büyücüler bu bölgeden (0'dan sayılır: 2 = Tokyo, 3. bölge) itibaren kartta çıkar
 const BUYU_IHTIMAL=.015;   // çok nadir: oyun başına ~0,2 teklif; güç düşürülmedi, güç kartları kaldırıldı (Erman, 29 Kas)   // 29 Kas: .35'te ve sahadaki büyücü her teklife girdiği için Tokyo'da 3 büyücü oluyordu (Erman)
 const NADIR_SEVIYE=3;   // büyücüler tek seviye ama 3 yıldız gücünde doğar (Erman, 29 Kas: "3. oyundan sonra çıkacakları için 1. seviyeleri güçlü olmalı, tek seviye ama 3 yıldız")   // açıldıktan sonra her teklifte bir büyücünün aday olma ihtimali (nadir)TURLER.forEach(t=>HT[t].sayiRenk=SAYI_RENK[t]||'#fff1c9');
-const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(2.3,l-1)*(S?S.B.dmg[t]:1);
+const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(HT[t].seviyeKat??2.3,l-1)*(S?S.B.dmg[t]:1);   // seviye başına ×2,3; Ressam ×1,7 (29 Kas gecesi, Erman: 4-5 yıldızda ekrandaki herkesi öldürüyordu)
 
 // Kırmızı kostüm piksellerini başka bir tona boyar (ten, saç ve sarı detaylar korunur)
 function boyaDegis(img,ton,parlak=1){
@@ -301,7 +301,7 @@ const IMG_H=201,UFUK=142,DUR=316,BAR_Y=326,CELL=58,SUTUN=5,GX=(W-SUTUN*CELL)/2,G
 const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 Kas: 4 sütun (alt sıra boş kalıyordu), aynı gün yeniden 5 sütun = 10 kutu (daha çok düşman, büyücüler)
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 // Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
-const PORTAL_CIKIS=.55,KRITIK_SURE=10;
+const PORTAL_CIKIS=.55,KRITIK_SURE=10,HASAR_KART_PCT=15;
 function portalCiz(){
   // 29 Kas gecesi (Erman: "portal tasarımını daha iyi yapalım"): Higgsfield'da üretilmiş hamur parçalar — rünlü taş çerçeve + Zorgo kafatası,
   // içinde dönen mor girdap. Portal yolun ucunda dik durur (yassılmaz), alt kenarı yola oturur. Görsel yoksa eski çizim.
@@ -437,7 +437,7 @@ const OZEL={
 function gucListesi(){
   const L=[];
   TURLER.filter(t=>!HT[t].nadir).forEach(t=>{   // büyücülerin güç kartı yok (Erman, 29 Kas: "hep onlarla ilgili kart geliyor, ana oyunu çok etkiledi")
-    L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Gücü',acik:HT[t].ad+' hasarı +%'+(t==='boya'?20:30),kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=t==='boya'?1.2:1.3});   // Ressam +%20 (29 Kas gecesi, Erman: hasar kartıyla çok güçleniyordu)
+    L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Gücü',acik:HT[t].ad+' hasarı +%'+HASAR_KART_PCT,kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=1+HASAR_KART_PCT/100});   // 29 Kas gecesi (Erman): hasar kartları +%15 (önce +%30, Ressam +%20)
     L.push({id:'ozel_'+t,nad:'nadir',tur:t,ikon:HT[t].mermi,ad:OZEL[t].ad,acik:OZEL[t].acik,kosul:()=>sahada(t)&&S.B.ek[t]<3,uygula:()=>S.B.ek[t]++});
   });
   L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Sur Onarımı',acik:'Sur +100 can kazanır',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+100)});
@@ -555,7 +555,7 @@ const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz
 // Ölçüm (otomatik oyuncu, 100 oyun; dalga 5/10/15/20/25/30 geçen / zafer · oyun başına kart):
 //   önce (tavan 60, duvar 160): 66/41/21/13/11/11/11 · 19 kart   tavan 50 + duvar 200: 71/50/32/26/26/24/24 · 31 kart
 //   + sayı ×1,5, puan ×0,9 (seçilen): 81/47/30/29/29/29/29 · 41 kart   (puan ×1: 77/57/46/44/44/44/44 · 61 kart, fazla kolay)
-const YAKIN_CAN=.8;   // 29 Kas gecesi (Erman: "düşmanları yakına getirtmemiz lazım ki zevki olsun"): menziller kısaldı, düşman yaklaşıyor; patron dışı can ×0,80 ki yakında erisin (önce ×0,75, sonra ×0,85; süreli kritik gelince ×0,80)
+const YAKIN_CAN=.7;   // 29 Kas gecesi (Erman: "düşmanları yakına getirtmemiz lazım ki zevki olsun"): menziller kısaldı, düşman yaklaşıyor; patron dışı can ×0,80 ki yakında erisin (önce ×0,75, sonra ×0,85; süreli kritik gelince ×0,80; hasar kartı +%15 ve Ressam ×1,7 ile ×0,70)
 const ADET_KAT=1.5,ADET_PUAN=.9;
 const ADET_TOKYO=1.35,TOKYO_PUAN=.85,BOLGE_PUAN_DUS=.06;   // Tokyo+ puan ×0,85, sonra her bölgede %6 daha az: oyun zorlaşarak gitsin (Erman, 29 Kas gecesi: "Evet, zorlaştır" — Tokyo'yu geçen herkes bitiriyordu)
    // 29 Kas gecesi (Erman: "karakter sayısını Tokyo ile birlikte çoğaltalım, çıkan NPC az oldu"): Tokyo ve sonrası ×1,35
@@ -1047,9 +1047,9 @@ function ornekKartlar(){
 }
 // gerçek sayılar oyunun kendi formülünden: hasar = taban × 2,3^(seviye-1), menzil = taban × (1 + artış × (seviye-1)); kartlar hariç
 function kahTablo(t){const d=HT[t],sv=d.nadir?[NADIR_SEVIYE]:[1,2,3,4,5],f=v=>Math.round(v).toLocaleString(document.documentElement.lang||'tr');
-  const hs=l=>d.dmg*Math.pow(2.3,l-1),mz=l=>d.menzil>=9999?KAH_YAZI.tum:f(d.menzil*(1+(d.menzilArt??.06)*(l-1)));
+  const hs=l=>d.dmg*Math.pow(d.seviyeKat??2.3,l-1),mz=l=>d.menzil>=9999?KAH_YAZI.tum:f(d.menzil*(1+(d.menzilArt??.06)*(l-1)));
   const ar=l=>(d.hiz*(t==='ninja'?Math.pow(.9,l-1):1)).toFixed(2).replace(/0$/,'').replace('.',document.documentElement.lang==='en'?'.':',');
-  const kp=t==='boya'?20:30,kx=Math.pow(1+kp/100,5),l4=d.nadir?NADIR_SEVIYE:4;
+  const kp=HASAR_KART_PCT,kx=Math.pow(1+kp/100,5),l4=d.nadir?NADIR_SEVIYE:4;
   return `<table class="kahTab"><tr><th>${KAH_YAZI.seviye}</th><th>${KAH_YAZI.vurus}</th><th>${KAH_YAZI.menz}</th><th>${KAH_YAZI.aralik}</th></tr>`+
     sv.map(l=>`<tr><td>${'★'.repeat(l)}</td><td>${f(hs(l))}</td><td>${mz(l)}</td><td>${ar(l)}${KAH_YAZI.sn}</td></tr>`).join('')+'</table>'+
     `<div class="kahKart">${KAH_YAZI.kart(kp,f(hs(l4)*kx),kx.toFixed(1).replace('.',document.documentElement.lang==='en'?'.':','),l4)}</div>`;
