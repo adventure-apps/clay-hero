@@ -121,22 +121,22 @@ const GORUNUSLER=['dikenli_kahve_acik','dikenli_kahve_bugday','dikenli_sari_acik
   'duz_kahve_acik','duz_kahve_bugday','duz_sari_acik','duz_siyah_acik','duz_siyah_bugday','duz_siyah_koyu'];
 const SEHIRLER=[
   {ad:'İstanbul',arka:'arka.jpg',kule:'kule_ist.jpg',ufukYari:16,  yur:['yur1','yur2'],    uc:['uc1','uc2'],    yuv:'meteor',boss:'kral',    bossAd:'Meteor Kralı'},
-  {ad:'Londra',  arka:'arka_l.jpg',yur:['l_yur1','l_yur2'],uc:['l_uc1','l_uc2'],yuv:'l_yuv', boss:'kont',    bossAd:'Sis Kontu'},
-  {ad:'Tokyo',   arka:'arka_t.jpg',yur:['t_yur1','t_yur2'],uc:['t_uc1','t_uc2'],yuv:'t_yuv', boss:'ejder',   bossAd:'Neon Ejder'},
-  {ad:'Paris',   arka:'arka_p.jpg',yur:['p_yur1','p_yur2'],uc:['p_uc1','p_uc2'],yuv:'p_yuv', boss:'ressam',  bossAd:'Gölge Ressam',bossZor:1.2},
-  {ad:'Los Angeles',arka:'arka_a.jpg',yur:['a_yur1','a_yur2'],uc:['a_uc1','a_uc2'],yuv:'a_yuv',boss:'yonetmen',bossAd:'Yönetmen',bossZor:1.2},
+  {ad:'Londra',  arka:'arka_l.jpg',kule:'kule_lon.jpg',ufukYari:16,yur:['l_yur1','l_yur2'],uc:['l_uc1','l_uc2'],yuv:'l_yuv', boss:'kont',    bossAd:'Sis Kontu'},
+  {ad:'Tokyo',   arka:'arka_t.jpg',kule:'kule_tok.jpg',ufukYari:16,yur:['t_yur1','t_yur2'],uc:['t_uc1','t_uc2'],yuv:'t_yuv', boss:'ejder',   bossAd:'Neon Ejder'},
+  {ad:'Paris',   arka:'arka_p.jpg',kule:'kule_par.jpg',ufukYari:16,yur:['p_yur1','p_yur2'],uc:['p_uc1','p_uc2'],yuv:'p_yuv', boss:'ressam',  bossAd:'Gölge Ressam',bossZor:1.2},
+  {ad:'Los Angeles',arka:'arka_a.jpg',kule:'kule_la.jpg',ufukYari:16,yur:['a_yur1','a_yur2'],uc:['a_uc1','a_uc2'],yuv:'a_yuv',boss:'yonetmen',bossAd:'Yönetmen',bossZor:1.2},
   // 6. ve 7. bölge: ana oyunun son iki durağı (Uzaylı Tırtıl, Gezegenden Kaçış). Erman, 29 Kas: "gittikçe zorlaşsın, o oyunlar son 2 şehir".
   // Görseller o oyunların klasöründen ('/' içeren ad = oyun/<ad>.png). Arka dikey bir görsel: kirp ile ilgili dilim alınır (kaynak 720x1290).
-  {ad:'Şeker Gezegeni',arka:'../kacis/varlik/arka.jpg',kirp:[0,470,720,402],zor:2,dusZor:2.5,yur:['tirtil/varlik/j_ayi','tirtil/varlik/top_mor'],uc:['tirtil/varlik/ufo','kacis/varlik/u_kanat'],yuv:'tirtil/varlik/j_yumurta',boss:'tirtil/varlik/bas',bossAd:'Uzaylı Tırtıl'},
-  {ad:'Lav Gezegeni', arka:'../kacis/varlik/arka.jpg',kirp:[0,888,720,402],zor:3.5,dusZor:2.5,yur:['kacis/varlik/u_goz','tirtil/varlik/top_mor'],uc:['kacis/varlik/u_kanat','tirtil/varlik/ufo'],yuv:'kacis/varlik/lav1',boss:'final/varlik/zorgo',bossAd:'Zorgo',tasBuyu:true},
+  {ad:'Şeker Gezegeni',arka:'../kacis/varlik/arka.jpg',kule:'kule_seker.jpg',ufukYari:16,kirp:[0,470,720,402],zor:2,dusZor:2.5,yur:['tirtil/varlik/j_ayi','tirtil/varlik/top_mor'],uc:['tirtil/varlik/ufo','kacis/varlik/u_kanat'],yuv:'tirtil/varlik/j_yumurta',boss:'tirtil/varlik/bas',bossAd:'Uzaylı Tırtıl'},
+  {ad:'Lav Gezegeni', arka:'../kacis/varlik/arka.jpg',kule:'kule_lav.jpg',ufukYari:16,kirp:[0,888,720,402],zor:3.5,dusZor:2.5,yur:['kacis/varlik/u_goz','tirtil/varlik/top_mor'],uc:['kacis/varlik/u_kanat','tirtil/varlik/ufo'],yuv:'kacis/varlik/lav1',boss:'final/varlik/zorgo',bossAd:'Zorgo',tasBuyu:true},
 ];
 // Kahraman kartları: her biri bir şehrin kostümü ve o şehrin gücü
 const HT={
   // ton: kırmızı kostümün boyanacağı renk tonu (derece); ninja orijinal kırmızı kalır
   simit: {ad:'Simitçi',  kost:'k', sehir:0,renk:'#43a047',koyu:'#1b5e20',ton:125,dmg:26.4,hiz:1.6, mermi:'simit',  hasarP:4,hizP:2,rol:'BOMBA',menzil:160,menzilP:2,menzilArt:.03,acik:'Kısa menzil, simit bombası: alan hasarı ve geri itme'},
-  sis:   {ad:'Sis Ustası',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'YAVAŞLATMA',menzil:220,menzilP:3,acik:'Yola sis bırakır: içindeki düşmanlar %65 yavaşlar'},
-  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'TEK HEDEF',menzil:320,menzilP:5,acik:'Uzun menzil, en hızlı atış, zırhı deler'},
-  boya:  {ad:'Ressam',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'DELİCİ',menzil:245,menzilP:4,acik:'Düşük hasar, geçtiği herkesi boyar: boyananlar +%25 hasar alır'},
+  sis:   {ad:'Sis Ustası',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'YAVAŞLATMA',menzil:215,menzilP:3,acik:'Yola sis bırakır: içindeki düşmanlar %65 yavaşlar'},
+  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'TEK HEDEF',menzil:285,menzilP:5,acik:'Uzun menzil, en hızlı atış, zırhı deler'},
+  boya:  {ad:'Ressam',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'DELİCİ',menzil:225,menzilP:4,acik:'Düşük hasar, geçtiği herkesi boyar: boyananlar +%25 hasar alır'},
   simsek:{ad:'Şimşek',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'SEKME',menzil:195,menzilP:2,acik:'Yıldırım 3+ düşmana seker'},
   // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas). Görünüşe göre değişmez, kendi çizimleri var (sabit).
   alev:  {ad:'Alev Büyücüsü',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'ALEV',menzil:150,menzilP:2,acik:'Uzağa alev topu atar: küçük alana hasar verir'},
@@ -270,21 +270,25 @@ const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 K
 // Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
 const PORTAL_CIKIS=.55;
 function portalCiz(){
-  const x=W/2,y=UFUK-2,nb=S.portalNabiz>0?S.portalNabiz:0,rx=30+nb*10,ry=rx*.62,t=S.t||0;
-  if(S.portalNabiz>0)S.portalNabiz-=1/60;
-  ctx.save();ctx.translate(x,y-ry*.75);
-  ctx.shadowColor='#b14cff';ctx.shadowBlur=18+nb*30;ctx.fillStyle='#3b1a5c';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();ctx.shadowBlur=0;
-  const renk=['#7a3fc4','#a35be0','#d07af2','#f2b6ff'];
-  for(let i=0;i<4;i++){const k=1-i*.22;ctx.strokeStyle=renk[i];ctx.lineWidth=3.2-i*.5;ctx.setLineDash([10*k,6*k]);ctx.lineDashOffset=(i%2?1:-1)*t*(30+i*12);
-    ctx.beginPath();ctx.ellipse(0,0,rx*k,ry*k,0,0,7);ctx.stroke()}
-  ctx.setLineDash([]);const gr=ctx.createRadialGradient(0,0,1,0,0,rx*.5);gr.addColorStop(0,'rgba(255,230,255,.9)');gr.addColorStop(1,'rgba(160,80,230,0)');
-  ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,rx*.5,ry*.5,0,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(-rx*.35,-ry*.45,rx*.25,ry*.12,-.3,0,7);ctx.fill();   // hamur parlaması
-  ctx.restore();
+  // 29 Kas gecesi (Erman: "portal tasarımını daha iyi yapalım"): Higgsfield'da üretilmiş hamur parçalar — rünlü taş çerçeve + Zorgo kafatası,
+  // içinde dönen mor girdap. Portal yolun ucunda dik durur (yassılmaz), alt kenarı yola oturur. Görsel yoksa eski çizim.
+  const nb=S.portalNabiz>0?S.portalNabiz:0,t=S.t||0;if(S.portalNabiz>0)S.portalNabiz-=1/60;
+  const c=IMG.portal_cerceve,gd=IMG.portal_girdap,cap=(54+nb*14),x=W/2,y=UFUK+1-cap/2;
+  if(c&&gd){
+    ctx.save();ctx.translate(x,y);
+    ctx.shadowColor='#c060ff';ctx.shadowBlur=14+nb*34;
+    ctx.save();ctx.rotate(-t*1.6);const gr=cap*.64;ctx.drawImage(gd,-gr/2,-gr/2,gr,gr);ctx.restore();
+    ctx.shadowBlur=0;const ch=cap*c.height/c.width;ctx.drawImage(c,-cap/2,-ch/2,cap,ch);
+    ctx.restore();return;
+  }
+  const rx=30+nb*10,ry=rx*.62;
+  ctx.save();ctx.translate(x,UFUK-2-ry*.75);
+  ctx.fillStyle='#3b1a5c';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill();
+  ctx.strokeStyle='#d07af2';ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*40;ctx.beginPath();ctx.ellipse(0,0,rx*.8,ry*.8,0,0,7);ctx.stroke();ctx.restore();
 }
 const derinlik=y=>Math.max(0,Math.min(1,(y-UFUK)/(DUR-UFUK)));
 const boyOlcek=y=>.16+.84*derinlik(y);   // 29 Kas gecesi (Erman: "uzaklardayken zeminle ilişkileri olmadı, küçükten büyüğe biraz perspektif"): ufukta daha küçük (eski .3)
-const xYol=(u,y)=>W/2+u*(UFUK_YARI()+(176-UFUK_YARI())*Math.pow(derinlik(y),.8));   // 29 Kas: yeni sahnelerde yol ufukta dar başlar, yaratıklar evlerin üstüne taşmasın (eski 78)
+const xYol=(u,y)=>{const uy=UFUK_YARI();return W/2+u*(uy+(176-uy)*Math.pow(derinlik(y),uy<30?1:.8))};   // derin sahnede düz yol doğrusal genişler (29 Kas gecesi: düşmanlar yol kenarındaki evlerin üstüne taşıyordu)   // 29 Kas: yeni sahnelerde yol ufukta dar başlar, yaratıklar evlerin üstüne taşmasın (eski 78)
 const UFUK_YARI=()=>{const n=S?sehirNo(Math.max(1,S.dalga)):0;return S&&IMG['kule_'+n]?(SEHIRLER[n].ufukYari??52):78};   // sahne başına: yolun ufuktaki yarı genişliği (İstanbul 16 — 29 Kas gecesi derin perspektifli sahne)   // ufukta biraz daha geniş (Erman, 29 Kas: düşmanlar sağa sola yayılsın)
 
 // ---------- Arka plan (şehir başına) ----------
@@ -518,6 +522,7 @@ const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz
 //   önce (tavan 60, duvar 160): 66/41/21/13/11/11/11 · 19 kart   tavan 50 + duvar 200: 71/50/32/26/26/24/24 · 31 kart
 //   + sayı ×1,5, puan ×0,9 (seçilen): 81/47/30/29/29/29/29 · 41 kart   (puan ×1: 77/57/46/44/44/44/44 · 61 kart, fazla kolay)
 const ADET_KAT=1.5,ADET_PUAN=.9;
+const ADET_TOKYO=1.35;   // 29 Kas gecesi (Erman: "karakter sayısını Tokyo ile birlikte çoğaltalım, çıkan NPC az oldu"): Tokyo ve sonrası ×1,35
 const ADET_BOLGE=.1;
 const DAYANIKLI_KAT=[1,.6,.62,.8];   // bölge başına dayanıklı (yuvarlak, dev, zırhlı) canavar can çarpanı: İstanbul, Londra, Tokyo, Paris; sonrası 1
 const CAN_CUBUGU_KAT=9;   // 9 × yürüyen canı: zırhlı (160) ve iri (320) yuvarlananlar; düz yuvarlanan (100) ve seçkin yürüyenler çubuksuz   // her yeni bölgede düşman sayısı ayrıca +%10 (Erman, 29 Kas: "bölümler ilerledikçe sayıca daha çok düşman")
@@ -534,7 +539,7 @@ function dalgaBasla(){
   S.dalga++;const si=sehirNo(S.dalga),tur=Math.floor((S.dalga-1)/TUR_DALGA),bolum=(S.dalga-1)%5+1;
   if(si!==arkaSehir){arka=arkaKur(si);arkaSehir=si;if(S.dalga>1)konfetiPatla(W/2,150,30)}
   const hs=Math.pow(1.15,S.dalga-1)*(1+tur*.6)*(SEHIRLER[si].zor||1)*(bolum===5?SEHIRLER[si].bossZor||1:1);   // gezegenler: ek zorluk (zor); Paris ve LA'nın patron dalgası +%20 (bossZor, Erman 29 Kas)
-  const n=Math.round((5+S.dalga*3)*ADET_KAT*(1+ADET_BOLGE*si)),ep=S.dalga>=4?Math.min(.4,(S.dalga-3)*.03):0;
+  const n=Math.round((5+S.dalga*3)*ADET_KAT*(1+ADET_BOLGE*si)*(si>=2?ADET_TOKYO:1)),ep=S.dalga>=4?Math.min(.4,(S.dalga-3)*.03):0;
   for(let i=0;i<n;i++){
     let k='yur',r=Math.random();if(S.dalga>=2&&r<.3)k='uc';else if(S.dalga>=2&&r>.87-S.dalga*.004)k='yuv';
     const el=Math.random()<ep?['zirh','hizli','dev'][Math.random()*3|0]:null;
@@ -600,7 +605,9 @@ function patla(x,y,r,d,itme=0,lv=1,kaynak){   // iri düşman (boss, dev) 3. sev
   S.sarsinti=Math.max(S.sarsinti,.1);
 }
 const menzilHesap=(t,l)=>HT[t].menzil*(1+(HT[t].menzilArt??.06)*(l-1))*(S?S.B.menzil:1);   // Simitçi: kısa menzil, seviyede az büyür, güçlü vurur (Erman, 29 Kas)
-const menzilde=(sx,sy,e,m)=>Math.hypot(e.cx-sx,e.cy-(sy-26))<=m;
+// 29 Kas gecesi (Erman: "menziller fazla güçlü kaldı, özellikle dalga ve shuriken"): derin sahnede shuriken 320, dalga 245 px ile düşmanı
+// portalın ağzında vuruyordu → 285 / 225 (sis 220 → 215). Portaldan yeni çıkan (yolun ilk %8'i) hedef alınmaz.
+const menzilde=(sx,sy,e,m)=>derinlik(e.y)>=.08&&Math.hypot(e.cx-sx,e.cy-(sy-26))<=m;
 function onHedef(s){const m=menzilHesap(s.u.t,s.u.l);let b=null;
   if(s.u.t==='akil'){const pt=S.dus.filter(o=>o.k==='boss'&&o.canli);for(const e of S.dus)if(e.canli&&e.k!=='boss'&&!(e.buyu>0)&&!pt.some(o=>Math.hypot(o.x-e.x,o.y-e.y)<o.boy*boyOlcek(o.y)*.6)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.can>b.can))b=e;return b}   // patron büyülenmez; en güçlü düşman seçilir
   for(const e of S.dus)if(e.canli&&!(e.buyu>0)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.y>b.y))b=e;return b}
@@ -1002,6 +1009,7 @@ Promise.all([
   ...ORTAK.map(a=>yukle(a,a.includes('/')?R+'oyun/'+a+'.png':V+a+'.png')),
   ...SEHIRLER.map((s,i)=>yukle('arka_'+i,V+s.arka)),
   ...SEHIRLER.map((s,i)=>s.kule?yukle('kule_'+i,V+s.kule):null).filter(Boolean),
+  yukle('portal_cerceve',V+'portal_cerceve.png'),yukle('portal_girdap',V+'portal_girdap.png'),
   yukle('kapi',R+'oyun/tirtil/varlik/kapi.png'),
 ]).then(()=>{arka=arkaKur(0);arkaSehir=0;gorunusSec(gorunus)});
 requestAnimationFrame(dongu);
