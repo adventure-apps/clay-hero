@@ -95,12 +95,13 @@
     ["sehirler", "Şehirleri Kurtar", "Beş şehir, tek istila", "oyun_tr/index.html", "oyun_tr/varlik/arka.jpg", ""],
     ["kosu", "Papağanı Kurtar", "Çatılarda koşu · 3 seviye", "oyun_tr/kosu/index.html", "oyun_tr/kosu/varlik/arka.jpg", ""],
     ["tirtil", "Uzaylı Tırtıl", "Hamur zinciri patlat", "oyun_tr/tirtil/index.html", "", "oyun_tr/tirtil/varlik/bas.png"],
-    ["kacis", "Gezegenden Kaçış", "Lavdan önce zıpla", "oyun_tr/kacis/index.html", "oyun_tr/kacis/varlik/arka.jpg", ""],
-    ["final", "Kuleyi Yık", "Mancınık · 5 seviye", "oyun_tr/final/index.html", "oyun_tr/final/varlik/arka.jpg", ""]
+    ["kacis", "Gezegenden Kaçış", "Lavdan önce zıpla", "oyun_tr/kacis/index.html", "oyun/kacis/varlik/kart.jpg", ""],
+    ["final", "Kuleyi Yık", "Mancınık · 5 seviye", "oyun_tr/final/index.html", "oyun/final/varlik/kart.jpg", ""]
   ];
   G.forEach(function (g, i) {
     var a = document.createElement("a"); a.className = "kart"; a.href = g[3];
     a.style.backgroundImage = g[4] ? "url(" + g[4] + ")" : "linear-gradient(160deg, #7a3fd0, #2b1a70)";
+    if (/kart\.jpg$/.test(g[4])) a.style.backgroundPosition = "center 12%";   // 29 Kas: dikey kart görselinin üstü (portal, Zorgo) geniş kartta kesilmesin
     var h = '<div class="no">' + (i + 1) + "</div>" + (oyn[g[0]] ? '<div class="tik">oynandı</div>' : "");
     if (g[5]) h += '<img src="' + g[5] + '" alt="">';
     a.innerHTML = h + '<div class="yazi"><b>' + g[1] + "</b><span>" + g[2] + "</span></div>"; $("gorevler").appendChild(a);

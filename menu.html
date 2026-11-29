@@ -95,12 +95,13 @@
     ["sehirler", "Save the Cities", "Five cities, one invasion", "oyun/index.html", "oyun/varlik/arka.jpg", ""],
     ["kosu", "Save the Parrot", "Rooftop run · 3 levels", "oyun/kosu/index.html", "oyun/kosu/varlik/arka.jpg", ""],
     ["tirtil", "Alien Caterpillar", "Pop the clay chain", "oyun/tirtil/index.html", "", "oyun/tirtil/varlik/bas.png"],
-    ["kacis", "Escape the Planet", "Jump before the lava", "oyun/kacis/index.html", "oyun/kacis/varlik/arka.jpg", ""],
-    ["final", "Knock Down the Tower", "Catapult · 5 levels", "oyun/final/index.html", "oyun/final/varlik/arka.jpg", ""]
+    ["kacis", "Escape the Planet", "Jump before the lava", "oyun/kacis/index.html", "oyun/kacis/varlik/kart.jpg", ""],
+    ["final", "Knock Down the Tower", "Catapult · 5 levels", "oyun/final/index.html", "oyun/final/varlik/kart.jpg", ""]
   ];
   G.forEach(function (g, i) {
     var a = document.createElement("a"); a.className = "kart"; a.href = g[3];
     a.style.backgroundImage = g[4] ? "url(" + g[4] + ")" : "linear-gradient(160deg, #7a3fd0, #2b1a70)";
+    if (/kart\.jpg$/.test(g[4])) a.style.backgroundPosition = "center 12%";   // 29 Kas: dikey kart görselinin üstü (portal, Zorgo) geniş kartta kesilmesin
     var h = '<div class="no">' + (i + 1) + "</div>" + (oyn[g[0]] ? '<div class="tik">played</div>' : "");
     if (g[5]) h += '<img src="' + g[5] + '" alt="">';
     a.innerHTML = h + '<div class="yazi"><b>' + g[1] + "</b><span>" + g[2] + "</span></div>"; $("gorevler").appendChild(a);
