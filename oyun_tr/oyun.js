@@ -2,6 +2,7 @@
    Akış: kapak → giriş filmi (meteorlar + kahraman + oyun adı) → seçim → dönüşüm filmi → oyun → dünya haritası. */
 (function () {
   "use strict";
+  function olay(ad, p) { try { p = p || {}; p.ad = ad; window.webkit.messageHandlers.olay.postMessage(p); } catch (e) {} } // iOS uygulamasına seviye olayı (Adjust sayımı); tarayıcıda sessizce geçer
   var DOKUNMATIK = "ontouchstart" in window;
   var G = 1280, Y = 720, ZEMIN = 672, UZUNLUK = 9000;
   var $ = function (id) { return document.getElementById(id); };
@@ -352,7 +353,7 @@
   function incit(o) {
     var k = o.k; if (k.dokunulmaz > 0 || o.bitti || o.dublor) return; // dublör sahnedeyken kötüler kahramana dokunamaz
     k.can--; k.dokunulmaz = 1.6; k.vy = -380; k.vx = -k.yon * 200; cal("e_ah");
-    if (k.can <= 0) { o.bitti = "kayip"; o.bitisSayac = 2.6; cal("p_tekrar", 1); mesajVer("Üzülme, tekrar deneyelim!", 3); }
+    if (k.can <= 0) { olay("level_fail", { oyun: "sehirler", seviye: SIRA.indexOf(D.sehir) + 1 }); o.bitti = "kayip"; o.bitisSayac = 2.6; cal("p_tekrar", 1); mesajVer("Üzülme, tekrar deneyelim!", 3); }
   }
   function kotuYakala(o, e) {
     e.yakalandi = D.secim === "iyi" ? "ag" : "elektrik"; e.sn = 0.9; e.vy = -260; o.yakalanan++;
@@ -581,7 +582,7 @@
       if (!vurdu && kr && !kr.yenildi && o.kralGeldi && Math.abs(m.x - kr.x) < kr.g / 2 && m.y > kr.y - kr.y_) {
         vurdu = true; kr.can--; kr.vurSn = 0.3; cal("e_pop"); parca(o, m.x, m.y, D.secim === "iyi" ? "#ffffff" : "#ff3030", 8);
         if (kr.can <= 0) {
-          kr.yenildi = true; if (!SEHIRLER[TEST]) { kostumAc(sehir().on[D.secim].replace("_", "")); if (window.HK) HK.bitir(D.sehir); } o.bitti = "zafer"; // kostüm, şehri bitirince açılır
+          kr.yenildi = true; olay("level_complete", { oyun: "sehirler", seviye: SIRA.indexOf(D.sehir) + 1 }); if (!SEHIRLER[TEST]) { kostumAc(sehir().on[D.secim].replace("_", "")); if (window.HK) HK.bitir(D.sehir); } o.bitti = "zafer"; // kostüm, şehri bitirince açılır
            o.bitisSayac = 3.4; o.meteorlar.length = 0;
           cal("e_zafer", 0.8); setTimeout(function () { cal(sehir().zafer || (D.secim === "iyi" ? "a_kazandin_c" : "a_kazandin_u"), 1); }, 900); mesajVer("Tebrikler! " + ad() + ", " + sehir().eki + " kurtardı!" + (sehir().papaganKayip ? " Papağan da özgür!" : ""), 4);
           if (sehir().papaganKayip) { o.p.x = kr.x; o.p.y = kr.y - 220; } // papağan ejderin yanından kahramana uçar

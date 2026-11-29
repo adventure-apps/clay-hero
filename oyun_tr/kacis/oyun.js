@@ -6,6 +6,7 @@
    Platformlar: mor (sağlam), turuncu (bir kez basınca dağılır), pembe (çok yükseğe fırlatır). */
 (function () {
   "use strict";
+  function olay(ad, p) { try { p = p || {}; p.ad = ad; window.webkit.messageHandlers.olay.postMessage(p); } catch (e) {} } // iOS uygulamasına seviye olayı (Adjust sayımı); tarayıcıda sessizce geçer
   var CH = (function () { var k = {}; try { k = JSON.parse(localStorage.getItem("clayHero") || "{}") || {}; } catch (e) {} var L = ["duz_siyah_acik", "dikenli_siyah_acik", "duz_kahve_acik", "dikenli_kahve_acik", "duz_sari_acik", "dikenli_sari_acik", "duz_siyah_bugday", "dikenli_siyah_bugday", "duz_kahve_bugday", "dikenli_kahve_bugday", "duz_siyah_koyu", "dikenli_siyah_koyu"], g = new URLSearchParams(location.search).get("h") || (k.sac + "_" + k.renk + "_" + k.ten);
     return { gorunus: L.indexOf(g) >= 0 ? g : "dikenli_kahve_acik", isim: String(k.isim || "").trim().slice(0, 14) }; })(), KYOL = "../../oyun/kahraman/" + CH.gorunus + "/"; // Clay Hero: seçilen kahraman
   var G = 720, Y = 1280, POZ = 12;
@@ -127,6 +128,7 @@
   }
   function bitir(o, kazandi, neden) {
     if (o.durum !== "oyna") return;
+    olay(kazandi ? "level_complete" : "level_fail", { oyun: "kacis", seviye: 1 });
     o.durum = kazandi ? "kazandi" : "kayip"; o.bitis = 0; o.neden = neden; muzikDur();
     if (kazandi && window.HK) HK.bitir("kacis");
     cal(kazandi ? "e_zafer" : "e_ah", 0.8);

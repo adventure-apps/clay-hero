@@ -7,6 +7,7 @@
    oyun_kur2.py bu dosyayı oyun/kosu/oyun.js olarak kopyalar ve KOSU_HAZIR listesini doldurur. */
 (function () {
   "use strict";
+  function olay(ad, p) { try { p = p || {}; p.ad = ad; window.webkit.messageHandlers.olay.postMessage(p); } catch (e) {} } // iOS uygulamasına seviye olayı (Adjust sayımı); tarayıcıda sessizce geçer
   var G = 1280, Y = 720, $ = function (i) { return document.getElementById(i); };
   var tuval = $("tuval"), c = tuval.getContext("2d"), sahne = $("sahne");
   function olcekle() {
@@ -167,6 +168,7 @@
   }
   function bitir(o, kazandi) {
     if (o.durum !== "oyna") return;
+    olay(kazandi ? "level_complete" : "level_fail", { oyun: "kosu", seviye: o.sv + 1 });
     if (kazandi && o.sv < SEVIYE.length - 1) {     // ara seviye: dronlar hızlanıp uzaklaşır, sıradaki seviye başlar
       // 22 Kas 2026: koşu KESİLMEZ. Seviye yerinde değişir, 3 sn geri sayım boyunca engel ve köşe gelmez; geçilen seviye kayıt noktasıdır.
       cal("e_zafer", 0.5); o.sv++; o.L = SEVIYE[o.sv]; D.seviye = o.sv; seviyeYaz(); o.yakin = 0; o.gerisayim = 3;
