@@ -690,7 +690,7 @@ function guncelle(dt){
   S.efekt=S.efekt.filter(f=>f.t>0);
   for(const b of S.simsek)b.t-=dt;S.simsek=S.simsek.filter(b=>b.t>0);
 
-  if(!S.teklif.length&&S.xp>=S.xpGerek&&!(S.zaferT>0)){S.xp-=S.xpGerek;S.xpGerek=Math.min(KART_TAVAN,Math.round(S.xpGerek*1.2+1));S.teklif=teklifYap()}
+  if(!S.teklif.length&&S.xp>=S.xpGerek&&!(S.zaferT>0)){S.xp-=S.xpGerek;S.xpGerek=Math.min(KART_TAVAN,Math.round(S.xpGerek*1.1+1));/* 29 Kas: kart puanı daha yavaş artar (×1,2 → ×1,1; Erman: "12. dalgada patlıyorum") */S.teklif=teklifYap()}
   for(const o of S.teklif)o.cik=Math.min(1,o.cik+dt*4);
 }
 
