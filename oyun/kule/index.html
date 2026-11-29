@@ -134,9 +134,9 @@ const SEHIRLER=[
 const HT={
   // ton: kırmızı kostümün boyanacağı renk tonu (derece); ninja orijinal kırmızı kalır
   simit: {ad:'Simit Seller',  kost:'k', sehir:0,renk:'#43a047',koyu:'#1b5e20',ton:125,dmg:26.4,hiz:1.6, mermi:'simit',  hasarP:4,hizP:2,rol:'BOMB',menzil:160,menzilP:2,menzilArt:.03,acik:'Short range, simit bomb: area damage and knock-back'},
-  sis:   {ad:'Fog Master',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'SLOW',menzil:215,menzilP:3,acik:'Leaves fog on the road: enemies inside slow down by 65%'},
-  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'SINGLE TARGET',menzil:285,menzilP:5,acik:'Long range, fastest throw, pierces armor'},
-  boya:  {ad:'Painter',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'PIERCE',menzil:225,menzilP:4,acik:'Low damage, paints everyone it passes: painted enemies take +25% damage'},
+  sis:   {ad:'Fog Master',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'SLOW',menzil:195,menzilP:3,acik:'Leaves fog on the road: enemies inside slow down by 65%'},
+  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'SINGLE TARGET',menzil:260,menzilP:5,acik:'Long range, fastest throw, pierces armor'},
+  boya:  {ad:'Painter',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:1.7, mermi:'dalga',  hasarP:1,hizP:2,rol:'PIERCE',menzil:205,menzilP:4,acik:'Low damage, paints everyone it passes: painted enemies take +25% damage'},
   simsek:{ad:'Lightning',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'CHAIN',menzil:195,menzilP:2,acik:'Lightning chains to 3+ enemies'},
   // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas). Görünüşe göre değişmez, kendi çizimleri var (sabit).
   alev:  {ad:'Fire Wizard',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'FIRE',menzil:150,menzilP:2,acik:'Throws fireballs far: damages a small area'},
@@ -404,7 +404,7 @@ const OZEL={
 function gucListesi(){
   const L=[];
   TURLER.filter(t=>!HT[t].nadir).forEach(t=>{   // büyücülerin güç kartı yok (Erman, 29 Kas: "hep onlarla ilgili kart geliyor, ana oyunu çok etkiledi")
-    L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Power',acik:HT[t].ad+' damage +30%',kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=1.3});
+    L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Power',acik:HT[t].ad+' damage +'+(t==='boya'?20:30)+'%',kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=t==='boya'?1.2:1.3});   // Ressam +%20 (29 Kas gecesi, Erman: hasar kartıyla çok güçleniyordu)
     L.push({id:'ozel_'+t,nad:'nadir',tur:t,ikon:HT[t].mermi,ad:OZEL[t].ad,acik:OZEL[t].acik,kosul:()=>sahada(t)&&S.B.ek[t]<3,uygula:()=>S.B.ek[t]++});
   });
   L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Wall Repair',acik:'The wall gets +100 health',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+100)});
@@ -521,8 +521,10 @@ const KART_TAVAN=50;   // yeni kart için gereken puan bu değerden sonra artmaz
 // Ölçüm (otomatik oyuncu, 100 oyun; dalga 5/10/15/20/25/30 geçen / zafer · oyun başına kart):
 //   önce (tavan 60, duvar 160): 66/41/21/13/11/11/11 · 19 kart   tavan 50 + duvar 200: 71/50/32/26/26/24/24 · 31 kart
 //   + sayı ×1,5, puan ×0,9 (seçilen): 81/47/30/29/29/29/29 · 41 kart   (puan ×1: 77/57/46/44/44/44/44 · 61 kart, fazla kolay)
+const YAKIN_CAN=.75;   // 29 Kas gecesi (Erman: "düşmanları yakına getirtmemiz lazım ki zevki olsun"): menziller kısaldı, düşman yaklaşıyor; patron dışı can ×0,75 ki yakında erisin
 const ADET_KAT=1.5,ADET_PUAN=.9;
-const ADET_TOKYO=1.35;   // 29 Kas gecesi (Erman: "karakter sayısını Tokyo ile birlikte çoğaltalım, çıkan NPC az oldu"): Tokyo ve sonrası ×1,35
+const ADET_TOKYO=1.35,TOKYO_PUAN=.85,BOLGE_PUAN_DUS=.04;   // Tokyo+ puan ×0,85, sonra her bölgede %4 daha az: oyun zorlaşarak gitsin (Erman, 29 Kas gecesi: "Evet, zorlaştır" — Tokyo'yu geçen herkes bitiriyordu)
+   // 29 Kas gecesi (Erman: "karakter sayısını Tokyo ile birlikte çoğaltalım, çıkan NPC az oldu"): Tokyo ve sonrası ×1,35
 const ADET_BOLGE=.1;
 const DAYANIKLI_KAT=[1,.6,.62,.8];   // bölge başına dayanıklı (yuvarlak, dev, zırhlı) canavar can çarpanı: İstanbul, Londra, Tokyo, Paris; sonrası 1
 const CAN_CUBUGU_KAT=9;   // 9 × yürüyen canı: zırhlı (160) ve iri (320) yuvarlananlar; düz yuvarlanan (100) ve seçkin yürüyenler çubuksuz   // her yeni bölgede düşman sayısı ayrıca +%10 (Erman, 29 Kas: "bölümler ilerledikçe sayıca daha çok düşman")
@@ -553,8 +555,8 @@ function dalgaBasla(){
 function dusmanYap(k,si,hs,el,u,y){
   const d=DUS[k],se=SEHIRLER[si];
   const kare=k==='yur'?se.yur:k==='uc'?se.uc:k==='yuv'?[se.yuv]:[se.boss];
-  let can=d.can*hs*(k==='boss'?1:se.dusZor||1),   // gezegenlerde patron dışı canavarlar ×dusZor (Erman, 29 Kas: "oraya gelince bizim karakterler çok güçlü oluyor")
-      hiz=d.hiz*(.8+Math.random()*.4)*Math.min(1,.6+S.dalga*.04),boy=d.boy,dmg=d.dmg,xp=d.xp*(k==='boss'?1:ADET_PUAN),zirh=0;
+  let can=d.can*hs*(k==='boss'?1:(se.dusZor||1)*YAKIN_CAN),   // gezegenlerde patron dışı canavarlar ×dusZor (Erman, 29 Kas: "oraya gelince bizim karakterler çok güçlü oluyor")
+      hiz=d.hiz*(.8+Math.random()*.4)*Math.min(1,.6+S.dalga*.04),boy=d.boy,dmg=d.dmg,xp=d.xp*(k==='boss'?1:ADET_PUAN*(si>=2?TOKYO_PUAN*(1-BOLGE_PUAN_DUS*(si-2)):1)),zirh=0;
   if(el==='zirh'){can*=1.6;zirh=.5;xp*=2}
   if(el==='hizli'){hiz*=1.9;can*=.8;xp*=2}
   if(el==='dev'){can*=3.2;boy*=1.45;dmg*=2;xp*=3}
@@ -606,7 +608,7 @@ function patla(x,y,r,d,itme=0,lv=1,kaynak){   // iri düşman (boss, dev) 3. sev
 }
 const menzilHesap=(t,l)=>HT[t].menzil*(1+(HT[t].menzilArt??.06)*(l-1))*(S?S.B.menzil:1);   // Simitçi: kısa menzil, seviyede az büyür, güçlü vurur (Erman, 29 Kas)
 // 29 Kas gecesi (Erman: "menziller fazla güçlü kaldı, özellikle dalga ve shuriken"): derin sahnede shuriken 320, dalga 245 px ile düşmanı
-// portalın ağzında vuruyordu → 285 / 225 (sis 220 → 215). Portaldan yeni çıkan (yolun ilk %8'i) hedef alınmaz.
+// portalın ağzında vuruyordu → 285 / 225 (sis 220 → 215), sonra Erman: "biraz daha" → 260 / 205 / sis 195. Portaldan yeni çıkan (yolun ilk %8'i) hedef alınmaz.
 const menzilde=(sx,sy,e,m)=>derinlik(e.y)>=.08&&Math.hypot(e.cx-sx,e.cy-(sy-26))<=m;
 function onHedef(s){const m=menzilHesap(s.u.t,s.u.l);let b=null;
   if(s.u.t==='akil'){const pt=S.dus.filter(o=>o.k==='boss'&&o.canli);for(const e of S.dus)if(e.canli&&e.k!=='boss'&&!(e.buyu>0)&&!pt.some(o=>Math.hypot(o.x-e.x,o.y-e.y)<o.boy*boyOlcek(o.y)*.6)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.can>b.can))b=e;return b}   // patron büyülenmez; en güçlü düşman seçilir
@@ -632,7 +634,7 @@ function ates(s){
     S.mermi.push({k:'takip',img:'akilgirdap',kaynak:'akil',x:ox,y:oy,h,hiz:300,d,boy:22,don:0,dhiz:8,buyu:3+u.l+1.5*ek});
   }else if(u.t==='boya'){       // deler geçer, boyanan düşman fazla hasar alır
     const a=Math.atan2(h.cy-oy,h.cx-ox);
-    S.mermi.push({k:'cizgi',img:'dalga',x:ox,y:oy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,a,omur:2.4,d:d*(1+.25*ek),r:(20+u.l*3+ek*6)*.8,boy:(40+u.l*4)*(1+.2*ek)*.48,vurulan:new Set()});   // 29 Kas: dalga görseli %20 küçük (.6 → .48, Erman); vuruş alanı r aynı
+    S.mermi.push({k:'cizgi',img:'dalga',x:ox,y:oy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,a,omur:2.4,d:d*(1+.25*ek),r:(20+u.l*3+ek*6)*.64,boy:(40+u.l*4)*(1+.2*ek)*.384,vurulan:new Set()});   // 29 Kas: dalga görseli %20 küçük (.6 → .48, Erman); gece: etki alanı ve görsel %20 daha küçük (r ×.8 → ×.64, boy .48 → .384); vuruş alanı r aynı
   }
   return true;
 }
