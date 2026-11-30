@@ -63,7 +63,7 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 ## Oyun modları
 
 - **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
-- **Survivor:** 1–19 hayalet bot rakiple (en çok 20 araba) eleme yarışı. Rakip sayısı ve zorluk (Kolay, Normal, Zor) Survivor ekranında seçilir. En zor bot Turbo her yarışta vardır; Normal'de kadronun ilk beşi, Zor'da ilk onu nitro kullanır, Kolay'da hiçbiri. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Eşit aralıklı eleme kapılarına son varan elenir; son iki yarışçı bitişe gider. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
+- **Survivor:** 1–19 hayalet bot rakiple (en çok 20 araba) eleme yarışı. Rakip sayısı ve zorluk (Kolay, Normal, Zor) Survivor ekranında seçilir. En zor bot Turbo her yarışta vardır; Normal'de kadronun ilk beşi, Zor'da ilk onu nitro kullanır, Kolay'da hiçbiri. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Eşit aralıklı eleme kapılarına son varan bot elenir, üç yarışçı kalana kadar; oyuncu yarış ortasında elenmez. Yarış ilk üç bitişe girince biter. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
 - **Online:** arkadaşlarla 2–4 kişi. Arcade'de açılan arabalar burada da kullanılır.
 
 Şimşek'in iki kat gücü zincirlenir: hedefin yakınındaki bütün arabalar çarpılır.
