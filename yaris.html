@@ -635,8 +635,8 @@ function kameraYerlestir(ani,dt=.016){
     kamHedef.set(f.P.x+Math.sin(t*3)*9,f.P.y+5.5,f.P.z+8);kamBak.copy(f.P).addScaledVector(f.T,14);
     kamera.position.lerp(kamHedef,ani?1:1-Math.exp(-1.5*dt));kamBakS.lerp(kamBak,ani?1:1-Math.exp(-2*dt));kamera.lookAt(kamBakS);ufukYerlestir();return}
   const f=cerceve(D.s),ap=araba.position;
-  kamHedef.copy(ap).addScaledVector(f.T,-7.5).addScaledVector(YUKARI,3.1);kamHedef.y=Math.max(kamHedef.y,D.sonY+2.7);
-  kamBak.copy(ap).addScaledVector(f.T,10);kamBak.y=Math.max(ap.y,D.sonY)+.9;
+  kamHedef.copy(ap).addScaledVector(f.T,-9.5).addScaledVector(YUKARI,6.2);kamHedef.y=Math.max(kamHedef.y,D.sonY+5.8);
+  kamBak.copy(ap).addScaledVector(f.T,12);kamBak.y=Math.max(ap.y,D.sonY)+.4;
   const k=ani?1:1-Math.exp(-8*dt);kamera.position.lerp(kamHedef,k);kamBakS.lerp(kamBak,ani?1:1-Math.exp(-9*dt));
   if(D.sallanti>0){D.sallanti-=dt;const s=D.sallanti*.6;kamera.position.x+=(Math.random()-.5)*s;kamera.position.y+=(Math.random()-.5)*s}
   kamera.lookAt(kamBakS);ufukYerlestir();
