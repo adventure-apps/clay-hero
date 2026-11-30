@@ -52,6 +52,7 @@ body{background:var(--gece);color:var(--krem);font-family:var(--yazi);overflow:h
 #nitro:not(.bos):not(.akt) i{animation:nitroIsik 1s ease-in-out infinite}
 #nitro.akt b::before{background:repeating-linear-gradient(115deg,rgba(255,255,255,.5) 0 8px,rgba(255,255,255,0) 8px 18px),linear-gradient(90deg,#2f8dff 0,#39e0f0 80%,#ff6a4c 80%,#ff2e28 100%);background-size:36px 100%,100% 100%;animation:nitroAkis .35s linear infinite}
 #nitro.akt i{background:radial-gradient(circle at 35% 28%,#fff,#7ff0ff 48%,#2f9bff)}
+#nitro.duble b::before,#nitro.duble.akt b::before{background:linear-gradient(180deg,rgba(255,255,255,.62) 0,rgba(255,255,255,.12) 38%,rgba(0,0,60,.22) 100%),linear-gradient(90deg,#17953f 0,#5fe07a 50%,#2a3fd6 50%,#39e0f0 100%)}
 @keyframes nitroIsik{0%,100%{box-shadow:inset 0 -4px 0 rgba(0,0,60,.28),0 0 0 0 #39e0f000}50%{box-shadow:inset 0 -4px 0 rgba(0,0,60,.28),0 0 0 5px #39e0f077}}
 @keyframes nitroAkis{to{background-position:36px 0,0 0}}
 @media (prefers-reduced-motion:reduce){#nitro i,#nitro b::before{animation:none!important}}
@@ -286,12 +287,12 @@ const PISTLER=[
 ];
 let ayar={gorunus:GORUNUSLER[0],renk:0,araba:0};const ARABALAR=['Klasik','Alev','Canavar','Takla','Süper','Hiper','Gölge'],SEHIRLER=['İstanbul','Londra','Tokyo','Paris','Los Angeles','Rio'];
 // araba farkları (küçük tutuldu): Klasik uzun nitro; Alev nitroda en hızlı; Canavar yokuşta güçlü ve çok seker ama düzde biraz yavaş
-const ARABA_OZ=[{hiz:1,yokus:1,nitroH:39.6,nitroS:5.3,sek:.48,not:'Nitrosu en uzun süren'},{hiz:1,yokus:1,nitroH:41.6,nitroS:4.4,sek:.48,not:'Nitroda en hızlı'},{hiz:.95,yokus:1.265,nitroH:39.6,nitroS:4.4,sek:.62,not:'Yokuşta güçlü, çok seker; düzde biraz yavaş'},
+const ARABA_OZ=[{hiz:1,yokus:1,nitroH:39.6,nitroS:5.3,sek:.48,not:'Nitrosu en uzun süren'},{hiz:1,yokus:1,nitroH:41.6,nitroS:4.4,sek:.48,alcak:1,not:'Nitroda en hızlı; alçak, kaldırım taşına sürtünce çok yavaşlar'},{hiz:.95,yokus:1.265,nitroH:39.6,nitroS:4.4,sek:.62,kaldirim:1,not:'Yokuşta güçlü, çok seker, kaldırıma çıkabilir; düzde biraz yavaş'},
   // sonraki üç araba ilk üçlüden yaklaşık %5 hızlı, her birinin ayrı huyu var
-  {hiz:1.05,yokus:1.05,nitroH:40.6,nitroS:3.8,sek:.6,not:'%5 hızlı. Dev lastikler: çok seker, nitrosu kısa'},
-  {hiz:1.05,yokus:.9,nitroH:42,nitroS:4.2,sek:.4,not:'%5 hızlı, nitroda çok hızlı. Yokuşta zorlanır, az seker'},
-  {hiz:1.09,yokus:1,nitroH:42.5,nitroS:4.4,sek:.44,ivme:1.6,ucus:1.13,burun:.7,not:'En hızlı ve çabuk hızlanan. Rampada fazla uçar, inince burnunu vurup yavaşlar'},
-  {hiz:1.05,yokus:1,nitroH:40.6,nitroS:4.4,sek:.44,sakiz:17,savr:.35,dolum:1.3,not:'%5 hızlı, yola yapışır: virajda savrulmaz, sakızda az yavaşlar. Nitrosu geç dolar'}];
+  {hiz:1.05,yokus:1.05,nitroH:40.6,nitroS:3.8,sek:.6,kaldirim:1,not:'%5 hızlı. Dev lastikler: çok seker, kaldırıma çıkabilir; nitrosu kısa'},
+  {hiz:1.05,yokus:.9,nitroH:42,nitroS:4.2,sek:.4,alcak:1,not:'%5 hızlı, nitroda çok hızlı. Yokuşta zorlanır; alçak, kaldırım taşı yavaşlatır'},
+  {hiz:1.09,yokus:1,nitroH:42.5,nitroS:4.4,sek:.44,ivme:1.6,ucus:1.13,burun:.7,alcak:1,not:'En hızlı ve çabuk hızlanan. Rampada fazla uçar, burnunu vurur; kaldırım taşı çok yavaşlatır'},
+  {hiz:1.05,yokus:1,nitroH:40.6,nitroS:6,sek:.44,sakiz:17,savr:.35,dolum:1.5,duble:1,alcak:1,not:'%5 hızlı, yola yapışır. Çift nitro: iki ayrı atım, toplamı en uzun; ama deposu geç dolar'}];
 // kilitler: senaryoda her bitirilen şehir bir araba ve bir renk açar; açılanlar online ve diğer yarışlarda da kullanılır
 let testModu=false;try{testModu=localStorage.getItem('yaris_test')==='1'}catch(_){}
 const acikSayi=()=>testModu?99:1+PISTLER.filter((_,i)=>kayit[i]).length,kilitYazi=i=>SEHIRLER[i-1]+(i-1<PISTLER.length?' bitince açılır':' şehri gelince açılır');
@@ -1101,7 +1102,7 @@ function guncelle(dt){
     c.m.position.set(f.P.x+f.N.x*c.d,f.P.y+c.h,f.P.z+f.N.z*c.d);c.m.rotation.set(0,Math.atan2(f.T.x,f.T.z)+performance.now()/400,0)}
   parcaGuncelle(dt);
   arabaYerlestir(dt);kameraYerlestir(false,dt);
-  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.8&&!D.nitroAkt);nb.classList.toggle('akt',!!D.nitroAkt);$('nitroYazi').hidden=!(D.durum==='yaris'&&nitroIpucu<3&&(D.nitro??1)>=.8&&!D.nitroAkt&&D.sure>2)}
+  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('duble',!!arabaOz().duble);nb.classList.toggle('bos',(D.nitro??1)<(arabaOz().duble?.5:.8)&&!D.nitroAkt);nb.classList.toggle('akt',!!D.nitroAkt);$('nitroYazi').hidden=!(D.durum==='yaris'&&nitroIpucu<3&&(D.nitro??1)>=(arabaOz().duble?.5:.8)&&!D.nitroAkt&&D.sure>2)}
   if(D.durum!=='menu'){$('hSure').textContent=D.sure.toFixed(1);$('ilerlemeI').style.width=Math.min(100,D.s/PIST.bitis*100)+'%'}
 }
 
@@ -1110,8 +1111,9 @@ function surus(dt){
   if(D.koruma>0)D.koruma-=dt;
   // (çubuk kırmızı dilime, %80'e gelince de kullanılabilir: süre depodaki kadar olur; nitro açıkken alınan simit süreyi uzatır)
   // nitro: depo doluyken tek dokunuş (çubuk ya da iki başparmak birden) başlatır; çubuk hızlanma boyunca azalarak boşalır, sonra kendi kendine dolar; simit %30 doldurur
-  {const iki=D.nitroDok,NS=arabaOz().nitroS;D.nitroDok=false;if(((D.nitroBas&&!D.nitroTut)||iki)&&!D.nitroAkt&&D.nitro>=.8&&!D.yavT){D.nitroAkt=true;nitroIpucu++;try{localStorage.setItem('yaris_nitroIpucu',nitroIpucu)}catch(_){}cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas;
-   if(D.nitroAkt){D.nitro=Math.max(0,D.nitro-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D.nitro<=0)D.nitroAkt=false}else D.nitro=Math.min(1,D.nitro+dt/(20.6*(arabaOz().dolum||1)))}
+  {const iki=D.nitroDok,dbl=arabaOz().duble,NS=arabaOz().nitroS;D.nitroDok=false;if(((D.nitroBas&&!D.nitroTut)||iki)&&!D.nitroAkt&&D.nitro>=(dbl?.5:.8)&&!D.yavT){D.nitroAkt=true;D.nitroDur=dbl&&D.nitro>.5?D.nitro-.5:0;   // çift nitro (Gölge): her dokunuş deponun yarısını yakar
+   nitroIpucu++;try{localStorage.setItem('yaris_nitroIpucu',nitroIpucu)}catch(_){}cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas;
+   if(D.nitroAkt){D.nitro=Math.max(D.nitroDur||0,D.nitro-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D.nitro<=(D.nitroDur||0))D.nitroAkt=false}else D.nitro=Math.min(1,D.nitro+dt/(20.6*(arabaOz().dolum||1)))}
   const oz_=arabaOz(),hk_=D.b?1:p.hizK[idx(D.s)],vmax=D.boost>0?(D.nitroAkt?oz_.nitroH:36*Math.max(1,oz_.hiz))*hk_:hk_<.98?VH*Math.min(oz_.hiz,hk_*oz_.yokus*oz_.hiz):VH*oz_.hiz*hk_;
   if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*.9)D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*(oz_.ivme||1)*dt);else D.v=Math.max(vmax,D.v-9*dt);
@@ -1128,7 +1130,7 @@ function surus(dt){
   }else{
     D.hyV=(D.hyV||0)+(u*2.6-(D.hyV||0)*.4)*dt;D.hy=sinirla((D.hy||0)+D.hyV*dt,-.75,.75);   // havada araba yana döner; direksiyonla düzeltilir
     D.vy-=G*dt;D.y+=D.vy*dt;
-    if(!bos&&D.y<=ry&&Math.abs(D.d-p.merk[i])<=p.ww[i]/2+.2){
+    if(!bos&&D.y<=ry&&Math.abs(D.d-p.merk[i])<=p.ww[i]/2+.2+(p.kanal[i]||p.kopru[i]?0:1.4)){   // sokakta kaldırım kenarına da inilir (kaldırıma çıkan araba düşmesin)
       if(D.y<ry-1.6){yan();return}                                           // rampanın ön yüzüne çarptı
       const darbe=D.v*egimAt(D.s)-D.vy;                                               // yere göre dikey çarpma hızı
       if(Math.abs(D.hy||0)>.12){D.dv+=Math.sin(D.hy)*D.v*.18;if(Math.abs(D.hy)>.4&&!p.yumus[i]){D.v*=.82;D.sallanti=Math.max(D.sallanti,.2);bilgi('Yan indin!',.6)}}
@@ -1151,9 +1153,12 @@ function surus(dt){
         if(p.acik[i])acikYan=D.b?-sd:sd}
       else if(D.b){D.b=0}}
     if(p.rampa[i]&&!p.merk[i]&&Math.abs(D.d)>W*.42-.45){D.d=Math.sign(D.d)*(W*.42-.45);D.dv*=-.3}
-    else if(!acik&&Math.abs(D.d)>kenar-.55&&Math.sign(D.d)!==acikYan){D.d=Math.sign(D.d)*(kenar-.55);D.dv*=-.35;D.v*=Math.exp(-2.2*dt);D.sallanti=Math.max(D.sallanti,.06);cal('surt',.3,.35)}}
+    // yüksek tekerli arabalar (Canavar, Takla) kaldırım taşına takılmaz: bir tekeri kaldırıma çıkar, yavaşlamadan sürer
+    const tas_=arabaOz().kaldirim&&!acik&&!p.fin[i]?.7:0;D.kaldK=tas_&&Math.sign(D.d)!==acikYan?Math.sign(D.d)*sinirla((Math.abs(D.d)-(kenar-.55))/.7,0,1):0;
+    if(p.rampa[i]&&!p.merk[i]&&Math.abs(D.d)>W*.42-.45){}
+    else if(!acik&&Math.abs(D.d)>kenar-.55+tas_&&Math.sign(D.d)!==acikYan){D.d=Math.sign(D.d)*(kenar-.55+tas_);D.dv*=-.35;D.v*=Math.exp(-(arabaOz().alcak?4:2.2)*dt);if(arabaOz().alcak&&!D.kenarT){D.v*=.92;D.kenarT=.5}D.sallanti=Math.max(D.sallanti,.06);cal('surt',.3,.35)}}
   for(const h of p.hizlar)if((h.b||0)===D.b&&!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.4){if(D.v<VH-.5||D.boost<=0){cal('hizli',.5,.6)}D.v=Math.max(D.v,VH);if(!h.atlama)D.boost=1.6}
-  D.yavT=Math.max(0,(D.yavT||0)-dt);D.pembe=Math.max(0,(D.pembe||0)-dt/2.4);for(const h of p.yavaslar)if((h.b||0)===D.b&&!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.3){D.boost=0;D.v=Math.max(arabaOz().sakiz||10,D.v-80*dt);if(!D.yavT){bilgi('Vıcık!',.7);cal('pop',.4)}D.yavT=.6;D.pembe=1.25;
+  D.yavT=Math.max(0,(D.yavT||0)-dt);D.kenarT=Math.max(0,(D.kenarT||0)-dt);D.pembe=Math.max(0,(D.pembe||0)-dt/2.4);for(const h of p.yavaslar)if((h.b||0)===D.b&&!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.3){D.boost=0;D.v=Math.max(arabaOz().sakiz||10,D.v-80*dt);if(!D.yavT){bilgi('Vıcık!',.7);cal('pop',.4)}D.yavT=.6;D.pembe=1.25;
     if(Math.random()<.5){const f=cerceve(D.s-.8,C2,0);parca(new THREE.Vector3(f.P.x+f.N.x*D.d,D.y+.3,f.P.z+f.N.z*D.d),'#ec6fae',new THREE.Vector3((Math.random()-.5)*3,2.5,(Math.random()-.5)*3),.4,.3,.5,.9)}}
   if(D.boost>0&&Math.random()<.6){const f=cerceve(D.s-1.2,C2,D.b);parca(new THREE.Vector3(f.P.x+f.N.x*D.d,D.y+.5,f.P.z+f.N.z*D.d),'#ff9a3c',f.T.clone().multiplyScalar(-6),.3,.4,.12,.9)}
   if(!D.b&&D.koruma<=0)for(const h of p.hareketli){if(Math.abs(D.s-h.s)>6)continue;
@@ -1188,7 +1193,7 @@ function dus(yazi){D.durum='dus';D.dusT=1.1;D.dusme++;if(!ON.aktif)D.can--;canCi
 const _f=new THREE.Vector3(),_r=new THREE.Vector3(),_u=new THREE.Vector3(),_m=new THREE.Matrix4();
 function arabaYerlestir(dt=0){
   if(!araba||!PIST)return;const f=cerceve(D.s,C,D.b);
-  araba.position.set(f.P.x+f.N.x*D.d,D.y,f.P.z+f.N.z*D.d);
+  araba.position.set(f.P.x+f.N.x*D.d,D.y+(D.hava?0:Math.abs(D.kaldK||0)*.2),f.P.z+f.N.z*D.d);
   {if(!D.fwd){D.fwd=new THREE.Vector3(0,0,-1);D.pp=new THREE.Vector3()}
    _f.copy(araba.position).sub(D.pp);_f.y=0;D.pp.copy(araba.position);const l2=_f.lengthSq();
    if(D.durum==='yaris'&&l2>1e-6&&l2<9)D.fwd.lerp(_f.normalize(),1-Math.exp(-13*dt)).normalize();
@@ -1200,7 +1205,7 @@ function arabaYerlestir(dt=0){
   const ic=araba.userData.ic,u=(D.sag?1:0)-(D.sol?1:0);if(D.durum==='yan')ic.rotation.x=D.takla;
   {const hedef=0,tit=D.durum==='yaris'&&!D.hava?(Math.sin(performance.now()/47)+Math.sin(performance.now()/31))*.5*(D.v/VH):0;   // dönüşte yana yatma yok; yalnız iniş ve taş titremesi   // parke taşı titremesi
    D.yalpaV+=((hedef-D.yalpa)*90-D.yalpaV*7+tit)*dt;D.yalpa+=D.yalpaV*dt;D.yunusV+=(-D.yunus*110-D.yunusV*8)*dt;D.yunus+=D.yunusV*dt;
-   if(!D.hava)D.hy=(D.hy||0)*Math.exp(-9*dt);ic.rotation.y=-(D.hy||0);ic.rotation.z=D.yalpa+(D.hava?(D.hy||0)*.35:0);if(D.durum!=='yan')ic.rotation.x=D.yunus}
+   if(!D.hava)D.hy=(D.hy||0)*Math.exp(-9*dt);ic.rotation.y=-(D.hy||0);ic.rotation.z=D.yalpa+(D.hava?(D.hy||0)*.35:-(D.kaldK||0)*.16);if(D.durum!=='yan')ic.rotation.x=D.yunus}
   if(D.ezilme>0)D.ezilme-=dt;const e=Math.max(0,D.ezilme)/.3,S=.5;ic.scale.set(S*(1+e*.12),S*(1-e*.2),S*(1+e*.08));
   ic.position.y=D.durum==='yaris'&&!D.hava?Math.sin(performance.now()/60)*.02*(D.v/34):0;
   for(const t of ic.userData.tekerler){if(t.userData.eksen==='z')t.rotation.z-=D.v*dt/t.userData.yaricap;else t.rotation.x-=D.v*dt/.4}
