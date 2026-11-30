@@ -138,7 +138,7 @@ const GORUNUSLER=['dikenli_kahve_acik','dikenli_kahve_bugday','dikenli_sari_acik
 const TEN={acik:'#f3c7a2',bugday:'#b9825a',koyu:'#6b422b'},SAC={siyah:'#2f2b2d',kahve:'#7a4d2d',sari:'#e9b949'};
 const RENKLER=[['Kırmızı','#d9453b'],['Mavi','#3f7fd6'],['Yeşil','#43a047'],['Mor','#9b52c8'],['Sarı','#f2b82a']];
 const PISTLER=[
-  {ad:'İstanbul Sokakları',tohum:11,uzunluk:1250,sapma:8,sira:['tepe','atlama','tepe','kopru','atlama','tepe','atlama','kopru','tepe','atlama'],
+  {ad:'İstanbul Sokakları',tohum:11,uzunluk:1560,sapma:8,sira:['tepe','atlama','catal','tepe','kopru','atlama','tepe','catal','atlama','kopru','tepe','atlama'],
    gorsel:'oyun/varlik/arka.jpg',gok:'#f7c9a0',su:'#4aa3c9',simit:9,engel:8,canavarK:['t_yur1','t_yur2'],
    cephe:[[0,245,165,250],[178,195,128,300],[1150,275,130,220],[1040,205,110,290],[935,275,95,220],[308,295,92,200]],
    ufuk:[330,60,620,270]},
@@ -325,10 +325,10 @@ function pistKur(no){
   const def=PISTLER[no],R=rastgele(def.tohum),grup=new THREE.Group(),img=GOR.sehir.image;
   // --- özellik planı ---
   const oz=[];let s=110;
-  for(const tip of def.sira){const boy=tip==='atlama'?AT.boy:tip==='kopru'?56:30;if(s+boy>def.uzunluk-110)break;oz.push({tip,s,boy});s+=boy+60+Math.round(R()*50)}
+  for(const tip of def.sira){const boy=tip==='atlama'?AT.boy:tip==='kopru'?56:tip==='catal'?64:30;if(s+boy>def.uzunluk-110)break;oz.push({tip,s,boy});s+=boy+60+Math.round(R()*50)}
   const n=s+100,bitis=n-55;
   // --- sokak yüksekliği (yokuşlar) ve sürüş yüzeyi (rampalar) ---
-  const egim=new Float32Array(n+1),ramp=new Float32Array(n+1),bosluk=new Uint8Array(n+1),kanal=new Uint8Array(n+1),kopru=new Uint8Array(n+1),ww=new Float32Array(n+1).fill(W),guvenli=new Uint8Array(n+1).fill(1);
+  const egim=new Float32Array(n+1),ramp=new Float32Array(n+1),bosluk=new Uint8Array(n+1),kanal=new Uint8Array(n+1),kopru=new Uint8Array(n+1),ww=new Float32Array(n+1).fill(W),ada=new Uint8Array(n+1),catallar=[],guvenli=new Uint8Array(n+1).fill(1);
   const f1=R()*6,f2=R()*6;
   for(let i=0;i<=n;i++)egim[i]=3.2*.012*Math.cos(i*.012+f1)+1.2*.03*Math.cos(i*.03+f2);
   const atlamalar=[],tepeler=[];
@@ -342,6 +342,7 @@ function pistKur(no){
       for(let i=k1-2;i<=b1+2;i++)kanal[i]=1;
       atlamalar.push({s:a,k0,k1,b1,i1,d1})}
     else if(o.tip==='tepe'){for(let x=0;x<o.boy;x++){egim[a+x]=3.4*Math.PI/o.boy*Math.sin(2*Math.PI*(x+.5)/o.boy);guvenli[a+x]=0}tepeler.push(a)}
+    else if(o.tip==='catal'){for(let i=a-12;i<a+o.boy+10;i++){egim[i]=0;guvenli[i]=0}for(let i=a;i<a+o.boy;i++)ada[i]=1;catallar.push({s:a,boy:o.boy,simitYan:catallar.length%2?1:-1})}
     else{for(let x=0;x<o.boy;x++){const i=a+x,kenar=Math.min(x,o.boy-1-x);egim[i]=0;kopru[i]=kenar>3?1:0;kanal[i]=1;ww[i]=kenar>3?4.2:W;guvenli[i]=0}}
   });
   const sy=new Float32Array(n+1);for(let i=1;i<=n;i++)sy[i]=sy[i-1]+egim[i-1];
@@ -409,7 +410,18 @@ function pistKur(no){
     seritMesh(a.s+6,6,0,2.6);
   });
   function seritMesh(s0,len,cO,w){serit(s0,s0+len,i=>[nokta(i,cO-w/2,yy[i]+.05),nokta(i,cO+w/2,yy[i]+.05),(i-s0)/(w*1.4)],new THREE.MeshStandardMaterial({map:seritDoku,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2}))}
+  const simitler_bekle=[];
   const hizlar=atlamalar.map(a=>({s:a.s+6,len:6,d:0,w:W,atlama:true}));
+  // çatal: ortada kaldırım adası; bir yol simit dolu, diğer yolda hız şeridi
+  const ADA=1.1,SERIT=(W/2+ADA)/2;
+  catallar.forEach(c=>{const a=c.s,b=c.s+c.boy,gen=i=>ADA*Math.min(1,(i-a)/7,(b-i)/7);
+    const ustMat=hamur('#ffffff',{ek:{map:GOR.d_kaldirim?tekrar(GOR.d_kaldirim,.6,1):kaldirimTas,side:THREE.DoubleSide},b:1}),yanM=hamur('#cdbba6',{b:2,ek:{side:THREE.DoubleSide}});
+    serit(a,b,i=>[nokta(i,-gen(i),sy[i]+.5),nokta(i,gen(i),sy[i]+.5),i/3.6],ustMat,true);
+    for(const yan of [-1,1])serit(a,b,i=>[nokta(i,yan*gen(i),sy[i]),nokta(i,yan*gen(i),sy[i]+.5),i/3],yanM);
+    modelKoy('lamba',a+3,0,5.4,T[a].clone().multiplyScalar(-1),false);for(let i=a+12;i<b-8;i+=10)modelKoy('saksi',i,0,2.6,T[i],false);
+    for(let i=a+8;i<b-6;i+=3.2)simitler_bekle.push([i,c.simitYan*SERIT,.8]);
+    const hs=a+10;seritMesh(hs,7,-c.simitYan*SERIT,2.6);hizlar.push({s:hs,len:7,d:-c.simitYan*SERIT,w:2.6});
+    const hs2=a+36;seritMesh(hs2,7,-c.simitYan*SERIT,2.6);hizlar.push({s:hs2,len:7,d:-c.simitYan*SERIT,w:2.6})});
   serit(10,12,i=>[nokta(i,-W/2,sy[i]+.04),nokta(i,W/2,sy[i]+.04),(i-10)*2],new THREE.MeshStandardMaterial({map:damaDoku,roughness:.8}));
   serit(bitis,bitis+3,i=>[nokta(i,-W/2,sy[i]+.04),nokta(i,W/2,sy[i]+.04),(i-bitis)*.7],new THREE.MeshStandardMaterial({map:damaDoku,roughness:.8}));
 
@@ -454,6 +466,7 @@ function pistKur(no){
   const simitSab=MODEL.simit?(()=>{const sb=MODEL.simit,bb=sb.userData.boy,w=new THREE.Group(),k=sb.clone();k.scale.setScalar(.7/Math.max(bb.x,bb.z));k.position.y=-bb.y*.7/Math.max(bb.x,bb.z)/2;
       const ic=new THREE.Group();ic.add(k);if(bb.y<Math.max(bb.x,bb.z)*.6)ic.rotation.x=Math.PI/2;w.add(ic);return w})():null;
   const simitEkle=(s,d,h)=>{const m=simitSab?simitSab.clone():new THREE.Mesh(simitGeo,simitMat);m.traverse(q=>{if(q.isMesh)q.castShadow=true});grup.add(m);simitler.push({s,d,h,m,alindi:false})};
+  simitler_bekle.forEach(q=>simitEkle(Math.round(q[0]),q[1],q[2]));
   atlamalar.forEach(a=>{for(let t=.12;t<AT.bosT;t+=.15){const s=a.k1+VH*t;simitEkle(s,0,AT.hk+yor(t)+sy[Math.round(s)]-yy[Math.round(s)]+.7)}});
   for(let g=0;g<def.simit;g++){let s=null;for(let d=0;d<40&&s==null;d++){const c=Math.floor(50+R()*(n-150));if(guvenli[c]&&guvenli[c+16])s=c}if(s==null)continue;
     const d=(R()-.5)*(W-2.4),sw=(R()-.5)*1.4;for(let j=0;j<5;j++)simitEkle(s+j*3.5,sinirla(d+sw*j*.4,-W/2+1,W/2-1),.8);for(let j=s;j<s+18;j++)guvenli[j]=0}
@@ -486,7 +499,7 @@ function pistKur(no){
   // ufuk: şehrin silüeti her zaman sokağın ucunda
   ufuk.material.map=doku(kirp(img,def.ufuk[0],def.ufuk[1],def.ufuk[2],def.ufuk[3],1024),false);ufuk.material.needsUpdate=true;ufuk.scale.set(def.ufuk[2]/def.ufuk[3]*150,150,1);
   sahne.background=new THREE.Color(def.gok);sahne.fog=new THREE.Fog(def.gok,180,380);
-  PIST={no,def,n,anitlar,P,T,N,U,yy,sy,ww,bosluk,kanal,kopru,rampa:Uint8Array.from(ramp,v=>v>.01?1:0),atlamalar,hizlar,simitler,taslar,canavarlar,cp,bitis,grup};
+  PIST={no,def,n,ada,ADA,anitlar,P,T,N,U,yy,sy,ww,bosluk,kanal,kopru,rampa:Uint8Array.from(ramp,v=>v>.01?1:0),atlamalar,hizlar,simitler,taslar,canavarlar,cp,bitis,grup};
 }
 const ufuk=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({fog:false,depthWrite:false,transparent:false}));ufuk.renderOrder=-1;sahne.add(ufuk);
 
@@ -524,7 +537,7 @@ function parcaGuncelle(dt){for(const q of parcaHavuz){if(q.t<=0)continue;q.t-=dt
   q.s.position.addScaledVector(q.v,dt);q.v.multiplyScalar(Math.exp(-2*dt));const b=q.b0+(q.b1-q.b0)*a;q.s.scale.set(b,b,b);q.s.material.opacity=q.op*(1-a)}}
 
 // ================= Oyun durumu =================
-const D={can:3,takla:0,yanT:0,durum:'menu',s:0,d:0,dv:0,a:0,v:0,y:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,sonY:0,koruma:0,dusT:0,sallanti:0,ezilme:0,sol:false,sag:false,geriT:0,tozT:0,bilgiT:0};
+const D={yalpa:0,yalpaV:0,yunus:0,yunusV:0,can:3,takla:0,yanT:0,durum:'menu',s:0,d:0,dv:0,a:0,v:0,y:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,sonY:0,koruma:0,dusT:0,sallanti:0,ezilme:0,sol:false,sag:false,geriT:0,tozT:0,bilgiT:0};
 const C={P:new THREE.Vector3(),T:new THREE.Vector3(),N:new THREE.Vector3(),U:new THREE.Vector3()},C2={P:new THREE.Vector3(),T:new THREE.Vector3(),N:new THREE.Vector3(),U:new THREE.Vector3()};
 function cerceve(s,o=C){const n=PIST.n;s=sinirla(s,0,n-.001);const i=Math.floor(s),f=s-i;
   o.P.lerpVectors(PIST.P[i],PIST.P[i+1],f);o.T.lerpVectors(PIST.T[i],PIST.T[i+1],f).normalize();o.N.lerpVectors(PIST.N[i],PIST.N[i+1],f).normalize();o.U.copy(YUKARI);return o}
@@ -610,7 +623,7 @@ function surus(dt){
     if(!bos&&D.y<=ry&&Math.abs(D.d)<=p.ww[i]/2+.2){
       if(D.y<ry-1.6){yan();return}                                           // rampanın ön yüzüne çarptı
       const darbe=D.v*egimAt(D.s)-D.vy;                                               // yere göre dikey çarpma hızı
-      D.y=ry;D.sonY=ry;D.ezilme=Math.min(.5,.15+darbe*.025);
+      D.y=ry;D.sonY=ry;D.ezilme=Math.min(.5,.15+darbe*.025);D.yunusV+=Math.min(3.5,darbe*.22);D.yalpaV+=(Math.random()-.5)*Math.min(3,darbe*.2);
       if(darbe>3.5){D.vy=D.v*egimAt(D.s)+darbe*.48;D.y=ry+.02;cal('inis',.3+Math.min(.5,darbe*.03),.15);if(darbe>9)bilgi(darbe>16?'Boing!':'Hop!',.5);D.sallanti=Math.min(.3,darbe*.015)}  // trambolin gibi seker
       else{D.hava=false;D.vy=D.v*egimAt(D.s)}
       for(let q=0;q<5;q++)tozCikar(1.4)}
@@ -619,6 +632,7 @@ function surus(dt){
   // kenarlar: kaldırım taşına çarpıp seker; köprü ve kanal kenarından düşülür
   if(!D.hava){const kenar=p.ww[i]/2,acik=p.kopru[i]||p.kanal[i];
     if(acik&&Math.abs(D.d)>kenar+.15){D.hava=true;D.vy=0}
+    if(p.ada[i]&&Math.abs(D.d)<p.ADA+.5){const yon=D.d>=0?1:-1;D.d=yon*(p.ADA+.5);D.dv=yon*Math.max(2,Math.abs(D.dv)*.4);D.v*=Math.exp(-1.5*dt);D.yalpaV+=yon*-2;cal('surt',.3,.35)}
     if(p.rampa[i]&&Math.abs(D.d)>W*.42-.45){D.d=Math.sign(D.d)*(W*.42-.45);D.dv*=-.3}
     else if(!acik&&Math.abs(D.d)>kenar-.55){D.d=Math.sign(D.d)*(kenar-.55);D.dv*=-.35;D.v*=Math.exp(-2.2*dt);D.sallanti=Math.max(D.sallanti,.06);cal('surt',.3,.35)}}
   for(const h of p.hizlar)if(!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.4){if(D.v<VH-.5||D.boost<=0){cal('hizli',.5,.6)}D.v=Math.max(D.v,VH);if(!h.atlama)D.boost=1.6}
@@ -654,8 +668,10 @@ function arabaYerlestir(dt=0){
   const hedefE=D.hava?sinirla(D.vy/Math.max(8,D.v),-.8,.8):egimAt(D.s);D.egimY+=(hedefE-D.egimY)*(1-Math.exp(-(D.hava?4:14)*dt));_f.y+=D.egimY;_f.normalize();
   _r.crossVectors(_f,YUKARI).normalize();_u.crossVectors(_r,_f).normalize();
   _m.makeBasis(_r,_u,_f.clone().negate());araba.quaternion.setFromRotationMatrix(_m);
-  const ic=araba.userData.ic,u=(D.sag?1:0)-(D.sol?1:0);ic.rotation.x=D.durum==='yan'?D.takla:0;
-  ic.rotation.z=THREE.MathUtils.lerp(ic.rotation.z,D.durum==='yaris'?-u*.07:0,1-Math.exp(-8*dt));
+  const ic=araba.userData.ic,u=(D.sag?1:0)-(D.sol?1:0);if(D.durum==='yan')ic.rotation.x=D.takla;
+  {const hedef=D.durum==='yaris'&&!D.hava?-u*.16:0,tit=D.durum==='yaris'&&!D.hava?(Math.sin(performance.now()/47)+Math.sin(performance.now()/31))*.9*(D.v/VH):0;   // parke taşı titremesi
+   D.yalpaV+=((hedef-D.yalpa)*90-D.yalpaV*7+tit)*dt;D.yalpa+=D.yalpaV*dt;D.yunusV+=(-D.yunus*110-D.yunusV*8)*dt;D.yunus+=D.yunusV*dt;
+   ic.rotation.z=D.yalpa;if(D.durum!=='yan')ic.rotation.x=D.yunus}
   if(D.ezilme>0)D.ezilme-=dt;const e=Math.max(0,D.ezilme)/.3,S=.62;ic.scale.set(S*(1+e*.12),S*(1-e*.2),S*(1+e*.08));
   ic.position.y=D.durum==='yaris'&&!D.hava?Math.sin(performance.now()/60)*.02*(D.v/34):0;
   for(const t of ic.userData.tekerler)t.rotation.x-=D.v*dt/.4;
