@@ -848,6 +848,21 @@ function pistKur(no){
   // gökyüzü: hamur bulutlar
   for(let q=0;q<70;q++){const ad=['sis1','sis2','sis3'][q%3],i=Math.floor(R()*n),sp=sprite(ad,26+R()*30);if(!sp)continue;const p=P[i],yn=(R()<.5?-1:1)*(30+R()*190);
     sp.position.set(p.x+yn,sy[i]+58+R()*60+Math.abs(yn)*.12,p.z-10);sp.material=sp.material.clone();sp.material.transparent=true;sp.material.opacity=1;sp.material.alphaTest=.05;sp.material.fog=false;sp.material.depthWrite=false;grup.add(sp)}
+  // boş kalan uzun düzlükleri doldur: 46 birimden uzun boşluk kalmasın (simit, hız şeridi, sakız, bariyer, kasa, dar geçit sırayla, rastgele yanda)
+  {const olay=new Uint8Array(n+1),isaret=(q,g=2)=>{for(let j=Math.max(0,Math.round(q)-g);j<=Math.min(n,Math.round(q)+g);j++)olay[j]=1};
+   for(let i=0;i<=n;i++)if(kanal[i]||ramp[i]>.01||kopru[i]||fin[i])olay[i]=1;
+   taslar.forEach(t=>{if(!t.b)isaret(t.s)});yavaslar.forEach(y=>{if(!y.b)isaret(y.s+y.len/2,4)});simitler.forEach(c=>{if(!c.b)isaret(c.s)});hizlar.forEach(h=>{if(!h.b)isaret(h.s+h.len/2,4)});hareketli.forEach(h=>isaret(h.s,6));canavarlar.forEach(m=>{if(!m.b)isaret(m.s)});
+   const guvenliMi=i=>{for(let j=i-26;j<=i+46;j++){const q=sinirla(j,0,n);if(kanal[q]||ramp[q]>.01||kopru[q]||fin[q]||merk[q])return false}return Math.abs(off[i])<.05||Math.abs(off[i])>30};
+   let son=70,sira2=0;for(let i=70;i<nAna-60;i++){if(olay[i]){son=i;continue}if(i-son<46)continue;if(!guvenliMi(i)){let duz=Math.abs(off[i])<.05||Math.abs(off[i])>30;for(let j=i-3;j<=i+3;j++){const q=sinirla(j,0,n);if(kanal[q]||ramp[q]>.01||kopru[q]||fin[q]||merk[q])duz=false}if(duz){son=i;nitroEkle(i,(R()<.5?-1:1)*1.8,.8)}continue}son=i;   // rampa yaklaşımında engel konmaz, yalnızca simit
+     
+     const yan=R()<.5?-1:1,karsi=T[i].clone().multiplyScalar(-1),tur=['simit','bariyer','serit','sakiz','simit','kasa','dar','simit','sakiz','bariyer'][sira2++%10];
+     if(tur==='simit')nitroEkle(i,yan*1.8,.8);
+     else if(tur==='serit'){seritMesh(i,7,yan*1.9,2.6);hizlar.push({s:i,len:7,d:yan*1.9,w:2.6})}
+     else if(tur==='sakiz')sakizKoy(i,yan*(W/2-2.4),4.2,7);
+     else if(tur==='dar'&&MODEL.bariyer){for(const y2 of [-1,1]){modelKoy('bariyer',i,y2*3,1.5,karsi);modelKoy('bariyer',i,y2*4.1,1.5,karsi);taslar.push({s:i,d:y2*3.1,r:1.15})}}
+     else if(tur==='kasa'&&MODEL.kasa){const d=yan*(.6+R()*2);modelKoy('kasa',i,d,1.25,karsi);taslar.push({s:i,d,r:.75})}
+     else if(MODEL.bariyer){const d=yan*(1+R()*1.6);modelKoy('bariyer',i,d,1.35,karsi);taslar.push({s:i,d,r:1})}
+     if(tur!=='simit'&&tur!=='serit')for(let j=i-10;j<i+12;j++)guvenli[j]=0}}
   const cp=[4];for(let i=50;i<bitis;i++)if((guvenli[i]&&guvenli[i+12]||catalYan[i]&&!taslar.some(t=>!t.b&&Math.abs(t.s-i)<12))&&!kanal[i]&&i-cp[cp.length-1]>=50)cp.push(i);
   for(let i=nAna-10;i<bitis-25;i+=55)cp.push(i);
 
@@ -931,12 +946,13 @@ function arabaYap(){
   const kap=new THREE.Group();kap.add(g);kap.userData.ic=g;sahne.add(kap);araba=kap;
 }
 // ================= Lastik izleri =================
-const IZ_N=520,izler=new THREE.InstancedMesh(new THREE.PlaneGeometry(.12,.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#3a2a22',transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),IZ_N);
+const IZ_N=520,izler=new THREE.InstancedMesh(new THREE.PlaneGeometry(.12,.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),IZ_N);
+const izKoyu=new THREE.Color('#3a2a22'),izPembe=new THREE.Color('#ff4fa8'),izRenk=new THREE.Color();for(let i=0;i<IZ_N;i++)izler.setColorAt(i,izKoyu);
 izler.frustumCulled=false;sahne.add(izler);let izI=0;const izO=new THREE.Object3D(),izSag=new THREE.Vector3();
 function izTemizle(){izO.scale.setScalar(0);izO.updateMatrix();for(let i=0;i<IZ_N;i++)izler.setMatrixAt(i,izO.matrix);izO.scale.setScalar(1);izler.instanceMatrix.needsUpdate=true}
 function izBirak(){if(!araba||!D.fwd)return;izSag.crossVectors(D.fwd,YUKARI).normalize();const e=Math.asin(sinirla(D.egimY||0,-.6,.6));
-  for(const yan of [-.31,.31]){izO.position.copy(araba.position).addScaledVector(izSag,yan);izO.position.y=D.y+.03;izO.rotation.set(0,0,0);izO.rotation.y=Math.atan2(D.fwd.x,D.fwd.z);izO.rotateX(-e);izO.updateMatrix();izler.setMatrixAt(izI++%IZ_N,izO.matrix)}
-  izler.instanceMatrix.needsUpdate=true}
+  for(const yan of [-.31,.31]){izO.position.copy(araba.position).addScaledVector(izSag,yan);izO.position.y=D.y+.03;izO.rotation.set(0,0,0);izO.rotation.y=Math.atan2(D.fwd.x,D.fwd.z);izO.rotateX(-e);izO.updateMatrix();izler.setColorAt(izI%IZ_N,izRenk.copy(izKoyu).lerp(izPembe,Math.min(1,D.pembe||0)));izler.setMatrixAt(izI++%IZ_N,izO.matrix)}   // sakıza basan lastik bir süre pembe iz bırakır
+  izler.instanceMatrix.needsUpdate=true;izler.instanceColor.needsUpdate=true}
 // ================= Parçacıklar =================
 const parcaHavuz=[];
 for(let i=0;i<60;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tozDoku,transparent:true,depthWrite:false,fog:true}));s.visible=false;sahne.add(s);parcaHavuz.push({s,t:0,max:1,v:new THREE.Vector3(),b0:1,b1:2})}
@@ -1071,7 +1087,7 @@ function surus(dt){
     if(p.rampa[i]&&!p.merk[i]&&Math.abs(D.d)>W*.42-.45){D.d=Math.sign(D.d)*(W*.42-.45);D.dv*=-.3}
     else if(!acik&&Math.abs(D.d)>kenar-.55&&Math.sign(D.d)!==acikYan){D.d=Math.sign(D.d)*(kenar-.55);D.dv*=-.35;D.v*=Math.exp(-2.2*dt);D.sallanti=Math.max(D.sallanti,.06);cal('surt',.3,.35)}}
   for(const h of p.hizlar)if((h.b||0)===D.b&&!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.4){if(D.v<VH-.5||D.boost<=0){cal('hizli',.5,.6)}D.v=Math.max(D.v,VH);if(!h.atlama)D.boost=1.6}
-  D.yavT=Math.max(0,(D.yavT||0)-dt);for(const h of p.yavaslar)if((h.b||0)===D.b&&!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.3){D.boost=0;D.v=Math.max(10,D.v-80*dt);if(!D.yavT){bilgi('Vıcık!',.7);cal('pop',.4)}D.yavT=.6;
+  D.yavT=Math.max(0,(D.yavT||0)-dt);D.pembe=Math.max(0,(D.pembe||0)-dt/2.4);for(const h of p.yavaslar)if((h.b||0)===D.b&&!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.3){D.boost=0;D.v=Math.max(10,D.v-80*dt);if(!D.yavT){bilgi('Vıcık!',.7);cal('pop',.4)}D.yavT=.6;D.pembe=1.25;
     if(Math.random()<.5){const f=cerceve(D.s-.8,C2,0);parca(new THREE.Vector3(f.P.x+f.N.x*D.d,D.y+.3,f.P.z+f.N.z*D.d),'#ec6fae',new THREE.Vector3((Math.random()-.5)*3,2.5,(Math.random()-.5)*3),.4,.3,.5,.9)}}
   if(D.boost>0&&Math.random()<.6){const f=cerceve(D.s-1.2,C2,D.b);parca(new THREE.Vector3(f.P.x+f.N.x*D.d,D.y+.5,f.P.z+f.N.z*D.d),'#ff9a3c',f.T.clone().multiplyScalar(-6),.3,.4,.12,.9)}
   if(!D.b&&D.koruma<=0)for(const h of p.hareketli){if(Math.abs(D.s-h.s)>6)continue;
