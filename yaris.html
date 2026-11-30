@@ -163,7 +163,7 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 .renkler button.kilitli{filter:saturate(.35) brightness(.7);font-size:15px;line-height:1;padding:0}
 /* araba kartı (Kule Bekçileri kartları gibi): nadirlik şeridi, önizleme, ad, özellik çubukları */
 .panel h1{font-size:32px}.panel h1 small{margin-bottom:8px;font-size:12px}
-#profil{display:flex;align-items:center;gap:8px;margin:-4px 0 0}#profil span{font-size:22px}#profil .oAlan{flex:1;min-width:0;margin:0;padding:8px 14px;font-size:16px;text-align:center}
+#profil{display:flex;align-items:center;gap:8px;margin:-4px 0 0}#pYazi{flex:1;text-align:left;font:700 18px var(--yazi);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pBtn{flex:none;font-size:13px;padding:7px 12px;border-width:3px;border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.36)}#profil span{font-size:22px}#profil .oAlan{flex:1;min-width:0;margin:0;padding:8px 14px;font-size:16px;text-align:center}
 #kart{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:4px}
 .kOk{height:64px;border-radius:14px;border:3px solid #fff;background:#6a55d8;color:#fff;font:700 16px var(--yazi);padding:0;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .kOk:active{translate:0 3px}
@@ -178,7 +178,9 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 .ozS i{display:block;height:10px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .ozS b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#39e0f0,#5fe07a);box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
 #arabaNot{font-size:12px!important;color:#ffe37a!important;margin:7px 0 0!important;line-height:1.3!important;min-height:31px}
-#arabalar{display:flex!important;justify-content:center;gap:6px;margin-top:-4px}
+#arabalar{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:-4px}
+#arabalar button.kahB{border-color:var(--renk)!important;font-size:14px!important}
+#arabalar button.kahB[aria-pressed="true"]{background:var(--renk)!important;border-color:#fff!important}
 #arabalar button{width:30px;height:30px;padding:0!important;border-radius:50%!important;font-size:13px!important;overflow:hidden}
 .renkler{margin:0}
 #kahlar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -239,7 +241,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
   <div class="panel">
     <h1><small>CLAY HERO</small>Minik Araba</h1>
     <div id="gorunus" role="group" aria-label="Sürücü görünüşü" hidden></div>
-    <label id="profil"><span aria-hidden="true">👤</span><input class="oAlan" id="pAd" maxlength="14" placeholder="Oyuncu adın" aria-label="Oyuncu adı" autocomplete="off"></label>
+    <div id="profil"><span aria-hidden="true">👤</span><b id="pYazi"></b><input class="oAlan" id="pAd" maxlength="14" placeholder="Oyuncu adın" aria-label="Oyuncu adı" autocomplete="off"><button type="button" class="dugme ikincil" id="pBtn">Kaydet</button></div>
     <div id="kart">
       <button type="button" class="kOk" id="kOnce" aria-label="Önceki araba">◀</button>
       <div id="kartIc">
@@ -253,9 +255,6 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
     </div>
     <div class="arabalar" id="arabalar" role="group" aria-label="Araba türü"></div>
     <div class="renkler" id="renkler" role="group" aria-label="Araba rengi"></div>
-    <div class="etiket">Kahraman (Survivor ve Online'da)</div>
-    <div id="kahlar" role="group" aria-label="Kahraman"></div>
-    <p id="kahNot" style="font-size:12px;color:#ffe37a;min-height:16px;margin:-4px 0 0"></p>
     <div class="etiket">Arcade: bölümler</div>
     <div class="pistler" id="pistler"></div>
     <div class="dugmeler"><button class="dugme turuncu" id="survivorBtn">🏁 Survivor: 3 rakiple eleme</button></div>
@@ -371,8 +370,8 @@ const KAHRAMANLAR=[null,
   {ad:'Ninja',kost:'kt',renk:'#d9453b',ton:0,par:1,guc:'zipla',sure:4,ikon:'⤴',not:'Güç: araba zıplar; engellerin ve arabaların üstünden geçer'},
   {ad:'Ressam',kost:'kp',renk:'#a557c9',ton:282,par:1,guc:'balcik',sure:14,ikon:'🎨',not:'Güç: öndeki rakibin önüne pembe boya döker'},
   {ad:'Şimşek',kost:'ka',renk:'#e9b82a',ton:47,par:1.3,guc:'simsek',sure:18,ikon:'⚡',not:'Güç: öndeki rakibi çarpar, arabası kısa süre arıza yapar. İki kat güçte yakındaki herkesi çarpar'}];
-// kahramanlar Survivor ve Online'da kullanılır; arabaları Klasik ile aynı hızdadır
-const kahOz=()=>ON.oda?KAHRAMANLAR[ayar.kah|0]||null:null,ARABA_KAH={hiz:1,yokus:1,nitroH:39.6,nitroS:4.4,sek:.48,not:''};
+// kahraman arabaları araba listesinde ayrı araba olarak seçilir; hızları Klasik ile aynıdır, güçleri rakip varken (Survivor, Online) işe yarar
+const kahOz=()=>KAHRAMANLAR[ayar.kah|0]||null,ARABA_KAH={hiz:1,yokus:1,nitroH:39.6,nitroS:4.4,sek:.48,not:''};
 const arabaOz=()=>kahOz()?ARABA_KAH:ARABA_OZ[ayar.araba|0]||ARABA_OZ[0];
 try{const k=JSON.parse(localStorage.getItem('clayHero')||'{}')||{};const g=k.sac+'_'+k.renk+'_'+k.ten;if(GORUNUSLER.includes(g))ayar.gorunus=g}catch(_){}
 try{const a=JSON.parse(localStorage.getItem('yaris_ayar')||'null');if(a&&GORUNUSLER.includes(a.gorunus))ayar=a}catch(_){}
@@ -1114,7 +1113,7 @@ function arabaKur(tip,renk,kah=0){const kh=KAHRAMANLAR[kah|0];if(kh){tip=0;renk=
 function arabaYap(){
   if(araba){sahne.remove(araba)}
   if((ayar.araba|0)>=acikSayi())ayar.araba=0;if((ayar.renk|0)>=acikSayi())ayar.renk=0;
-  araba=arabaKur(ayar.araba|0,ayar.renk,kahOz()?ayar.kah|0:0);sahne.add(araba);
+  araba=arabaKur(ayar.araba|0,ayar.renk,ayar.kah|0);sahne.add(araba);
 }
 // ================= Lastik izleri =================
 const IZ_N=520,izler=new THREE.InstancedMesh(new THREE.PlaneGeometry(.12,.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),IZ_N);
@@ -1272,13 +1271,13 @@ function surus(dt){
     if(p.rampa[i]&&!p.merk[i]&&Math.abs(D.d)>W*.42-.45){}
     else if(!acik&&Math.abs(D.d)>kenar-.55+tas_&&Math.sign(D.d)!==acikYan){D.d=Math.sign(D.d)*(kenar-.55+tas_);D.dv*=-.35;D.v*=Math.exp(-(arabaOz().alcak?4:2.2)*dt);if(arabaOz().alcak&&!D.kenarT){D.v*=.92;D.kenarT=.5}D.sallanti=Math.max(D.sallanti,.06);cal('surt',.3,.35)}}
   for(const h of p.hizlar)if((h.b||0)===D.b&&!D.hava&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.4){if(D.v<VH-.5||D.boost<=0){cal('hizli',.5,.6)}D.v=Math.max(D.v,VH);if(!h.atlama)D.boost=1.6}
-  D.yavT=Math.max(0,(D.yavT||0)-dt);D.kenarT=Math.max(0,(D.kenarT||0)-dt);D.pembe=Math.max(0,(D.pembe||0)-dt/2.4);for(const h of p.yavaslar)if((h.b||0)===D.b&&!D.hava&&!(h.gec&&(h.benim||D.bagisik==='balcik'))&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.3){D.boost=0;D.v=Math.max(arabaOz().sakiz||10,D.v-80*dt);if(!D.yavT){bilgi('Vıcık!',.7);cal('pop',.4)}D.yavT=.6;D.pembe=1.25;
+  D.yavT=Math.max(0,(D.yavT||0)-dt);D.kenarT=Math.max(0,(D.kenarT||0)-dt);D.pembe=Math.max(0,(D.pembe||0)-dt/2.4);for(const h of p.yavaslar)if((h.b||0)===D.b&&!D.hava&&!(h.gec&&(h.benim||D.bagisik==='balcik'))&&D.s>=h.s&&D.s<=h.s+h.len&&Math.abs(D.d-h.d)<h.w/2+.3){D.boost=0;D.v=Math.max(arabaOz().sakiz||sinirla(10-(arabaOz().hiz-1)*45,5.5,12.5),D.v-80*Math.max(1,D.v/VH)*dt);if(!D.yavT){bilgi('Vıcık!',.7);cal('pop',.4)}D.yavT=.6;D.pembe=1.25;
     if(Math.random()<.5){const f=cerceve(D.s-.8,C2,0);parca(new THREE.Vector3(f.P.x+f.N.x*D.d,D.y+.3,f.P.z+f.N.z*D.d),'#ec6fae',new THREE.Vector3((Math.random()-.5)*3,2.5,(Math.random()-.5)*3),.4,.3,.5,.9)}}
   if(D.boost>0&&Math.random()<.6){const f=cerceve(D.s-1.2,C2,D.b);parca(new THREE.Vector3(f.P.x+f.N.x*D.d,D.y+.5,f.P.z+f.N.z*D.d),'#ff9a3c',f.T.clone().multiplyScalar(-6),.3,.4,.12,.9)}
   if(!D.b&&D.koruma<=0)for(const h of p.hareketli){if(Math.abs(D.s-h.s)>6)continue;
     if(h.tip==='ayak'){for(const g of h.m)if(g.userData.y<1.1&&D.y<yolY(D.s)+1.5&&Math.abs(D.s-(h.s+g.userData.zs))<1.9&&Math.abs(D.d-g.userData.x)<Math.min(2.4,h.uz/2)){yan('Ezildin!');return}}
     else if(!D.hava&&Math.abs(D.s-h.s)<(h.tip==='top'?h.r+.8:1.6)&&Math.abs(D.d-h.x)<(h.tip==='top'?h.r+.6:1.7)){const yon=D.d<h.x?-1:1;D.v*=.72;D.dv=yon*4;D.d+=yon*.3;D.koruma=.6;D.sallanti=.15;D.yunusV+=1.2;cal('pop',.6);bilgi(h.tip==='top'?'Pat!':'Miyav!',.8)}}
-  if(D.koruma<=0&&!D.hava)for(const t of p.taslar)if((t.b||0)===D.b&&Math.abs(D.s-t.s)<t.r+1.1&&Math.abs(D.d-t.d)<t.r+.7){
+  if(D.koruma<=0&&!D.hava)for(const t of p.taslar)if((t.b||0)===D.b&&Math.abs(D.s-t.s)<t.r*.8+.95&&Math.abs(D.d-t.d)<t.r*.8+.42){
     if(t.yumusak){const yon=D.d<t.d?-1:1;D.v=Math.min(D.v,9);D.dv=yon*9;D.d+=yon*.5;D.koruma=.45;D.sallanti=.25;D.yunusV+=2;cal('pop',.6);bilgi(t.yumusak===true?'Miyav!':t.yumusak,.8);break}
     yan();return}
   for(const m of p.canavarlar)if((m.b||0)!==D.b)continue;else if(m.model){if(!m.kacti&&m.s-D.s<9&&m.s-D.s>-1&&Math.abs(D.d-m.d)<2.2){m.kacti=true;m.kacT=.55;m.kacYon=m.d>=D.d?1:-1;bilgi('Miyav!',.7)}}   // kedi kenara zıplar, zarar görmez
@@ -1368,24 +1367,26 @@ addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')basili($('sol')
 // ================= Menü =================
 // test modu: başlıktaki CLAY HERO rozetine art arda 5 kez dokununca bütün arabalar ve renkler açılır (yeniden 5 dokunuş kapatır)
 {let say=0,zt=0;document.querySelector('#menu h1 small').addEventListener('click',()=>{clearTimeout(zt);zt=setTimeout(()=>say=0,1500);if(++say>=5){say=0;testModu=!testModu;try{localStorage.setItem('yaris_test',testModu?'1':'0')}catch(_){}menuBak=null;arabaYap();menuCiz()}})}
-{const adim=y=>{const n=ARABALAR.length,ix=((menuBak!=null?menuBak:(ayar.araba|0))+y+n)%n;$('arabalar').children[ix].click()};$('kOnce').onclick=()=>adim(-1);$('kSonra').onclick=()=>adim(1)}
+{const adim=y=>{const n=$('arabalar').children.length,sec=menuBak!=null?menuBak:kahOz()?ARABALAR.length-1+(ayar.kah|0):(ayar.araba|0);$('arabalar').children[(sec+y+n)%n].click()};$('kOnce').onclick=()=>adim(-1);$('kSonra').onclick=()=>adim(1)}
 let menuBak=null;   // menüde bakılan kilitli araba (seçilemez, yalnızca gösterilir)
 function menuCiz(){
   const g=$('gorunus');if(!g.children.length)GORUNUSLER.forEach(ad=>{const b=document.createElement('button');b.type='button';b.dataset.g=ad;b.setAttribute('aria-label','Görünüş '+ad.replace(/_/g,' '));
     const i=document.createElement('img');i.src='portre/'+ad+'.jpg';i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>{ayar.gorunus=ad;kaydet();menuCiz();kahramanYukle()};g.appendChild(b)});
   g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===ayar.gorunus));
-  const kl=$('kahlar');if(!kl.children.length)KAHRAMANLAR.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.textContent=k?k.ad:'Yok';if(k)b.style.setProperty('--renk',k.renk);b.onclick=()=>{ayar.kah=i;menuBak=null;kaydet();arabaYap();menuCiz()};kl.appendChild(b)});
-  [...kl.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(ayar.kah|0)));{const k=KAHRAMANLAR[ayar.kah|0];$('kahNot').textContent=k?k.ad+': '+k.not:'Kahramansız: kendi arabanla yarışırsın.';$('oKahYazi').textContent='Kahraman: '+(k?k.ad:'yok')+' (ana menüden seçilir)'}$('arabalar').classList.toggle('pasif',!!kahOz());$('renkler').classList.toggle('pasif',!!kahOz());
-  const acik=acikSayi(),at=$('arabalar');if(!at.children.length)ARABALAR.forEach((ad,i)=>{const b=document.createElement('button');b.type='button';
-    b.onclick=()=>{if(i<acikSayi()){ayar.araba=i;menuBak=null;kaydet();arabaYap()}else menuBak=i;menuCiz()};at.appendChild(b)});
-  [...at.children].forEach((b,i)=>{const kilitli=i>=acik;b.textContent=kilitli?'🔒':String(i+1);b.classList.toggle('kilitli',kilitli);b.setAttribute('aria-pressed',menuBak==null?i===(ayar.araba|0):i===menuBak);b.setAttribute('aria-label',ARABALAR[i]+(kilitli?' (kilitli: '+kilitYazi(i)+')':''))});
+  // araba listesi: 7 araba + 5 kahraman arabası (her biri ayrı kart)
+  const acik=acikSayi(),at=$('arabalar'),NA=ARABALAR.length,secili=kahOz()?NA-1+(ayar.kah|0):(ayar.araba|0);
+  if(!at.children.length)for(let i=0;i<NA+KAHRAMANLAR.length-1;i++){const b=document.createElement('button');b.type='button';
+    b.onclick=()=>{if(i>=NA){ayar.kah=i-NA+1;menuBak=null;kaydet();arabaYap()}else if(i<acikSayi()){ayar.araba=i;ayar.kah=0;menuBak=null;kaydet();arabaYap()}else{menuBak=i}menuCiz()};at.appendChild(b)}
+  [...at.children].forEach((b,i)=>{const kh=i>=NA?KAHRAMANLAR[i-NA+1]:null,kilitli=!kh&&i>=acik;b.textContent=kilitli?'🔒':kh?kh.ikon:String(i+1);b.classList.toggle('kilitli',kilitli);b.classList.toggle('kahB',!!kh);if(kh)b.style.setProperty('--renk',kh.renk);
+    b.setAttribute('aria-pressed',menuBak==null?i===secili:i===menuBak);b.setAttribute('aria-label',(kh?kh.ad+' arabası':ARABALAR[i])+(kilitli?' (kilitli: '+kilitYazi(i)+')':''))});
+  $('renkler').classList.toggle('pasif',!!kahOz()&&menuBak==null);$('oKahYazi').textContent=kahOz()?'Araban: '+kahOz().ad+' (ana menüden seçilir)':'';
   const r=$('renkler');if(!r.children.length)RENKLER.forEach(([ad,c],i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.onclick=()=>{if(i>=acikSayi()){$('arabaNot').textContent='🔒 '+RENKLER[i][0]+' renk: '+kilitYazi(i);return}ayar.renk=i;menuBak=null;kaydet();arabaYap();menuCiz()};r.appendChild(b)});
   [...r.children].forEach((b,i)=>{const kilitli=i>=acik;b.setAttribute('aria-pressed',i===ayar.renk);b.classList.toggle('kilitli',kilitli);b.textContent=kilitli?'🔒':'';b.setAttribute('aria-label',RENKLER[i][0]+(kilitli?' (kilitli: '+kilitYazi(i)+')':''))});
-  {const kh=null,ix=menuBak!=null?menuBak:(ayar.araba|0),o=ARABA_OZ[ix],nd=kh?['KAHRAMAN',kh.renk]:[['SIRADAN','#d9c6a3'],['NADİR','#4f9be0'],['NADİR','#4f9be0'],['DESTANSI','#a45ad8'],['DESTANSI','#a45ad8'],['EFSANEVİ','#f2b630'],['EFSANEVİ','#f2b630']][ix],
+  {const kh=menuBak==null?kahOz():null,ix=menuBak!=null?menuBak:(ayar.araba|0),o=kh?ARABA_KAH:ARABA_OZ[ix],nd=kh?['KAHRAMAN',kh.renk]:[['SIRADAN','#d9c6a3'],['NADİR','#4f9be0'],['NADİR','#4f9be0'],['DESTANSI','#a45ad8'],['DESTANSI','#a45ad8'],['EFSANEVİ','#f2b630'],['EFSANEVİ','#f2b630']][ix],
      c=(v,a,b)=>Math.round(sinirla((v-a)/(b-a),.06,1)*100);
    $('kartIc').style.setProperty('--nr',nd[1]);$('kartNadir').textContent=nd[0];$('kartAd').textContent=kh?kh.ad:ARABALAR[ix];$('kartKilit').textContent=!kh&&menuBak!=null?'🔒 '+kilitYazi(menuBak):'';
    $('kartOz').innerHTML=[['Hız',c(o.hiz,.9,1.1)],['Nitro hızı',c(o.nitroH,38.5,43)],['Nitro süresi',c(o.nitroS,3,6.2)],['Yokuş',c(o.yokus*o.hiz,.85,1.3)],['Sekme',c(o.sek,.34,.64)]].map(([ad,y])=>`<div class="ozS"><span>${ad}</span><i><b style="width:${y}%"></b></i></div>`).join('');
-   $('arabaNot').textContent=kh?kh.not:o.not}
+   $('arabaNot').textContent=kh?kh.not+' (Survivor ve Online\'da)':o.not}
   try{arabaOnizle(kahOz()?null:menuBak)}catch(_){}
   const p=$('pistler');p.innerHTML='';
   PISTLER.forEach((d,i)=>{const acik=i===0||kayit[i-1],k=kayit[i],b=document.createElement('button');b.type='button';b.className='pist';b.disabled=!acik;
@@ -1420,7 +1421,7 @@ function onlineListe(){const l=$('oListe');if(!l||$('online').hidden)return;$('o
       const sat=document.createElement('div'),inp=document.createElement('input'),gir=document.createElement('button');sat.className='oSatir';inp.className='oAlan';inp.placeholder='Oyunun şifresi';inp.maxLength=20;inp.setAttribute('aria-label','Oyunun şifresi');gir.className='dugme';gir.type='button';gir.textContent='Gir';
       gir.onclick=()=>{if(inp.value)odaGir(o.id,inp.value,false)};inp.onkeydown=e=>{if(e.key==='Enter')gir.onclick()};sat.append(inp,gir);b.replaceWith(sat);inp.focus()};
     l.appendChild(b)}}
-function adAl(){const a=$('oAd').value.trim();if(!a){oMesaj('Önce bir takma ad yaz.');$('oAd').focus();return false}ON.ad=temizAd(a);$('pAd').value=ON.ad;try{localStorage.setItem('yaris_ad',ON.ad)}catch(_){}return true}
+function adAl(){const a=$('oAd').value.trim();if(!a){oMesaj('Önce bir takma ad yaz.');$('oAd').focus();return false}ON.ad=temizAd(a);try{localStorage.setItem('yaris_ad',ON.ad)}catch(_){}profilCiz(false);try{localStorage.setItem('yaris_ad',ON.ad)}catch(_){}return true}
 async function odaGir(id,sifre,ev){if(!ON.room)return;await onlineCik(true);oMesaj(ev?'Oyun açılıyor…':'Oyuna giriliyor…');
   let oda;try{oda=await ON.room.join(odaAdi(id,sifre))}catch(_){oMesaj('Odaya girilemedi. Biraz sonra yeniden dene.');return}
   Object.assign(ON,{oda,ev,id,lobiDolu:null,kilit:!!sifre,oynanan:0,planli:0,aktif:false,kabul:ev,ofs:null,sonSaat:0,sifreli:!!sifre});ON.rakipler.clear();
@@ -1444,6 +1445,7 @@ function odaPeers(peers){if(!ON.oda)return;const dig=digerleri(peers),ev=ON.ev?n
   for(const [peer,r] of ON.rakipler)if(!dig.some(p=>p.peer===peer)){if(r.m)sahne.remove(r.m);ON.rakipler.delete(peer);if(ON.aktif)bilgi(r.ad+' ayrıldı',1.6)}
   // bekleme listesi
   const l=$('oOyuncular');l.textContent='';const sat=(ad,ek)=>{const d=document.createElement('div');d.className='pist';const sp=document.createElement('span'),b=document.createElement('b'),k=document.createElement('small');b.textContent=ad;k.textContent=ek;sp.append(b,k);d.appendChild(sp);l.appendChild(d)};
+  if(!ON.aktif&&dig.some(p=>temizAd(p.presence.ad)===ON.ad)&&!ON.adEk){ON.adEk=1;ON.ad=temizAd(ON.ad.slice(0,12)+' '+(2+Math.floor(Math.random()*8)));ON.oda.presence({ad:ON.ad}).catch(()=>{})}
   sat(ON.ad+' (sen)',ON.ev?'Oyunu açan':'Hazır');dig.slice(0,3).forEach(p=>sat(temizAd(p.presence.ad),p.presence.ev===1?'Oyunu açan':'Hazır'));
   $('oBaslat').disabled=!dig.length;$('oBaslat').textContent=dig.length?'▶ Yarışı başlat ('+(dig.length+1)+' kişi)':'Oyuncu bekleniyor…';
   if(D.durum==='bitti'&&ON.aktif)onlineSonuc()}
@@ -1535,7 +1537,9 @@ function botKare(dt){if(!ON.botlar||!PIST||(D.durum!=='yaris'&&D.durum!=='bitti'
         else{son.bot.aktif=false;bilgi(son.bot.presence.ad+' elendi!',1.6)}}}}}
 $('survivorBtn').onclick=survivorBaslat;
 // profil: oyuncu adı ana menüde yazılır, arabanın üstünde ve online listelerde görünür
-$('pAd').value=ON.ad;$('pAd').addEventListener('input',()=>{ON.ad=$('pAd').value.trim()?temizAd($('pAd').value):'';$('oAd').value=ON.ad;try{localStorage.setItem('yaris_ad',ON.ad)}catch(_){}});
+function profilCiz(duzenle){const var_=!!ON.ad&&!duzenle;$('pYazi').hidden=!var_;$('pAd').hidden=var_;$('pYazi').textContent=ON.ad;$('pBtn').textContent=var_?'Düzenle':'Kaydet';if(!var_){$('pAd').value=ON.ad;if(duzenle)$('pAd').focus()}$('oAd').value=ON.ad;$('oAd').readOnly=!!ON.ad}
+$('pBtn').onclick=()=>{if(!$('pAd').hidden){const a=$('pAd').value.trim();if(!a){$('pAd').focus();return}ON.ad=temizAd(a);try{localStorage.setItem('yaris_ad',ON.ad)}catch(_){}profilCiz(false)}else profilCiz(true)};
+$('pAd').addEventListener('keydown',e=>{if(e.key==='Enter')$('pBtn').onclick()});profilCiz(false);
 
 // ================= Kahraman güçleri =================
 const balcikMat=new THREE.MeshStandardMaterial({color:'#ff5fb4',roughness:.2,metalness:0,polygonOffset:true,polygonOffsetFactor:-2}),balcikGeo=new THREE.CircleGeometry(1,24).rotateX(-Math.PI/2),balcikTop=new THREE.SphereGeometry(1,10,7);
