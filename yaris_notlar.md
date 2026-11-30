@@ -90,3 +90,17 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 
 Kahramanlar araba listesinde ayrı arabalardır (8–12. kartlar); renkleri kahramana göre sabittir, alttaki renk seçimi yalnızca diğer arabalar içindir.
 Sakız ve boya, araba ne kadar hızlıysa ve o an ne kadar hızlı gidiyorsa o kadar çok yavaşlatır (Takla ve Gölge hariç).
+
+## Botlar (sabit kadro)
+
+Adları ve karakterleri sabittir; bu adlar oyuncu adı olarak alınamaz. Yarışa rastgele seçilenler girer (Survivor'da 3, Online'da boş yer kadar). Şimdilik nitro kullanmazlar (`BOT_NITRO`).
+
+| Bot | Kahraman | Sürüş |
+|---|---|---|
+| Turbo | Şimşek | En iyi: en hızlı, neredeyse hatasız |
+| Fırtına | Sis Ustası | Çok iyi |
+| Kaptan | Simitçi | İyi |
+| Zıpzıp | Ninja | Ortalama |
+| Pamuk | Ressam | Ortalamanın altı |
+| Uykucu | Sis Ustası | Yavaş, sık hata |
+| Sakar | Ressam | En kötü: en yavaş, en sık hata |
