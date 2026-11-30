@@ -47,7 +47,7 @@ Tek tip kumandalı araba, rengi kahramana göre; standart arabalardan %5 yavaş.
 
 | Kahraman | Renk | Güç | Bekleme |
 |---|---|---|---|
-| Simitçi | yeşil | Simitleri uzaktan toplar; öndeki rakibin nitrosunu emer | 20 sn |
+| Simitçi | yeşil | Nitro tüplerini uzaktan toplar; öndeki rakibin nitrosunu emer | 20 sn |
 | Sis Ustası | mavi | Öndeki rakibi sise sokar, yavaşlatır | 16 sn |
 | Ninja | kırmızı | Araba zıplar (engel ya da araba önüne çıkınca) | 4 sn |
 | Ressam | mor | Öndeki rakibin önüne pembe boya döker | 14 sn |

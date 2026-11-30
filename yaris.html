@@ -357,7 +357,7 @@ const KILIT_AKTIF=false;
 const acikSayi=()=>testModu||!KILIT_AKTIF?99:1+PISTLER.filter((_,i)=>kayit[i]).length,kilitYazi=i=>SEHIRLER[i-1]+(i-1<PISTLER.length?' bitince açılır':' şehri gelince açılır');
 // Kahramanlı arabalar (Kule Bekçileri'ndeki beş kahraman): tek tip kumandalı araba, rengi kahramana göre; her kahramanın bir gücü var
 const KAHRAMANLAR=[null,
-  {ad:'Simitçi',kost:'k',renk:'#43a047',ton:125,par:.95,guc:'em',sure:20,ikon:'🥯',not:'Simitleri uzaktan toplar. Güç: öndeki rakibin nitrosunu emer'},
+  {ad:'Simitçi',kost:'k',renk:'#43a047',ton:125,par:.95,guc:'em',sure:20,ikon:'🥯',not:'Nitro tüplerini uzaktan toplar. Güç: öndeki rakibin nitrosunu emer'},
   {ad:'Sis Ustası',kost:'kl',renk:'#4f86d6',ton:212,par:1,guc:'sis',sure:16,ikon:'🌫',not:'Güç: öndeki rakibi sise sokar, yavaşlatır'},
   {ad:'Ninja',kost:'kt',renk:'#d9453b',ton:0,par:1,guc:'zipla',sure:4,ikon:'⤴',not:'Güç: araba zıplar; engellerin ve arabaların üstünden geçer'},
   {ad:'Ressam',kost:'kp',renk:'#a557c9',ton:282,par:1,guc:'balcik',sure:14,ikon:'🎨',not:'Güç: öndeki rakibin önüne pembe boya döker'},
@@ -577,6 +577,13 @@ function perdeHazirla(){if(PERDE.doku.length)return;const evler=EV_RENK.filter(r
     const eski=renderer.getRenderTarget(),renk=new THREE.Color();renderer.getClearColor(renk);const alfa=renderer.getClearAlpha();
     renderer.setRenderTarget(rt);renderer.setClearColor('#d8b79a',0);renderer.clear();renderer.render(sc,kam);renderer.setRenderTarget(eski);renderer.setClearColor(renk,alfa);
     PERDE.doku.push(rt.texture);PERDE.gen.push(w)}}
+// nitro tüpü (pistte toplanır, depoyu %30 doldurur): mavi tüp, turuncu-beyaz etiket, gümüş boyun, mavi vana
+const tupMat={mavi:new THREE.MeshStandardMaterial({color:'#1f52e0',roughness:.22,metalness:.35}),tur:new THREE.MeshStandardMaterial({color:'#ff8a1e',roughness:.5}),beyaz:new THREE.MeshStandardMaterial({color:'#f4f1ea',roughness:.5}),gum:new THREE.MeshStandardMaterial({color:'#d5d9df',roughness:.25,metalness:.6})};
+function nitroTup(){const g=new THREE.Group(),ic=new THREE.Group(),ek=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.position.y=y;ic.add(m);return m};
+  ek(new THREE.CylinderGeometry(.2,.2,.62,18),tupMat.mavi,.36);const alt=ek(new THREE.SphereGeometry(.2,18,10),tupMat.mavi,.06);alt.scale.y=.35;const ust=ek(new THREE.SphereGeometry(.2,18,10),tupMat.mavi,.67);ust.scale.y=.75;
+  ek(new THREE.CylinderGeometry(.206,.206,.28,18,1,true),tupMat.tur,.36);ek(new THREE.CylinderGeometry(.21,.21,.13,18,1,true),tupMat.beyaz,.34);
+  ek(new THREE.CylinderGeometry(.055,.07,.12,10),tupMat.gum,.86);ek(new THREE.CylinderGeometry(.11,.11,.06,7),tupMat.mavi,.95);
+  ic.rotation.z=.32;ic.position.y=-.3;ic.scale.setScalar(1.25);g.add(ic);return g}
 function pistKur(no){
   if(PIST){sahne.remove(PIST.grup);PIST.grup.traverse(o=>{if(o.geometry&&o.geometry!==tasGeo)o.geometry.dispose()})}
   const def=PISTLER[no],R=rastgele(def.tohum),grup=new THREE.Group(),img=GOR.sehir.image;
@@ -853,7 +860,7 @@ function pistKur(no){
   const simitler=[],simitGeo=new THREE.TorusGeometry(.34,.13,10,22),simitMat=hamur('#ffffff',{ek:{map:simitDoku,emissive:'#3a1c06',emissiveIntensity:.35},b:1});
   const simitSab=MODEL.simit?(()=>{const sb=MODEL.simit,bb=sb.userData.boy,w=new THREE.Group(),k=sb.clone();k.scale.setScalar(.7/Math.max(bb.x,bb.z));k.position.y=-bb.y*.7/Math.max(bb.x,bb.z)/2;
       const ic=new THREE.Group();ic.add(k);if(bb.y<Math.max(bb.x,bb.z)*.6)ic.rotation.x=Math.PI/2;w.add(ic);return w})():null;
-  const simitEkle=()=>{},nitroEkle=(s,d,h,b=0)=>{const m=simitSab?simitSab.clone():new THREE.Mesh(simitGeo,simitMat);m.traverse(q=>{if(q.isMesh)q.castShadow=true});grup.add(m);simitler.push({s,d,h,b,m,alindi:false})};
+  const simitEkle=()=>{},nitroEkle=(s,d,h,b=0)=>{const m=nitroTup();m.traverse(q=>{if(q.isMesh)q.castShadow=true});grup.add(m);simitler.push({s,d,h,b,m,alindi:false})};
   for(let i=fin0+8;i<bitis-10;i+=7)simitler_bekle.push([i,Math.sin(i*.11)*1.6,.8]);
   devKediler.forEach(k=>{for(let j=-15;j<=15;j+=3)simitler_bekle.push([k.s+j,-k.yan*(1.2+1.6*Math.cos(j/15*Math.PI/2)),.8])});
   simitler_bekle.forEach(q=>simitEkle(Math.round(q[0]),q[1],q[2],q[3]||0));
