@@ -1,67 +1,45 @@
-# Minik Araba (yaris.html): Higgsfield ile üretilecek görseller
+# Minik Araba (yaris.html): Higgsfield ile üretilecek 3D modeller
 
-Oyun 3D, kamera arabanın arkasında. Şu an binalar kutu, cepheler `oyun/varlik/arka.jpg`'den kesiliyor ve perspektifli duruyor. Aşağıdaki görseller gelince 3D sokağa birebir yerleştirilecek.
+**Hedef:** Örnek videodaki (Tiny Ride reklamı) kaliteye yaklaşmak. Kamera arabanın arkasında olduğu için her şey gerçek 3D model olmalı.
 
-**Stil:** Mevcut Clay Hero görselleriyle aynı claymation/oyun hamuru dünyası. Referans olarak `oyun/varlik/arka.jpg` (İstanbul) verilmeli. Yumuşak stüdyo ışığı, parmak izi dokusu, doygun ama sıcak renkler.
+## Akış (Higgsfield arayüzünde ya da üretim yapabilen bir oturumda)
 
-**Teslim:** Dosyalar `oyun/yaris/varlik/` altına, aşağıdaki adlarla. İlk tur yalnız İstanbul.
+1. **Görsel üret** (GPT Image ya da Nano Banana).
+   - Her nesne için tek görsel; beyaz/düz arka plan, nesne ortada, tamamı görünür, hafif 3/4 açı.
+   - Stil cümlesi (her isteme ekle): *claymation, plasticine / modelling clay, handmade, visible fingerprints, soft studio lighting, warm saturated colors, single object centered on plain white background, full object visible, 3/4 view*
+   - Referans görsel olarak `oyun/varlik/arka.jpg` (hamur İstanbul) verilirse renkler ve stil diğer Clay Hero oyunlarıyla tutar.
+2. **3D'ye çevir:** **Tripo H3.1 Image to 3D**. Ayarlar: `texture: true`, `pbr: true`, `texture_quality: detailed`, `geometry_quality: standard`. Hesaptaki papağan ve ağaçlar bu modelle üretildi, sonuç çok iyi.
+3. **Haber ver.** Claude, Higgsfield geçmişinden (3D üretimleri) GLB dosyalarını indirir. Önce küçültür (yüz sayısı ve doku boyutu), sonra oyuna yerleştirir. Dosya adlarıyla uğraşmaya gerek yok; ne olduğunu söylemeniz yeterli.
 
-## 1. Bina cepheleri (en önemli)
+## Liste (önem sırasıyla)
 
-- **Adet:** 8 farklı İstanbul evi (`cephe_ist_1.png` … `cephe_ist_8.png`).
-- **Bakış açısı:** Tam önden, dik (ortografik) bakış; perspektif ve açı yok. Tek bir ev, zemin katın altından çatı tepesine kadar.
-- **Arka plan:** Şeffaf PNG. Gökyüzü ve sokak olmamalı; çatı ve saçak silueti şeffaf zemin üstünde.
-- **Boyut:** 1024×1536 (dikey). Ev, kenarlara kadar dolu.
-- **Çeşitlilik:** 2–4 katlı, cumbalı ya da cumbasız, farklı pastel renkler (mavi, yeşil, sarı, turuncu, pembe). Kiremit çatı, ahşap pencereler. Bir ikisinin zemin katı dükkân olabilir (simitçi, bakkal, çay ocağı).
-- 1–2 tanesi köşe binası gibi geniş olabilir: 1536×1536.
-
-## 2. Zemin dokuları (döşenebilir, kenarları birleşen)
-
-| Dosya | Boyut | Açıklama |
+| # | Nesne | Not |
 |---|---|---|
-| `zemin_parke.jpg` | 1024×1024 | Hamur parke taşı yol, tam üstten bakış |
-| `zemin_kaldirim.jpg` | 1024×1024 | Daha düzgün, açık renk kaldırım taşları, üstten |
-| `zemin_tahta.jpg` | 1024×1024 | Rampa ve köprü için hamur tahta kalaslar, üstten |
-| `zemin_su.jpg` | 1024×1024 | Kanal suyu, hamur dalgalar, üstten |
-| `rampa_ok.jpg` | 512×1024 | Sarı zemin, siyah ok (chevron) şeritleri, üstten; oklar yukarıyı gösterir |
+| 1 | **Uzaktan kumandalı araba** | Kırmızı gövde, beyaz çift şerit, büyük tırtıklı lastikler, uzun anten (ucunda kırmızı top), arka rüzgârlık. Oyunun yıldızı, en iyi sonucu seçin. |
+| 2 | **İstanbul evleri ×6** | Tek tek ahşap Osmanlı evleri: cumbalı, kiremit çatılı, pastel renkli (mavi, yeşil, sarı, turuncu, pembe, beyaz). 2–3 katlı. Biri zemin katı dükkân (simitçi ya da bakkal). |
+| 3 | **Galata Kulesi** | Ufukta duracak. |
+| 4 | **Cami** (kubbeli, iki minareli) | Ufukta duracak. |
+| 5 | **Sarı-siyah oklu fırlatma rampası** | Tahta kama biçiminde. |
+| 6 | **Tahta iniş rampası / küçük tahta köprü** | |
+| 7 | **Nostaljik kırmızı tramvay** | Engel ya da sokak süsü. |
+| 8 | **Simitçi arabası** | Kırmızı, camlı, simitli. |
+| 9 | **Ahşap sandık** ve **kırmızı-beyaz yol bariyeri** | Çarpınca yanılan engeller. |
+| 10 | **Sokak lambası**, **saksıda ağaç**, **bank** | Kaldırım süsleri. |
+| 11 | **Sokak kedisi** (oturan) | Engel. |
+| 12 | **Simit** (tek) | Toplanacak ödül. |
 
-## 3. Ufuk manzarası
+## Zemin dokuları (3D değil, düz görsel)
 
-- `ufuk_ist.png`, 4096×1024, şeffaf gökyüzü.
-- İstanbul silueti önden: Galata Kulesi, camiler, minareler ve uzakta deniz. Alt kenar düz (ufuk çizgisi), sokak yok.
+Kenarları birleşen (seamless), tam üstten bakış, 1024×1024:
+- Hamur parke taşı
+- Kaldırım taşı
+- Tahta kalas
+- Kanal suyu
 
-## 4. Sokak eşyaları ve engeller (şeffaf PNG, önden; arkadan gelen kameraya bakan yüz)
+## Oyuna eklenecekler (modeller gelince)
 
-| Dosya | Açıklama |
-|---|---|
-| `sandik.png` | Ahşap sandık, hafif 3/4 önden |
-| `bariyer.png` | Kırmızı-beyaz yol bariyeri, önden (mevcut `oyun/varlik/bariyer.png` gibi ama daha net) |
-| `simit_arabasi.png` | Kırmızı simitçi arabası, önden |
-| `tramvay_arka.png` | Nostaljik kırmızı tramvay, arkadan (sokağın ucunda duran büyük engel) |
-| `lamba.png` | Siyah sokak lambası, önden |
-| `saksi_agac.png` | Saksıda küçük ağaç, önden |
-| `kedi_1.png`, `kedi_2.png` | Sokak kedisi, oturan ve yürüyen (engel/canavar yerine) |
+- Gerçek gölgeler ve yumuşak stüdyo ışığı
+- Minyatür etkisi (tilt-shift): Videodaki "minik araba, dev dünya" hissi
+- Köşe kararması (ambient occlusion) ve sıcak renk ayarı
 
-## 5. Uzaktan kumandalı araba (isteğe bağlı ama kaliteyi çok artırır)
-
-- **Kareler:** Aynı hamur RC arabanın 5 karesi, şeffaf PNG, 1024×1024.
-  - `araba_arka.png`: Tam arkadan, düz yolda
-  - `araba_arka_sol.png` ve `araba_arka_sag.png`: Arkadan, 20° sola ya da sağa dönerken
-  - `araba_havada.png`: Arkadan, burnu hafif yukarıda, tekerlekler sarkık
-  - `araba_yanik.png`: Arkadan, kararmış, dumanlı
-- **Görünüş:** Kırmızı gövde, beyaz çift şerit, uzun anten (ucunda kırmızı top), arka rüzgârlık. Kamera hep arkada olduğu için 3D model yerine bu karelerle çizilebilir.
-
-## 6. Efektler (şeffaf PNG)
-
-- `ates_1.png` … `ates_4.png`: Hamur alev topakları
-- `duman_1.png`, `duman_2.png`: Koyu gri hamur duman bulutları
-- `toz.png`: Açık kahve toz bulutu
-
-## Sonra
-
-Dosyalar repoya gelince `yaris.html` şunları yapacak:
-- Kutu binalar kaldırılacak; şeffaf cepheler sokak boyunca dizilecek, siluetleri çatılarıyla birlikte görünecek.
-- Zemin, ufuk ve engeller bu görsellerle değişecek.
-- Araba kareleri gelirse 3D araba yerine onlar kullanılacak.
-
-Aynı liste Londra, Tokyo, Paris ve Los Angeles için de tekrarlanabilir.
+Aynı liste sonra Londra, Tokyo, Paris ve Los Angeles için tekrarlanabilir.
