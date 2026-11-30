@@ -1,0 +1,81 @@
+# Minik Araba: uygulama sürümü için notlar
+
+## Araba ve renk kilitleri (şu an KAPALI)
+
+Test sürerken bütün arabalar ve renkler açık. Uygulama sürümünde `yaris.html` içindeki
+`const KILIT_AKTIF=false;` satırı `true` yapılır; kurallar kodda hazırdır.
+
+Kurallar:
+- Senaryoda oyuncu **tek araba (Klasik)** ve **tek renkle (kırmızı)** başlar.
+- Senaryoda **bitirilen her şehir bir araba ve bir renk açar**.
+- Açılan arabalar ve renkler **online yarışta ve diğer yarışlarda da** kullanılır.
+- Kilitli arabaya menüde bakılabilir (önizleme, özellikler, hangi şehirde açılacağı), ama seçilemez.
+- Şehri ilk kez bitirince sonuç ekranında "Yeni araba / Yeni renk" yazar.
+
+| Sıra | Araba | Açan şehir | Renk |
+|---|---|---|---|
+| 1 | Klasik | baştan açık | Kırmızı |
+| 2 | Alev | İstanbul | Mavi |
+| 3 | Canavar | Londra | Yeşil |
+| 4 | Takla | Tokyo | Mor |
+| 5 | Süper | Paris | Sarı |
+| 6 | Hiper | Los Angeles | (renk kalmadı) |
+| 7 | Gölge | altıncı şehir (adı geçici: Rio) | (renk kalmadı) |
+
+Şu an yalnızca İstanbul pisti var; diğer şehirler eklendikçe `PISTLER` listesine girer, kilitler kendiliğinden işler.
+
+Test için: kilitler açıkken bile ana menüdeki sarı "CLAY HERO" rozetine art arda 5 kez dokunmak her şeyi açar (yeniden 5 dokunuş kapatır).
+
+## Arabaların sürüş farkları (`ARABA_OZ`)
+
+| Araba | Düz hız | Nitro hızı | Nitro süresi | Huyu |
+|---|---|---|---|---|
+| Klasik | 1,00 | 39,6 | 5,3 sn | Nitrosu en uzun süren |
+| Alev | 1,00 | 41,6 | 4,4 sn | Nitroda hızlı; alçak, kaldırım taşı çok yavaşlatır |
+| Canavar | 0,95 | 39,6 | 4,4 sn | Yokuşta güçlü, çok seker, kaldırıma çıkar |
+| Takla | 1,00 | 40,6 | 3,8 sn | Sakız ve boyadan neredeyse etkilenmez, kaldırıma çıkar, yokuşta güçlü, çok seker; nitrosu kısa |
+| Süper | 1,05 | 42,0 | 4,2 sn | Yokuşta zorlanır, az seker, alçak |
+| Hiper | 1,09 | 42,5 | 4,4 sn | Çabuk hızlanır; rampada fazla uçar, burnunu vurur |
+| Gölge | 1,05 | 40,6 | 2 × 3 sn | Çift nitro (ana ve yedek tüp aynı anda dolar, yedek daha yavaş), virajda savrulmaz |
+
+Rampanın üstünde ve havada bütün arabalar aynı hıza sabitlenir (atlama mesafeleri değişmesin diye).
+Ekrandaki hız göstergesi oyun hızının 4,7 katını gösterir: normal sürüş 141, en hızlı araba düzde nitroyla 200.
+
+## Kahramanlar (yalnızca online)
+
+Tek tip kumandalı araba, rengi kahramana göre; hızı Klasik ile aynı. Güçler kendiliğinden atılır (düğmeye de basılabilir).
+
+| Kahraman | Renk | Güç | Bekleme |
+|---|---|---|---|
+| Simitçi | yeşil | Nitro tüplerini uzaktan toplar; öndeki rakibin nitrosunu emer | 20 sn |
+| Sis Ustası | mavi | Öndeki rakibi sise sokar, yavaşlatır | 16 sn |
+| Ninja | kırmızı | Araba zıplar (engel ya da araba önüne çıkınca) | 4 sn |
+| Ressam | mor | Öndeki rakibin önüne pembe boya döker | 14 sn |
+| Şimşek | sarı | Öndeki rakibi çarpar, arabası kısa süre arıza yapar | 18 sn |
+
+Pistteki kahraman simgeleri (yalnızca online): kendi simgeni alırsan bir sonraki gücün iki katı olur;
+başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son alınan simge geçerlidir: bağışıklık alınca iki kat güç gider, kendi simgeni alınca bağışıklık gider.
+
+## Online
+
+Şu an claude.ai sayfasının kendi bağlantısıyla çalışır (2–4 kişi). Uygulamada ayrı bir gerçek zamanlı servis gerekir.
+
+## Oyun modları
+
+- **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
+- **Survivor:** üç hayalet bot rakiple eleme yarışı. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Pistin 1/3 ve 2/3 noktasındaki kapılara son varan elenir. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
+- **Online:** arkadaşlarla 2–4 kişi. Arcade'de açılan arabalar burada da kullanılır.
+
+Şimşek'in iki kat gücü zincirlenir: hedefin yakınındaki bütün arabalar çarpılır.
+
+## Arabaların kahraman güçlerine direnci
+
+| Araba | Direnç |
+|---|---|
+| Klasik | Nitro emme: yalnızca yarısı emilir |
+| Alev | Şimşek: arıza süresi %35'e iner |
+| Canavar | Sis: yavaşlama süresi %40'a iner |
+| Takla | Sakız ve Ressam'ın boyası: neredeyse yavaşlatmaz |
+| Süper | Nitro emme: yarısı emilir; sis biraz kısa sürer |
+| Hiper | Zayıf: sis ve şimşek %25 daha uzun etkiler |
+| Gölge | Şimşek: süre %60'a iner; yedek nitro tüpü emilemez |
