@@ -119,8 +119,9 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 .oAlan:focus{border-color:#ffd23a}
 .oAlan::placeholder{color:#b9aeea}
 .oSatir .dugme{font-size:16px;padding:12px 14px}
-#oListe .pist{background:rgba(20,14,56,.55);border:3px solid rgba(255,255,255,.3);border-radius:22px;padding:12px 14px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
-#oListe .pist small{color:#cfc6f0}
+#oListe .pist,#oOyuncular .pist{background:rgba(20,14,56,.55);border:3px solid rgba(255,255,255,.3);border-radius:22px;padding:12px 14px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+#oListe .pist small,#oOyuncular .pist small{color:#cfc6f0}
+#oOyuncular .pist{cursor:default;padding:9px 14px}
 #oDurum{color:#ffe37a;font-weight:700}
 .yildizlar{color:#ffd23a;-webkit-text-stroke:2px #2c1670;paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.4)}
 .sayi{color:#ffd23a}
@@ -157,20 +158,25 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
     <div class="renkler" id="renkler" role="group" aria-label="Araba rengi" style="margin:6px 0 12px"></div>
     <div class="etiket">Pist</div>
     <div class="pistler" id="pistler"></div>
-    <div class="dugmeler"><button class="dugme yesil" id="onlineBtn">👥 İki kişilik online yarış</button></div>
+    <div class="dugmeler"><button class="dugme yesil" id="onlineBtn">👥 Online yarış (2–4 kişi)</button></div>
     <p style="font-size:12px;color:#cdb594">Dönmek için ekranın sol ya da sağ yarısına bas. Klavyede ← →</p>
   </div>
 </div>
 <div class="ov" id="online" hidden>
   <div class="panel">
     <h2>Online yarış</h2>
-    <p style="font-size:13px;color:#cdb594">İki kişi aynı pistte, zamana karşı. Rakibinin arabasını pistte görürsün.</p>
+    <p style="font-size:13px;color:#cdb594">2–4 kişi aynı pistte, aynı anda. Rakiplerini pistte görür, onlara çarpabilirsin.</p>
     <div id="oKur">
       <input class="oAlan" id="oAd" maxlength="14" placeholder="Takma adın" aria-label="Takma ad" autocomplete="off">
       <div class="dugmeler"><button class="dugme yesil" id="oAcik">Herkese açık oyun aç</button></div>
       <div class="oSatir"><input class="oAlan" id="oSifre" maxlength="20" placeholder="Şifre" aria-label="Özel oyun şifresi" autocomplete="off"><button class="dugme ikincil" id="oOzel">Şifreli oyun aç</button></div>
       <div class="etiket" style="margin-top:10px">Açık oyunlar</div>
       <div id="oListe"></div>
+    </div>
+    <div id="oBekle" hidden>
+      <div class="etiket">Oyuncular (en çok 4)</div>
+      <div id="oOyuncular" style="display:grid;gap:8px;margin:8px 0 12px"></div>
+      <div class="dugmeler"><button class="dugme yesil" id="oBaslat">▶ Yarışı başlat</button></div>
     </div>
     <p id="oDurum" role="status"></p>
     <div class="dugmeler"><button class="dugme ikincil" id="oIptal" hidden>Vazgeç</button><button class="dugme ikincil" id="oGeri">Geri</button></div>
@@ -228,7 +234,7 @@ const GORUNUSLER=['dikenli_kahve_acik','dikenli_kahve_bugday','dikenli_sari_acik
 const TEN={acik:'#f3c7a2',bugday:'#b9825a',koyu:'#6b422b'},SAC={siyah:'#2f2b2d',kahve:'#7a4d2d',sari:'#e9b949'};
 const RENKLER=[['Kırmızı','#d9453b'],['Mavi','#3f7fd6'],['Yeşil','#43a047'],['Mor','#9b52c8'],['Sarı','#f2b82a']];
 const PISTLER=[
-  {ad:'İstanbul Sokakları',tohum:11,uzunluk:5600,yavas:8,dar:4,sapma:8,hedef:170,sira:['sicrama','viraj','atlama','platform','catal','adalar','yokus','kopru','atlama','yurukedi','viraj','tabure','platform','zincir','catal','yokus','atlama','devkedi','zincir','kopru','adalar','atlama'],
+  {ad:'İstanbul Sokakları',tohum:11,uzunluk:6300,yavas:8,dar:4,sapma:8,hedef:185,sira:['sicrama','viraj','atlama','platform','catal','adalar','yokus','kopru','atlama','yurukedi','viraj','tabure','platform','zincir','catal','yokus','atlama','catal','devkedi','zincir','kopru','adalar','atlama'],
    gorsel:'oyun/varlik/arka.jpg',gok:'#f7c9a0',su:'#4aa3c9',simit:3,engel:5,canavarK:['t_yur1','t_yur2'],
    cephe:[[0,245,165,250],[178,195,128,300],[1150,275,130,220],[1040,205,110,290],[935,275,95,220],[308,295,92,200]],
    ufuk:[330,60,620,270]},
@@ -503,7 +509,7 @@ function pistKur(no){
     else if(o.tip==='devkedi'){for(let i=a-6;i<a+o.boy+6;i++){egim[i]=0;guvenli[i]=0}devKediler.push({s:a+24,yan:devKediler.length%2?-1:1})}
     else if(o.tip==='catal'){for(let i=a-12;i<a+o.boy+10;i++){egim[i]=0;guvenli[i]=0}const side=catallar.length%2?-1:1;   // yan sokak: ana sokaktan ayrılır, ayrı gider, ileride birleşir
       for(let i=a;i<=a+o.boy;i++){const k=Math.min(1,(i-a)/130,(a+o.boy-i)/130),y=k*k*(3-2*k);off[i]=side*80*y;catalYan[i]=side;if(Math.abs(off[i])<36)acik[i]=side}
-      if(catallar.length%2===0)for(let x=130;x<o.boy-130;x++)egim[a+x]=.15*Math.min(1,(x-130)/12,(o.boy-130-x)/12);   // ilk ayrımda düz yol dik yokuş: yavaş ama kolay; yan sokak hızlı ama zor
+      if(catallar.length%3===0)for(let x=130;x<o.boy-130;x++)egim[a+x]=.15*Math.min(1,(x-130)/12,(o.boy-130-x)/12);   // ilk ayrımda düz yol dik yokuş: yavaş ama kolay; yan sokak hızlı ama zor
       catallar.push({s:a,boy:o.boy,side})}
     else{for(let x=0;x<o.boy;x++){const i=a+x,kenar=Math.min(x,o.boy-1-x);egim[i]=0;kopru[i]=kenar>3?1:0;kanal[i]=1;ww[i]=kenar>3?4.2:W;guvenli[i]=0}}
   });
@@ -635,12 +641,18 @@ function pistKur(no){
         lod.position.set(...nokta(o,yan*(W/2+KALDIRIM+der/2-.4),sy[o]-.3,1));const yon=NB[o].clone().multiplyScalar(-yan);lod.rotation.y=Math.atan2(-yon.z,yon.x);grup.add(lod);i+=gen+.4}};
     evSira(a+4,b-4,sd,25,8);evSira(a+4,b-4,-sd,15,4);
     for(let i=a+20,q=0;i<b-10;i+=22,q++){const yan=q%2?sd:-sd;if(yan!==sd&&acik[i])continue;modelKoy('lamba',i,yan*(W/2+1.2),8.2,NB[i].clone().multiplyScalar(-yan),false,1)}
-    if(ci%2===0){
+    if(ci%3===0){
       // 1. ayrım. Düz yol: dik yokuş, engel az. Yan sokak: hız şeritleriyle çabuk, ama dar geçitler ve sakızlar var
       for(let i=a+60,q=0;i<b-50;i+=44,q++){const j=Math.round(i),dd=(q%2?1:-1)*1.9;seritMesh(j,7,dd,2.6,1);hizlar.push({s:j,len:7,d:dd,w:2.6,b:1})}
       for(const q of [.36,.64])catalEngel.push(['dar',Math.round(a+(b-a)*q),0,1]);
       for(const [q,yn] of [[.27,1],[.5,-1],[.76,1]])catalSakiz.push([Math.round(a+(b-a)*q),yn*(W/2-2.3),4,6,1]);
       catalEngel.push(['kasa',Math.round(a+(b-a)*.5),-2.4,0])}
+    else if(ci%3===2){
+      // 3. ayrım. Düz yol: dar geçitler ve sakızlar, dikkat ister. Yan sokak: açık ve nitrolu, ama kasalar yolun ortasında
+      for(const q of [.3,.52,.74])catalEngel.push(['dar',Math.round(a+(b-a)*q),0,0]);
+      for(const [q,yn] of [[.41,-1],[.63,1]])catalSakiz.push([Math.round(a+(b-a)*q),yn*(W/2-2.3),4,6,0]);
+      for(const q of [.35,.65])nitrolar.push([Math.round(a+(b-a)*q),0,.8,1]);
+      for(const [q,dd] of [[.28,0],[.45,-1.6],[.55,1.6],[.75,0]])catalEngel.push(['kasa',Math.round(a+(b-a)*q),dd,1])}
     else{
       // 2. ayrım. Düz yol: hız şeritli ama tramvaylı. Yan sokak: nitro simitleri, sağlı sollu bariyerler arasında kıvrılarak geçilir
       for(const q of [.3,.5,.7])nitrolar.push([Math.round(a+(b-a)*q),0,.8,1]);
@@ -1094,7 +1106,7 @@ $('sTekrar').onclick=()=>ON.aktif?onlineTekrar():yarisBaslat(PIST.no);$('sSonrak
 // ================= Online: iki kişilik yarış (zamana karşı, aynı pist) =================
 // Oyuncular sayfanın "room" bağlantısı üzerinden konuşur: lobide açık oyunlar görünür, her oyun kendi odasında oynanır.
 // Şifreli oyunun oda adı şifreden türetilir; şifreyi bilmeyen o odayı bulamaz.
-const ON={room:null,oda:null,ev:false,id:'',kilit:false,ad:'',tur:0,oynanan:0,aktif:false,rakipPeer:null,rakip:null,R:{s:0,d:0,y:0,b:0,var:false},unsub:[],zaman:0,lobi:[]};
+const ON={room:null,oda:null,ev:false,id:'',kilit:false,ad:'',oynanan:0,planli:0,aktif:false,rakipler:new Map(),unsub:[],zaman:0,lobi:[]};
 try{ON.ad=localStorage.getItem('yaris_ad')||''}catch(_){}
 const kisaOzet=m=>{let a=0xdeadbeef^m.length,b=0x41c6ce57^m.length;for(let i=0;i<m.length;i++){const c=m.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
   a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(36)+(a>>>0).toString(36)};
@@ -1107,8 +1119,9 @@ function onlineAc(){$('menu').hidden=true;$('online').hidden=false;$('oAd').valu
     if(!r){oMesaj('Online yarış bu görünümde kullanılamıyor.');return}
     oMesaj('');r.onPeers(ch=>{ON.lobi=ch.peers;onlineListe()},()=>oMesaj('Bağlantı kurulamadı.'));onlineListe()}).catch(()=>oMesaj('Bağlantı kurulamadı.'))}
   else if(!ON.room)oMesaj('Online yarış bu görünümde kullanılamıyor.')}
-function onlineListe(){const l=$('oListe');if(!l||$('online').hidden)return;l.textContent='';$('oAcik').disabled=$('oOzel').disabled=!ON.room;
+function onlineListe(){const l=$('oListe');if(!l||$('online').hidden)return;$('oAcik').disabled=$('oOzel').disabled=!ON.room;
   const oyunlar=ON.lobi.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.oda&&typeof p.presence.oda.id==='string'&&/^[a-z0-9]{4,12}$/.test(p.presence.oda.id)&&!p.presence.oda.dolu).slice(0,12);
+  const imza=(ON.room?1:0)+'|'+oyunlar.map(p=>p.presence.oda.id+(p.presence.oda.kilit?'k':'a')+temizAd(p.presence.oda.ad)).join(',');if(imza===l.dataset.imza)return;l.dataset.imza=imza;l.textContent='';   // yalnızca liste değişince yeniden çiz (şifre yazılırken silinmesin)
   if(!oyunlar.length){const p=document.createElement('p');p.style.cssText='font-size:13px;color:#cdb594;margin:4px 0';p.textContent=ON.room?'Şu an bekleyen oyun yok. Bir oyun aç, arkadaşın listeden girsin.':'';l.appendChild(p);return}
   for(const pe of oyunlar){const o=pe.presence.oda,b=document.createElement('button');b.type='button';b.className='pist';
     const sp=document.createElement('span'),ad=document.createElement('b'),kc=document.createElement('small');ad.textContent=(o.kilit?'🔒 ':'')+temizAd(o.ad)+' kişisinin oyunu';kc.textContent=o.kilit?'Şifreli: girmek için şifre gerekir':'Herkese açık: dokun ve gir';sp.append(ad,kc);b.appendChild(sp);
@@ -1119,56 +1132,73 @@ function onlineListe(){const l=$('oListe');if(!l||$('online').hidden)return;l.te
 function adAl(){const a=$('oAd').value.trim();if(!a){oMesaj('Önce bir takma ad yaz.');$('oAd').focus();return false}ON.ad=temizAd(a);try{localStorage.setItem('yaris_ad',ON.ad)}catch(_){}return true}
 async function odaGir(id,sifre,ev){if(!ON.room)return;await onlineCik(true);oMesaj(ev?'Oyun açılıyor…':'Oyuna giriliyor…');
   let oda;try{oda=await ON.room.join(odaAdi(id,sifre))}catch(_){oMesaj('Odaya girilemedi. Biraz sonra yeniden dene.');return}
-  Object.assign(ON,{oda,ev,id,kilit:!!sifre,tur:1,oynanan:0,aktif:false,rakipPeer:null});
-  oda.presence({ad:ON.ad,renk:ayar.renk,tur:1,oyn:0,dur:'bekle'}).catch(()=>{});
+  Object.assign(ON,{oda,ev,id,lobiDolu:null,kilit:!!sifre,oynanan:0,planli:0,aktif:false,kabul:ev,ofs:null,sonSaat:0,sifreli:!!sifre});ON.rakipler.clear();
+  const kendim=()=>oda.presence({ad:ON.ad,renk:ayar.renk,ev:ev?1:0,saat:Date.now()}).catch(()=>{});oda.presence({oyn:0,dur:'bekle'}).catch(()=>{});kendim();ON.saatI=setInterval(()=>{if(!ON.aktif)kendim()},700);
   ON.unsub.push(oda.onPeers(c=>odaPeers(c.peers),()=>{oMesaj('Bağlantı koptu.');onlineCik()}));
-  $('oKur').hidden=true;$('oIptal').hidden=false;$('oGeri').hidden=true;
-  if(ev){lobiYaz(false);oMesaj(sifre?'Şifreli oyun açıldı. Şifreyi arkadaşına söyle; listeden oyununa girsin. Rakip bekleniyor…':'Oyun açıldı ve listede görünüyor. Rakip bekleniyor…')}
-  else ON.zaman=setTimeout(()=>{if(!ON.rakipPeer){onlineCik();oMesaj(sifre?'Şifre yanlış ya da oyun kapanmış.':'Oyun kapanmış ya da dolmuş.')}},7000)}
-const lobiYaz=dolu=>{if(ON.room&&ON.ev)ON.room.presence({oda:{id:ON.id,ad:ON.ad,kilit:ON.kilit,dolu}}).catch(()=>{})};
-function odaPeers(peers){if(!ON.oda)return;const dig=peers.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&typeof p.presence.tur==='number');
-  if(!ON.ev&&!ON.rakipPeer&&dig.length>1){onlineCik();oMesaj('Bu oyun dolmuş.');return}
-  let r=ON.rakipPeer?dig.find(p=>p.peer===ON.rakipPeer):null;
-  if(ON.rakipPeer&&!r){ON.rakipPeer=null;rakipSil();if(ON.aktif){bilgi('Rakip ayrıldı',2);$('hRakip').hidden=true;if(D.durum==='bitti')onlineSonuc()}else if(!ON.ev){onlineCik();oMesaj('Oyunu açan ayrıldı.');return}else{lobiYaz(false);oMesaj('Rakip ayrıldı. Yeni rakip bekleniyor…')}}
-  if(!r&&dig.length){r=dig[0];ON.rakipPeer=r.peer;clearTimeout(ON.zaman);if(ON.ev)lobiYaz(true)}
-  if(!r)return;
-  if(r.presence.tur===ON.tur&&ON.tur>ON.oynanan)onlineBaslat();
-  else if(D.durum==='bitti'&&ON.aktif)onlineSonuc()}
-function onlineBaslat(){ON.oynanan=ON.tur;ON.aktif=true;ON.R.var=false;ON.sira=0;$('online').hidden=true;$('hCan').hidden=true;$('hRakip').hidden=true;
-  ON.oda.presence({tur:ON.tur,oyn:ON.oynanan,dur:'yaris',bitti:null,s:4,d:0,y:0,b:0}).catch(()=>{});yarisBaslat(0);D.can=3}
-function rakipVeri(){if(!ON.oda||!ON.rakipPeer)return null;const p=ON.oda.peers().find(q=>q.peer===ON.rakipPeer);return p&&p.presence&&p.presence.oyn===ON.oynanan?p.presence:null}
-function rakipSil(){if(ON.rakip){sahne.remove(ON.rakip);ON.rakip=null}}
-function rakipYap(ad,renk){rakipSil();const g=new THREE.Group(),S=.5;
+  $('oKur').hidden=true;$('oBekle').hidden=false;$('oBaslat').hidden=!ev;$('oIptal').hidden=false;$('oGeri').hidden=true;
+  if(ev){lobiYaz(false);oMesaj(sifre?'Şifreli oyun açıldı. Şifreyi arkadaşlarına söyle; listeden oyununa girsinler.':'Oyun açıldı ve listede görünüyor. Oyuncular bekleniyor…')}
+  else{oMesaj('Oyuna giriliyor…');ON.zaman=setTimeout(()=>{if(!ON.kabul){onlineCik();oMesaj(sifre?'Şifre yanlış ya da oyun kapanmış.':'Oyun kapanmış ya da dolmuş.')}},7000)}
+  odaPeers(oda.peers())}
+const lobiYaz=dolu=>{if(ON.room&&ON.ev&&ON.lobiDolu!==dolu){ON.lobiDolu=dolu;ON.room.presence({oda:{id:ON.id,ad:ON.ad,kilit:ON.kilit,dolu}}).catch(()=>{})}};
+const digerleri=peers=>peers.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&typeof p.presence.ad==='string');
+function odaPeers(peers){if(!ON.oda)return;const dig=digerleri(peers),ev=ON.ev?null:dig.find(p=>p.presence.ev===1);
+  if(!ON.ev){
+    if(!ev){if(ON.kabul&&!ON.aktif){onlineCik();oMesaj('Oyunu açan ayrıldı.');return}}
+    else{if(!ON.kabul){if(dig.length>3){onlineCik();oMesaj('Bu oyun dolmuş.');return}ON.kabul=true;clearTimeout(ON.zaman);oMesaj('Oyunu açan başlatınca yarış başlar.')}
+      // saat farkı: en küçük gecikmeli ölçüm tutulur (herkes aynı anda başlasın diye)
+      if(typeof ev.presence.saat==='number'&&ev.presence.saat!==ON.sonSaat){ON.sonSaat=ev.presence.saat;const o=Date.now()-ev.presence.saat;if(ON.ofs==null||o<ON.ofs)ON.ofs=o}
+      const b=ev.presence.bas;if(b&&Number.isInteger(b.no)&&b.no>ON.oynanan&&b.no!==ON.planli&&typeof b.t0==='number'&&typeof b.gec==='number'){ON.planli=b.no;
+        clearTimeout(ON.basZ);ON.basZ=setTimeout(()=>onlineBaslat(b.no),sinirla(b.t0+b.gec-3600+(ON.ofs||0)-Date.now(),0,9000))}}}
+  else lobiYaz(dig.length>=3||ON.oynanan>0);
+  for(const [peer,r] of ON.rakipler)if(!dig.some(p=>p.peer===peer)){if(r.m)sahne.remove(r.m);ON.rakipler.delete(peer);if(ON.aktif)bilgi(r.ad+' ayrıldı',1.6)}
+  // bekleme listesi
+  const l=$('oOyuncular');l.textContent='';const sat=(ad,ek)=>{const d=document.createElement('div');d.className='pist';const sp=document.createElement('span'),b=document.createElement('b'),k=document.createElement('small');b.textContent=ad;k.textContent=ek;sp.append(b,k);d.appendChild(sp);l.appendChild(d)};
+  sat(ON.ad+' (sen)',ON.ev?'Oyunu açan':'Hazır');dig.slice(0,3).forEach(p=>sat(temizAd(p.presence.ad),p.presence.ev===1?'Oyunu açan':'Hazır'));
+  $('oBaslat').disabled=!dig.length;$('oBaslat').textContent=dig.length?'▶ Yarışı başlat ('+(dig.length+1)+' kişi)':'Oyuncu bekleniyor…';
+  if(D.durum==='bitti'&&ON.aktif)onlineSonuc()}
+function evBaslat(){if(!ON.ev||!ON.oda||!digerleri(ON.oda.peers()).length)return;const no=ON.oynanan+1,gec=4600;if(ON.planli===no)return;ON.planli=no;
+  ON.oda.presence({bas:{no,t0:Date.now(),gec},saat:Date.now()}).catch(()=>{});lobiYaz(true);oMesaj('Başlıyor…');clearTimeout(ON.basZ);ON.basZ=setTimeout(()=>onlineBaslat(no),gec-3600)}
+function onlineBaslat(no){if(!ON.oda)return;ON.oynanan=no;ON.aktif=true;ON.sira=0;for(const r of ON.rakipler.values())r.R.var=false;
+  $('online').hidden=true;$('durak').hidden=true;D.durak=false;$('hCan').hidden=true;$('hRakip').hidden=true;
+  ON.oda.presence({oyn:no,dur:'yaris',bitti:null,s:4,d:0,y:0,b:0}).catch(()=>{});yarisBaslat(0);
+  const sirali=ON.oda.peers().filter(p=>p.isMe||digerleri([p]).length).map(p=>p.peer).sort(),ben=ON.oda.peers().find(p=>p.isMe),k=Math.max(0,sirali.indexOf(ben?ben.peer:''));
+  D.d=[-2.4,-.8,.8,2.4][k%4];kameraYerlestir(true)}                                        // çıkış ızgarası: herkes yan yana
+function rakipYap(ad,renk){const g=new THREE.Group(),S=.5;
   if(MODEL.araba){const m=MODEL.araba.clone(),k=2.4/MODEL.araba.userData.boy.x;m.scale.setScalar(k);m.rotation.y=Math.PI/2;renkUygula(m,renk);m.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(m)}else g.add(kodlaAraba());
   g.scale.setScalar(S);const kap=new THREE.Group();kap.add(g);
   const et=new THREE.Sprite(new THREE.SpriteMaterial({map:doku(tuval(256,64,(c,w,h)=>{c.font='700 34px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=8;c.strokeStyle='#2a1d18';c.strokeText(ad,w/2,h/2);c.fillStyle='#fff';c.fillText(ad,w/2,h/2)}),false),transparent:true,depthWrite:false,fog:false}));
-  et.scale.set(4,1,1);et.position.y=2.6;kap.add(et);sahne.add(kap);ON.rakip=kap}
+  et.scale.set(4,1,1);et.position.y=2.6;kap.add(et);sahne.add(kap);return kap}
 const _rf=new THREE.Vector3(),C3={P:new THREE.Vector3(),T:new THREE.Vector3(),N:new THREE.Vector3(),U:new THREE.Vector3()};
 function onlineKare(dt){if(!ON.aktif||!ON.oda)return;
-  ON.gT=(ON.gT||0)+dt;if(ON.gT>.05&&D.durum!=='menu'){ON.gT=0;ON.oda.presence({s:+D.s.toFixed(2),d:+D.d.toFixed(2),y:+D.y.toFixed(2),b:D.b?1:0,v:+D.v.toFixed(1),dur:D.durum}).catch(()=>{})}
-  const v=rakipVeri();if(!v||typeof v.s!=='number'||!isFinite(v.s)||typeof v.d!=='number'||typeof v.y!=='number'){if(ON.rakip)ON.rakip.visible=false;return}
-  if(!ON.rakip){const p=ON.oda.peers().find(q=>q.peer===ON.rakipPeer);rakipYap(temizAd(p&&p.presence.ad),p&&Number.isInteger(p.presence.renk)&&p.presence.renk>=0&&p.presence.renk<RENKLER.length?p.presence.renk:0)}
-  const R=ON.R,hs=sinirla(v.s,0,PIST.n),hd=sinirla(v.d,-90,90),hy=sinirla(v.y,-50,400);
-  if(!R.var||Math.abs(hs-R.s)>25){R.s=hs;R.d=hd;R.y=hy;R.var=true}
-  else{const k=1-Math.exp(-10*dt);R.s+=(typeof v.v==='number'&&v.dur==='yaris'?sinirla(v.v,0,40)*dt*.5:0)+(hs-R.s)*k;R.d+=(hd-R.d)*k;R.y+=(hy-R.y)*k}
-  R.b=v.b&&PIST.off[sinirla(Math.round(R.s),0,PIST.n)]?1:0;
-  const f=cerceve(R.s,C3,R.b),m=ON.rakip;m.visible=true;m.position.set(f.P.x+f.N.x*R.d,R.y,f.P.z+f.N.z*R.d);_rf.copy(m.position).add(f.T);m.lookAt(_rf);m.rotateY(Math.PI);
-  {const sr=v.bitti&&D.durum!=='bitti'?2:D.s>=R.s?1:2;$('hRakip').hidden=false;$('hRakip').textContent=sr+'. / 2';$('hRakip').style.color=sr===1?'#ffd27a':'';
-   if(ON.sira&&sr!==ON.sira&&D.durum==='yaris')bilgi(sr===1?'1. sıradasın!':'2. sıraya düştün',.9);ON.sira=sr}
-  // arabalar birbirine çarpar: yana itilir, öndeki hafif hızlanır, arkadaki yavaşlar
-  ON.carpT=Math.max(0,(ON.carpT||0)-dt);
-  if(D.durum==='yaris'&&v.dur==='yaris'&&!ON.carpT&&R.b===(D.b?1:0)&&Math.abs(R.s-D.s)<1.7&&Math.abs(R.d-D.d)<1.25&&Math.abs(R.y-D.y)<1.2){const yon=D.d>=R.d?1:-1;
-    D.dv+=yon*7;D.d+=yon*.25;D.v=R.s>D.s?D.v*.88:Math.min(D.v+2,38);D.sallanti=Math.max(D.sallanti,.18);D.yalpaV+=yon*2;ON.carpT=.35;cal('pop',.5);bilgi('Güm!',.5)}}
+  ON.gT=(ON.gT||0)+dt;if(ON.gT>.05&&D.durum!=='menu'){ON.gT=0;ON.oda.presence({s:+D.s.toFixed(2),d:+D.d.toFixed(2),y:+D.y.toFixed(2),b:D.b?1:0,v:+D.v.toFixed(1),dur:D.durum,saat:Date.now()}).catch(()=>{})}
+  ON.carpT=Math.max(0,(ON.carpT||0)-dt);let onde=0,toplam=1;
+  for(const p of digerleri(ON.oda.peers()).slice(0,3)){const v=p.presence;let r=ON.rakipler.get(p.peer);
+    if(v.oyn!==ON.oynanan||typeof v.s!=='number'||!isFinite(v.s)||typeof v.d!=='number'||typeof v.y!=='number'){if(r&&r.m)r.m.visible=false;continue}
+    if(!r){r={ad:temizAd(v.ad),R:{s:0,d:0,y:0,b:0,var:false},m:null};r.m=rakipYap(r.ad,Number.isInteger(v.renk)&&v.renk>=0&&v.renk<RENKLER.length?v.renk:0);ON.rakipler.set(p.peer,r)}
+    const R=r.R,hs=sinirla(v.s,0,PIST.n),hd=sinirla(v.d,-90,90),hy=sinirla(v.y,-50,400);toplam++;
+    if(!R.var||Math.abs(hs-R.s)>25){R.s=hs;R.d=hd;R.y=hy;R.var=true}
+    else{const k=1-Math.exp(-10*dt);R.s+=(typeof v.v==='number'&&v.dur==='yaris'?sinirla(v.v,0,40)*dt*.5:0)+(hs-R.s)*k;R.d+=(hd-R.d)*k;R.y+=(hy-R.y)*k}
+    R.b=v.b&&PIST.off[sinirla(Math.round(R.s),0,PIST.n)]?1:0;
+    const f=cerceve(R.s,C3,R.b),m=r.m;m.visible=true;m.position.set(f.P.x+f.N.x*R.d,R.y,f.P.z+f.N.z*R.d);_rf.copy(m.position).add(f.T);m.lookAt(_rf);m.rotateY(Math.PI);
+    if((typeof v.bitti==='number'&&D.durum!=='bitti')||(typeof v.bitti!=='number'&&D.durum!=='bitti'&&R.s>D.s)||(typeof v.bitti==='number'&&D.durum==='bitti'&&v.bitti<D.sure))onde++;
+    // arabalar çarpışır: ikisi de yana savrulur ve yavaşlar (arkadan vuran daha çok); köprüde, adada yoldan çıkarır
+    if(D.durum==='yaris'&&v.dur==='yaris'&&!ON.carpT&&D.geriT<=0&&D.sure>1.5&&R.b===(D.b?1:0)&&Math.abs(R.s-D.s)<1.7&&Math.abs(R.d-D.d)<1.25&&Math.abs(R.y-D.y)<1.2){const yon=D.d>=R.d?1:-1;
+      D.dv+=yon*10;D.d+=yon*.4;D.v*=R.s>D.s?.68:.84;D.boost=0;D.sallanti=Math.max(D.sallanti,.3);D.yalpaV+=yon*3;D.hyV=(D.hyV||0)+yon*.6;ON.carpT=.5;cal('carpma',.45);bilgi('Güm!',.5)}}
+  {const sr=onde+1;$('hRakip').hidden=false;$('hRakip').textContent=sr+'. / '+toplam;$('hRakip').style.color=sr===1?'#ffd23a':'';
+   if(ON.sira&&sr!==ON.sira&&D.durum==='yaris')bilgi(sr<ON.sira?sr+'. sıraya çıktın!':sr+'. sıraya düştün',.9);ON.sira=sr}}
 function onlineBitti(){ON.oda.presence({bitti:+D.sure.toFixed(2),dur:'bitti'}).catch(()=>{});onlineSonuc()}
-function onlineSonuc(){const v=rakipVeri(),rs=v&&typeof v.bitti==='number'&&v.bitti>0?v.bitti:null;
-  $('sYildiz').innerHTML='';$('sSonraki').hidden=true;$('sIpucu').textContent='';
-  $('sBaslik').textContent=!ON.rakipPeer?'Rakip ayrıldı':rs==null?'Bitirdin! Rakip hâlâ yolda…':D.sure<=rs?'Kazandın!':'Rakibin kazandı';
-  $('sSimit').textContent=rs==null?(ON.rakipPeer?'Rakip: yolda':''):'Rakip: '+rs.toFixed(1)+' sn · Fark: '+Math.abs(D.sure-rs).toFixed(1)+' sn';
-  $('sTekrar').textContent=ON.tur>ON.oynanan?'Rakip bekleniyor…':'Rövanş';$('sTekrar').disabled=ON.tur>ON.oynanan||!ON.rakipPeer}
-function onlineTekrar(){if(!ON.oda||ON.tur>ON.oynanan)return;ON.tur=ON.oynanan+1;ON.oda.presence({tur:ON.tur}).catch(()=>{});onlineSonuc();odaPeers(ON.oda.peers())}
-async function onlineCik(sessiz){clearTimeout(ON.zaman);ON.unsub.forEach(u=>{try{u()}catch(_){}});ON.unsub=[];const oda=ON.oda;ON.oda=null;ON.aktif=false;ON.rakipPeer=null;rakipSil();
-  $('hCan').hidden=false;$('hRakip').hidden=true;$('sTekrar').textContent='Tekrar yarış';$('sTekrar').disabled=false;$('oKur').hidden=false;$('oIptal').hidden=true;$('oGeri').hidden=false;
+function onlineSonuc(){if(!ON.oda)return;const dig=digerleri(ON.oda.peers()).slice(0,3).filter(p=>p.presence.oyn===ON.oynanan),bit=dig.filter(p=>typeof p.presence.bitti==='number'&&p.presence.bitti>0);
+  const liste=[{ad:ON.ad+' (sen)',t:D.sure,ben:true},...bit.map(p=>({ad:temizAd(p.presence.ad),t:p.presence.bitti}))].sort((a,b)=>a.t-b.t),yer=liste.findIndex(x=>x.ben)+1,yolda=dig.length-bit.length;
+  $('sYildiz').innerHTML='';$('sSonraki').hidden=true;$('sIpucu').textContent=yolda?yolda+' oyuncu hâlâ yolda…':'';
+  $('sBaslik').textContent=!dig.length?'Rakipler ayrıldı':yer===1?(yolda?'İlk sen bitirdin!':'Kazandın!'):yer+'. oldun';
+  $('sSimit').style.whiteSpace='pre-line';$('sSimit').textContent=liste.map((x,i)=>(i+1)+'. '+x.ad+'  '+x.t.toFixed(1)+' sn').join('\n');
+  $('sTekrar').textContent=ON.ev?(ON.planli>ON.oynanan?'Başlıyor…':'Rövanş'):'Oyunu açan başlatacak';$('sTekrar').disabled=!ON.ev||!dig.length||ON.planli>ON.oynanan}
+function onlineTekrar(){if(ON.ev){evBaslat();onlineSonuc()}}
+async function onlineCik(sessiz){clearTimeout(ON.zaman);clearTimeout(ON.basZ);clearInterval(ON.saatI);ON.unsub.forEach(u=>{try{u()}catch(_){}});ON.unsub=[];const oda=ON.oda;ON.oda=null;ON.aktif=false;
+  for(const r of ON.rakipler.values())if(r.m)sahne.remove(r.m);ON.rakipler.clear();
+  $('hCan').hidden=false;$('hRakip').hidden=true;$('sTekrar').textContent='Tekrar yarış';$('sTekrar').disabled=false;$('sSimit').style.whiteSpace='';$('oKur').hidden=false;$('oBekle').hidden=true;$('oIptal').hidden=true;$('oGeri').hidden=false;
   if(ON.room&&ON.ev)ON.room.presence({oda:null}).catch(()=>{});ON.ev=false;if(oda){try{await oda.leave()}catch(_){}}if(!sessiz)onlineListe()}
+$('oBaslat').onclick=evBaslat;
 $('onlineBtn').onclick=onlineAc;
 $('oAcik').onclick=()=>{if(adAl())odaGir(yeniId(),'',true)};
 $('oOzel').onclick=()=>{if(!adAl())return;const sf=$('oSifre').value.trim();if(sf.length<3){oMesaj('Şifre en az 3 karakter olsun.');$('oSifre').focus();return}odaGir(yeniId(),sf,true)};
