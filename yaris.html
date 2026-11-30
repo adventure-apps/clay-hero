@@ -36,7 +36,6 @@ body{background:var(--gece);color:var(--krem);font-family:var(--yazi);overflow:h
   font:700 38px var(--yazi);box-shadow:inset 0 -5px 0 #0006;touch-action:none;cursor:pointer}
 #sol{left:max(16px,env(safe-area-inset-left,0px))}
 #sag{right:max(16px,env(safe-area-inset-right,0px))}
-#nitro::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from -2deg,#fff 0 4deg,transparent 4deg 120deg,#fff 120deg 124deg,transparent 124deg 240deg,#fff 240deg 244deg,transparent 244deg);-webkit-mask:radial-gradient(circle,transparent 34px,#000 35px);mask:radial-gradient(circle,transparent 34px,#000 35px);pointer-events:none}
 #nitro{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:88px;height:88px;border-radius:50%;border:4px solid #fff;cursor:pointer;padding:0;
   --dolu:100%;background:conic-gradient(#ffb52e var(--dolu),rgba(30,22,80,.8) 0);box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none}
 #nitro span{position:absolute;inset:7px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff7a3c,#e23b2e);color:#fff;font:700 15px var(--yazi);letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
@@ -991,15 +990,15 @@ function guncelle(dt){
     c.m.position.set(f.P.x+f.N.x*c.d,f.P.y+c.h,f.P.z+f.N.z*c.d);c.m.rotation.set(0,Math.atan2(f.T.x,f.T.z)+performance.now()/400,0)}
   parcaGuncelle(dt);
   arabaYerlestir(dt);kameraYerlestir(false,dt);
-  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.33)}
+  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.995)}
   if(D.durum!=='menu'){$('hSure').textContent=D.sure.toFixed(1);$('ilerlemeI').style.width=Math.min(100,D.s/PIST.bitis*100)+'%'}
 }
 
 function surus(dt){
   const p=PIST,u=(D.sag?1:0)-(D.sol?1:0);
   if(D.koruma>0)D.koruma-=dt;
-  // nitro: üç atımlık depo. Tek dokunuş (düğme ya da iki başparmak birden) bir atım harcar ve kısa süre hızlandırır; depo kendi kendine dolar, simit tam doldurur
-  {const iki=D.sol&&D.sag;if((D.nitroBas||iki)&&!D.nitroTut&&D.nitro>=.33&&!D.yavT&&D.boost<.25){D.nitro=Math.max(0,D.nitro-1/3);D.boost=1.35;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;D.nitro=Math.min(1,D.nitro+dt/27)}
+  // nitro: tek atım. Depo doluyken tek dokunuş (düğme ya da iki başparmak birden) hepsini harcar; depo hemen boşalır, kendi kendine dolar, simit tam doldurur
+  {const iki=D.sol&&D.sag;if((D.nitroBas||iki)&&!D.nitroTut&&D.nitro>=.995&&!D.yavT){D.nitro=0;D.boost=2.2;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;D.nitro=Math.min(1,D.nitro+dt/20)}
   const vmax=(D.boost>0?36:VH)*(D.b?1:p.hizK[idx(D.s)]);
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
   if(D.boost>0)D.boost-=dt;
