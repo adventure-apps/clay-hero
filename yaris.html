@@ -951,7 +951,7 @@ function pistKur(no){
      else if(MODEL.bariyer){const d=yan*(1+R()*1.6);modelKoy('bariyer',i,d,1.35,karsi);taslar.push({s:i,d,r:1})}
      if(tur!=='simit'&&tur!=='serit')for(let j=i-10;j<i+12;j++)guvenli[j]=0}}
   // online yarışta toplanan kahraman simgeleri: kendi simgeni alırsan gücün bir kez iki katına çıkar; başkasınınkini alırsan o güce bağışık olursun (başka simge alana kadar)
-  const rozetler=[];{const tipler=KAHRAMANLAR.filter(Boolean);for(let i=160,q=0;i<nAna-90;i+=88){let duz=Math.abs(off[i])<.05;for(let j=i-4;j<=i+4;j++)if(kanal[j]||ramp[j]>.01||kopru[j]||merk[j]||fin[j])duz=false;if(!duz)continue;
+  const rozetler=[];{const tipler=KAHRAMANLAR.filter(Boolean);for(let i=160,q=0;i<nAna-90;i+=56){let duz=Math.abs(off[i])<.05;for(let j=i-4;j<=i+4;j++)if(kanal[j]||ramp[j]>.01||kopru[j]||merk[j]||fin[j])duz=false;if(!duz)continue;
       const k=tipler[q++%tipler.length],d=(R()<.5?-1:1)*(1+R()*2),sp=new THREE.Sprite(rozetMalzeme(k));sp.scale.set(1.7,1.7,1);sp.position.set(...nokta(i,d,sy[i]+1.35));sp.visible=false;grup.add(sp);rozetler.push({s:i,d,tip:k.guc,ad:k.ad,m:sp,y0:sy[i]+1.35,al:0})}}
   const cp=[4];for(let i=50;i<bitis;i++)if((guvenli[i]&&guvenli[i+12]||catalYan[i]&&!taslar.some(t=>!t.b&&Math.abs(t.s-i)<12))&&!kanal[i]&&i-cp[cp.length-1]>=50)cp.push(i);
   for(let i=nAna-10;i<bitis-25;i+=55)cp.push(i);
