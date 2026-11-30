@@ -36,6 +36,12 @@ body{background:var(--gece);color:var(--krem);font-family:var(--yazi);overflow:h
   font:700 38px var(--yazi);box-shadow:inset 0 -5px 0 #0006;touch-action:none;cursor:pointer}
 #sol{left:max(16px,env(safe-area-inset-left,0px))}
 #sag{right:max(16px,env(safe-area-inset-right,0px))}
+#nitro{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:88px;height:88px;border-radius:50%;border:4px solid #fff;cursor:pointer;padding:0;
+  --dolu:100%;background:conic-gradient(#ffb52e var(--dolu),rgba(30,22,80,.8) 0);box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none}
+#nitro span{position:absolute;inset:7px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff7a3c,#e23b2e);color:#fff;font:700 15px var(--yazi);letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+#nitro.basili span{background:linear-gradient(180deg,#ffe37a,#f2b61e);color:#2b1a00;text-shadow:none}
+#nitro.bos span{background:linear-gradient(180deg,#7d74a8,#5a5187)}
+#sag[hidden]~#nitro{display:none}
 .yon.basili{background:#f39a2bdd;color:var(--murekkep)}
 .ov{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:#1a110e80;
   padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
@@ -111,6 +117,9 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 #pistler .pist b{font-size:22px;font-weight:700;text-shadow:0 3px 0 rgba(0,0,0,.28)}
 #pistler .pist b::before{content:"▶  "}
 #pistler .pist small{color:#ffe9c9;font-size:13px}
+#arabalar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#arabalar button{font:700 15px var(--yazi);color:#fff;background:rgba(20,14,56,.55);border:3px solid rgba(255,255,255,.3);border-radius:18px;padding:8px 4px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#arabalar button[aria-pressed="true"]{background:#6a55d8;border-color:#fff}
 #arabaOn{filter:drop-shadow(0 8px 0 rgba(0,0,0,.28))}
 .renkler{gap:12px}
 .renkler button{width:44px;height:44px;border:4px solid rgba(255,255,255,.45);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 -6px 0 rgba(0,0,0,.2),inset 0 4px 0 rgba(255,255,255,.3)}
@@ -147,19 +156,21 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
 <div id="bilgi" hidden></div>
 <button class="yon" id="sol" aria-label="Sola dön" hidden>◀</button>
 <button class="yon" id="sag" aria-label="Sağa dön" hidden>▶</button>
+<button id="nitro" aria-label="Nitro"><span>NİTRO</span></button>
 
 <div class="ov" id="menu">
   <div class="panel">
     <h1><small>CLAY HERO</small>Minik Araba</h1>
-    <p>Uzaktan kumandalı minik arabanla oyun hamurundan İstanbul sokaklarında yarış. Sarı rampalardan kanalların üstünden uç, tahta platformlara ve yana kaymış adalara konup yeniden sıçra, pembe sakızlara basıp yavaşlama.</p>
+    <p>Uzaktan kumandalı minik arabanla oyun hamurundan İstanbul sokaklarında yarış. Sarı rampalardan kanalların üstünden uç, tahta platformlara ve yana kaymış adalara konup yeniden sıçra, pembe sakızlara basıp yavaşlama. Nitro düğmesi seni hızlandırır; simitler nitroyu doldurur.</p>
     <div id="gorunus" role="group" aria-label="Sürücü görünüşü" hidden></div>
     <canvas id="arabaOn" width="440" height="260" style="width:220px;height:130px;display:block;margin:0 auto 4px" role="img" aria-label="Seçilen araba"></canvas>
+    <div class="arabalar" id="arabalar" role="group" aria-label="Araba türü"></div>
     <div class="etiket">Araba rengi</div>
     <div class="renkler" id="renkler" role="group" aria-label="Araba rengi" style="margin:6px 0 12px"></div>
     <div class="etiket">Pist</div>
     <div class="pistler" id="pistler"></div>
     <div class="dugmeler"><button class="dugme yesil" id="onlineBtn">👥 Online yarış (2–4 kişi)</button></div>
-    <p style="font-size:12px;color:#cdb594">Dönmek için ekranın sol ya da sağ yarısına bas. Klavyede ← →</p>
+    <p style="font-size:12px;color:#cdb594">Dönmek için ekranın sol ya da sağ yarısına bas. Klavyede ← →, nitro için boşluk</p>
   </div>
 </div>
 <div class="ov" id="online" hidden>
@@ -239,7 +250,7 @@ const PISTLER=[
    cephe:[[0,245,165,250],[178,195,128,300],[1150,275,130,220],[1040,205,110,290],[935,275,95,220],[308,295,92,200]],
    ufuk:[330,60,620,270]},
 ];
-let ayar={gorunus:GORUNUSLER[0],renk:0};
+let ayar={gorunus:GORUNUSLER[0],renk:0,araba:0};const ARABALAR=['Klasik','Alev','Canavar'];
 try{const k=JSON.parse(localStorage.getItem('clayHero')||'{}')||{};const g=k.sac+'_'+k.renk+'_'+k.ten;if(GORUNUSLER.includes(g))ayar.gorunus=g}catch(_){}
 try{const a=JSON.parse(localStorage.getItem('yaris_ayar')||'null');if(a&&GORUNUSLER.includes(a.gorunus))ayar=a}catch(_){}
 let kayit={};try{kayit=JSON.parse(localStorage.getItem('yaris_kayit')||'{}')||{}}catch(_){}
@@ -860,11 +871,32 @@ function arabaOnizle(){const cv=$('arabaOn');if(!cv||!araba)return;const w=cv.wi
   const buf=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(onRT,0,0,w,h,buf);renderer.setRenderTarget(eski);renderer.setClearColor(renk,alfa);
   sahne.add(araba);araba.position.copy(p0);araba.quaternion.copy(q0);
   const g=cv.getContext('2d'),id=g.createImageData(w,h);for(let y=0;y<h;y++)id.data.set(buf.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);g.putImageData(id,0,0)}
+// Araba türleri: hepsi aynı hamur arabadan türetilir. Alev: basık gövde, iri arka lastik, kaput emicisi, yan alevler, egzoz.
+// Canavar: dev lastikler, yükseltilmiş gövde, tavanda far çubuğu, ön tampon.
+function arabaGovde(tip,renk){const m=MODEL.araba.clone();renkUygula(m,renk);const tek=[];let govde=null;m.traverse(o=>{if(o.isMesh){if(o.userData.teker)tek.push(o);else if(!govde)govde=o}});
+  if(!govde||tek.length<4||!tip)return m;const kok=govde.parent,P=govde.geometry.attributes.position,ix=govde.geometry.index.array;
+  const olc=(x0,x1,y0=-9,y1=9)=>{let ust=0,yanZ=0;for(let q=0;q<ix.length;q+=2){const i=ix[q],x=P.getX(i),y=P.getY(i);if(x<x0||x>x1||y<y0||y>y1)continue;if(y>ust)ust=y;const z=Math.abs(P.getZ(i));if(z>yanZ)yanZ=z}return{ust,yanZ}};
+  const onX=Math.max(...tek.map(t=>t.position.x)),arkaX=Math.min(...tek.map(t=>t.position.x)),r0=tek[0].userData.r,ek=(mesh,x,y,z)=>{mesh.position.set(x,y,z);mesh.castShadow=true;kok.add(mesh);return mesh};
+  if(tip===1){const sy_=.84;govde.scale.set(1.06,sy_,1);for(const t of tek)if(t.position.x<0){t.scale.setScalar(1.24);t.position.y=t.userData.r*1.24;t.userData.r*=1.24}
+    const kap=olc(onX-.08,onX+.1,.2,.6),gum=new THREE.MeshStandardMaterial({color:'#cfd3d8',roughness:.35,metalness:.55,bumpMap:gurultu,bumpScale:.6});
+    ek(new THREE.Mesh(new RoundedBoxGeometry(.2,.09,.17,3,.035),gum),(onX+.02)*1.06,kap.ust*sy_+.02,0);ek(new THREE.Mesh(new RoundedBoxGeometry(.07,.06,.13,3,.02),hamur('#2a2526',{b:1})),(onX+.11)*1.06,kap.ust*sy_+.035,0);
+    const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(.06,.07,.16,.08,.2,.05);sh.bezierCurveTo(.26,.11,.34,.1,.4,.07);sh.bezierCurveTo(.33,.05,.3,.02,.3,0);sh.bezierCurveTo(.36,-.02,.4,-.05,.46,-.04);sh.bezierCurveTo(.36,-.09,.26,-.08,.2,-.05);sh.bezierCurveTo(.14,-.09,.05,-.07,0,0);
+    const aGeo=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:10}),yan=olc(-.08,.12,.2,.34).yanZ;
+    for(const z of [-1,1])for(const [renkA,olcek,dz] of [['#e2331f',1,0],['#ffc02e',.62,.012]]){const a=new THREE.Mesh(aGeo,hamur(renkA,{b:1}));a.scale.set(-olcek,olcek,z);ek(a,(onX-.1)*1.06-(1-olcek)*.05,.27*sy_+.01,z*(yan+.004+dz))}
+    for(const z of [-1,1]){const e=new THREE.Mesh(new THREE.CylinderGeometry(.022,.026,.3,10).rotateZ(Math.PI/2),gum);ek(e,arkaX*.5,.085,z*(yan+.03))}}
+  else if(tip===2){const K=1.62;for(const t of tek){t.scale.set(K,K,1.3);t.position.y=t.userData.r*K;t.userData.r*=K}
+    const yuk=r0*(K-1)*1.15;govde.position.y=yuk;govde.scale.set(.96,1,.96);
+    const koyu=hamur('#2a2526',{b:1.4}),far=new THREE.MeshStandardMaterial({color:'#fff3c4',emissive:'#ffd24a',emissiveIntensity:1}),tav=olc(-.12,.1),cub=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.42,8).rotateX(Math.PI/2),koyu);
+    const ty=Math.min(tav.ust,.5)+yuk;ek(cub,-.02,ty+.03,0);for(const z of [-.15,-.05,.05,.15])ek(new THREE.Mesh(new THREE.SphereGeometry(.04,10,8),far),0,ty+.045,z);
+    for(const z of [-1,1])ek(new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.09,6),koyu),-.02,ty-.01,z*.19);
+    ek(new THREE.Mesh(new RoundedBoxGeometry(.05,.07,.5,3,.02),koyu),.5,yuk+.2,0);for(const z of [-1,1])ek(new THREE.Mesh(new RoundedBoxGeometry(.1,.035,.04,2,.012),koyu),.45,yuk+.2,z*.17);
+    for(const t of tek){const ak=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.56,8).rotateX(Math.PI/2),koyu);ak.position.set(t.position.x,t.position.y,0);if(!kok.userData['a'+Math.round(t.position.x*100)]){kok.userData['a'+Math.round(t.position.x*100)]=1;kok.add(ak)}}}
+  return m}
 function arabaYap(){
   if(araba){sahne.remove(araba)}
   const S=.5,g=new THREE.Group();
   g.userData.tekerler=[];
-  if(MODEL.araba){const m=MODEL.araba.clone(),boy=MODEL.araba.userData.boy,k=2.4/boy.x;m.scale.setScalar(k);m.rotation.y=Math.PI/2;renkUygula(m,ayar.renk);m.traverse(o=>{if(o.isMesh)o.castShadow=true;if(o.userData.teker){o.userData.eksen='z';o.userData.yaricap=o.userData.r*k*S;g.userData.tekerler.push(o)}});g.add(m)}
+  if(MODEL.araba){const m=arabaGovde(ayar.araba|0,ayar.renk),boy=MODEL.araba.userData.boy,k=2.4/boy.x;m.scale.setScalar(k);m.rotation.y=Math.PI/2;m.traverse(o=>{if(o.isMesh)o.castShadow=true;if(o.userData.teker){o.userData.eksen='z';o.userData.yaricap=o.userData.r*k*S;g.userData.tekerler.push(o)}});g.add(m)}
   else{const y=kodlaAraba();g.add(y);g.userData.tekerler=y.userData.tekerler}   // model yüklenemezse kodla yapılmış hamur araba
   g.scale.setScalar(S);
   const kap=new THREE.Group();kap.add(g);kap.userData.ic=g;sahne.add(kap);araba=kap;
@@ -897,7 +929,7 @@ function bilgi(t,sure=1.2){$('bilgi').textContent=t;$('bilgi').hidden=false;D.bi
 function yarisBaslat(no){
   if(!PIST||PIST.no!==no||PIST.gorunus!==ayar.gorunus){pistKur(no);PIST.gorunus=ayar.gorunus}
   arabaYap();sesHazirla();if(actx&&actx.state==='suspended')actx.resume();
-  Object.assign(D,{durum:'geri',b:0,s:4,d:0,dv:0,a:0,v:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,koruma:0,dusT:0,sallanti:0,ezilme:0,geriT:3.6,bilgiT:0,can:3,takla:0});
+  Object.assign(D,{durum:'geri',b:0,s:4,d:0,dv:0,a:0,v:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,koruma:0,dusT:0,sallanti:0,ezilme:0,geriT:3.6,bilgiT:0,can:3,takla:0,nitro:1,nitroBas:false});
   D.y=D.sonY=yolY(D.s);canCiz();izTemizle();
   PIST.simitler.forEach(c=>{c.alindi=false;c.m.visible=true;c.m.scale.setScalar(1)});
   PIST.kuslar.forEach(k=>{k.ucT=-1;k.m.visible=true;k.m.position.copy(k.p0)});PIST.canavarlar.forEach(m=>{m.vurulan=false;m.sp.visible=true;if(m.model){m.kacti=false;m.kacT=0;m.d=m.d0??(m.d0=m.d)}});
@@ -958,13 +990,15 @@ function guncelle(dt){
     c.m.position.set(f.P.x+f.N.x*c.d,f.P.y+c.h,f.P.z+f.N.z*c.d);c.m.rotation.set(0,Math.atan2(f.T.x,f.T.z)+performance.now()/400,0)}
   parcaGuncelle(dt);
   arabaYerlestir(dt);kameraYerlestir(false,dt);
-  motorAyarla(D.v,D.boost);
+  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.02)}
   if(D.durum!=='menu'){$('hSure').textContent=D.sure.toFixed(1);$('ilerlemeI').style.width=Math.min(100,D.s/PIST.bitis*100)+'%'}
 }
 
 function surus(dt){
   const p=PIST,u=(D.sag?1:0)-(D.sol?1:0);
   if(D.koruma>0)D.koruma-=dt;
+  // nitro: dolu başlar, basılı tutulunca azalır, kendi kendine yavaşça dolar, simit tam doldurur
+  if(D.nitroBas&&D.nitro>.015&&!D.yavT){D.nitro=Math.max(0,D.nitro-dt/3.6);D.boost=Math.max(D.boost,.12);if(!D.nitroSes){D.nitroSes=1;cal('hizli',.45,.6)}}else{D.nitroSes=0;if(!D.nitroBas)D.nitro=Math.min(1,D.nitro+dt/26)}
   const vmax=(D.boost>0?36:VH)*(D.b?1:p.hizK[idx(D.s)]);
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
   if(D.boost>0)D.boost-=dt;
@@ -1016,7 +1050,7 @@ function surus(dt){
   else if(!m.vurulan&&Math.abs(D.s-m.s)<1.4&&Math.abs(D.d-m.d)<1.2&&D.y<yolY(m.s)+1.5){
     m.vurulan=true;const f=cerceve(m.s,C2);m.v.copy(f.T).multiplyScalar(D.v*.5).addScaledVector(f.N,(m.d>=D.d?1:-1)*8).add(new THREE.Vector3(0,12,0));
     D.v*=.72;D.sallanti=.3;cal('pop',.7);bilgi('Bam!',.6)}
-  for(const c of p.simitler)if(c.b===D.b&&!c.alindi&&Math.abs(D.s-c.s)<1.3&&Math.abs(D.d-c.d)<1.1&&Math.abs(D.y+.5-(yolY(c.s)+c.h))<1.4){c.alindi=true;c.t=0;D.simit++;D.boost=2.8;cal('simit',.5,.03);cal('hizli',.5,.6);bilgi('Nitro!',.7)}
+  for(const c of p.simitler)if(c.b===D.b&&!c.alindi&&Math.abs(D.s-c.s)<1.3&&Math.abs(D.d-c.d)<1.1&&Math.abs(D.y+.5-(yolY(c.s)+c.h))<1.4){c.alindi=true;c.t=0;D.simit++;D.nitro=1;cal('simit',.5,.03);bilgi('Nitro doldu!',.7)}
   if(!D.hava&&Math.abs(D.s-(D.izS||0))>.55){D.izS=D.s;izBirak()}
   if(!D.hava&&D.v>8){D.tozT-=dt;if(D.tozT<=0){D.tozT=.06;tozCikar(.8)}}
   while(D.cpi<p.cp.length-1&&D.s>p.cp[D.cpi+1]+2)D.cpi++;
@@ -1082,6 +1116,10 @@ function basili(btn,yan,deger){D[yan]=deger;btn.classList.toggle('basili',deger)
 for(const [id,yan] of [['sol','sol'],['sag','sag']]){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);basili(b,yan,true)});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>basili(b,yan,false))}
+{const nb=$('nitro'),bas=d=>{D.nitroBas=d;nb.classList.toggle('basili',d)};
+  nb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();nb.setPointerCapture(e.pointerId);bas(true)});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])nb.addEventListener(ev,()=>bas(false));
+  addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();bas(true)}});addEventListener('keyup',e=>{if(e.key===' '||e.key==='ArrowUp'||e.key==='w')bas(false)})}
 const dokunuslar=new Map();
 renderer.domElement.addEventListener('pointerdown',e=>{if(D.durum!=='yaris'&&D.durum!=='geri')return;const cr=cerceveEl.getBoundingClientRect(),yan=e.clientX<cr.left+cr.width/2?'sol':'sag';dokunuslar.set(e.pointerId,yan);basili($(yan),yan,true)});
 for(const ev of ['pointerup','pointercancel'])renderer.domElement.addEventListener(ev,e=>{const yan=dokunuslar.get(e.pointerId);if(!yan)return;dokunuslar.delete(e.pointerId);
@@ -1094,6 +1132,8 @@ function menuCiz(){
   const g=$('gorunus');if(!g.children.length)GORUNUSLER.forEach(ad=>{const b=document.createElement('button');b.type='button';b.dataset.g=ad;b.setAttribute('aria-label','Görünüş '+ad.replace(/_/g,' '));
     const i=document.createElement('img');i.src='portre/'+ad+'.jpg';i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>{ayar.gorunus=ad;kaydet();menuCiz();kahramanYukle()};g.appendChild(b)});
   g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===ayar.gorunus));
+  const at=$('arabalar');if(!at.children.length)ARABALAR.forEach((ad,i)=>{const b=document.createElement('button');b.type='button';b.textContent=ad;b.onclick=()=>{ayar.araba=i;kaydet();arabaYap();menuCiz()};at.appendChild(b)});
+  [...at.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(ayar.araba|0)));
   const r=$('renkler');if(!r.children.length)RENKLER.forEach(([ad,c],i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',ad);b.onclick=()=>{ayar.renk=i;kaydet();arabaYap();menuCiz()};r.appendChild(b)});
   [...r.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ayar.renk));
   try{arabaOnizle()}catch(_){}
@@ -1134,7 +1174,7 @@ function adAl(){const a=$('oAd').value.trim();if(!a){oMesaj('Önce bir takma ad 
 async function odaGir(id,sifre,ev){if(!ON.room)return;await onlineCik(true);oMesaj(ev?'Oyun açılıyor…':'Oyuna giriliyor…');
   let oda;try{oda=await ON.room.join(odaAdi(id,sifre))}catch(_){oMesaj('Odaya girilemedi. Biraz sonra yeniden dene.');return}
   Object.assign(ON,{oda,ev,id,lobiDolu:null,kilit:!!sifre,oynanan:0,planli:0,aktif:false,kabul:ev,ofs:null,sonSaat:0,sifreli:!!sifre});ON.rakipler.clear();
-  const kendim=()=>oda.presence({ad:ON.ad,renk:ayar.renk,ev:ev?1:0,saat:Date.now()}).catch(()=>{});oda.presence({oyn:0,dur:'bekle'}).catch(()=>{});kendim();ON.saatI=setInterval(()=>{if(!ON.aktif)kendim()},700);
+  const kendim=()=>oda.presence({ad:ON.ad,renk:ayar.renk,tip:ayar.araba|0,ev:ev?1:0,saat:Date.now()}).catch(()=>{});oda.presence({oyn:0,dur:'bekle'}).catch(()=>{});kendim();ON.saatI=setInterval(()=>{if(!ON.aktif)kendim()},700);
   ON.unsub.push(oda.onPeers(c=>odaPeers(c.peers),()=>{oMesaj('Bağlantı koptu.');onlineCik()}));
   $('oKur').hidden=true;$('oBekle').hidden=false;$('oBaslat').hidden=!ev;$('oIptal').hidden=false;$('oGeri').hidden=true;
   if(ev){lobiYaz(false);oMesaj(sifre?'Şifreli oyun açıldı. Şifreyi arkadaşlarına söyle; listeden oyununa girsinler.':'Oyun açıldı ve listede görünüyor. Oyuncular bekleniyor…')}
@@ -1164,8 +1204,8 @@ function onlineBaslat(no){if(!ON.oda)return;ON.oynanan=no;ON.aktif=true;ON.sira=
   ON.oda.presence({oyn:no,dur:'yaris',bitti:null,s:4,d:0,y:0,b:0}).catch(()=>{});yarisBaslat(0);
   const sirali=ON.oda.peers().filter(p=>p.isMe||digerleri([p]).length).map(p=>p.peer).sort(),ben=ON.oda.peers().find(p=>p.isMe),k=Math.max(0,sirali.indexOf(ben?ben.peer:''));
   D.d=[-2.4,-.8,.8,2.4][k%4];kameraYerlestir(true)}                                        // çıkış ızgarası: herkes yan yana
-function rakipYap(ad,renk){const g=new THREE.Group(),S=.5;
-  if(MODEL.araba){const m=MODEL.araba.clone(),k=2.4/MODEL.araba.userData.boy.x;m.scale.setScalar(k);m.rotation.y=Math.PI/2;renkUygula(m,renk);m.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(m)}else g.add(kodlaAraba());
+function rakipYap(ad,renk,tip=0){const g=new THREE.Group(),S=.5;
+  if(MODEL.araba){const m=arabaGovde(tip,renk),k=2.4/MODEL.araba.userData.boy.x;m.scale.setScalar(k);m.rotation.y=Math.PI/2;m.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(m)}else g.add(kodlaAraba());
   g.scale.setScalar(S);const kap=new THREE.Group();kap.add(g);
   const et=new THREE.Sprite(new THREE.SpriteMaterial({map:doku(tuval(256,64,(c,w,h)=>{c.font='700 34px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=8;c.strokeStyle='#2a1d18';c.strokeText(ad,w/2,h/2);c.fillStyle='#fff';c.fillText(ad,w/2,h/2)}),false),transparent:true,depthWrite:false,fog:false}));
   et.scale.set(4,1,1);et.position.y=2.6;kap.add(et);sahne.add(kap);return kap}
@@ -1175,7 +1215,7 @@ function onlineKare(dt){if(!ON.aktif||!ON.oda)return;
   ON.carpT=Math.max(0,(ON.carpT||0)-dt);let onde=0,toplam=1;
   for(const p of digerleri(ON.oda.peers()).slice(0,3)){const v=p.presence;let r=ON.rakipler.get(p.peer);
     if(v.oyn!==ON.oynanan||typeof v.s!=='number'||!isFinite(v.s)||typeof v.d!=='number'||typeof v.y!=='number'){if(r&&r.m)r.m.visible=false;continue}
-    if(!r){r={ad:temizAd(v.ad),R:{s:0,d:0,y:0,b:0,var:false},m:null};r.m=rakipYap(r.ad,Number.isInteger(v.renk)&&v.renk>=0&&v.renk<RENKLER.length?v.renk:0);ON.rakipler.set(p.peer,r)}
+    if(!r){r={ad:temizAd(v.ad),R:{s:0,d:0,y:0,b:0,var:false},m:null};r.m=rakipYap(r.ad,Number.isInteger(v.renk)&&v.renk>=0&&v.renk<RENKLER.length?v.renk:0,v.tip===1||v.tip===2?v.tip:0);ON.rakipler.set(p.peer,r)}
     const R=r.R,hs=sinirla(v.s,0,PIST.n),hd=sinirla(v.d,-90,90),hy=sinirla(v.y,-50,400);toplam++;
     if(!R.var||Math.abs(hs-R.s)>25){R.s=hs;R.d=hd;R.y=hy;R.var=true}
     else{const k=1-Math.exp(-10*dt);R.s+=(typeof v.v==='number'&&v.dur==='yaris'?sinirla(v.v,0,40)*dt*.5:0)+(hs-R.s)*k;R.d+=(hd-R.d)*k;R.y+=(hy-R.y)*k}
