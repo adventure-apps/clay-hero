@@ -161,6 +161,38 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 #arabalar button.kilitli{color:#b9aeea;font-size:13px}
 #arabalar button.kilitli[aria-pressed="true"]{background:#3d3470}
 .renkler button.kilitli{filter:saturate(.35) brightness(.7);font-size:15px;line-height:1;padding:0}
+/* ana menü: telefonda tek ekrana sığan uygulama düzeni (üstte başlık ve profil, ortada araba kartı, altta üç mod) */
+#menu{padding:0;place-items:stretch;overflow:hidden}
+#menu .panel{width:100%;max-width:none;height:100%;border-radius:0;border:0;box-shadow:none;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(180deg,#4a3aa0,#2a2068)}
+#menu .panel h1{font-size:26px;display:flex;align-items:center;justify-content:center;gap:10px;flex:none}
+#menu .panel h1 small{display:inline-block;margin:0;font-size:10px;padding:4px 10px;letter-spacing:2px}
+#menu #profil{flex:none;margin:0}
+#menu #kart{flex:1 1 auto;min-height:0}
+#menu #kartIc{display:flex;flex-direction:column;max-height:100%}
+#menu #arabaOn{max-width:200px;flex:0 1 auto;min-height:60px}
+#menu #kartOz{grid-template-columns:1fr 1fr;gap:4px 10px}
+#menu .ozS{grid-template-columns:auto 1fr;gap:6px;font-size:11px}
+#menu #arabalar{flex:none;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start;padding:2px 2px 6px;margin:0;scrollbar-width:none}
+#menu #arabalar::-webkit-scrollbar{display:none}
+#menu #arabalar button{flex:none}
+#menu .renkler{flex:none}
+#menu .renkler button{width:36px;height:36px}
+#modlar{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:6px}
+#modlar #pistler{display:contents}
+#modlar .mod,#modlar #pistler .pist{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:84px;padding:8px 4px;border:4px solid #fff;border-radius:22px;color:#fff;cursor:pointer;animation:none;
+  background-color:#e23b2e;background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 45%,rgba(0,0,0,.14));box-shadow:0 6px 0 rgba(0,0,0,.36),inset 0 -6px 0 rgba(0,0,0,.16);font-family:var(--yazi);text-align:center}
+#modlar .mod.turuncu{background-color:#f08a1c}#modlar .mod.yesil{background-color:#2fb86a}
+#modlar .mod:active,#modlar #pistler .pist:active{translate:0 4px;transform:none}
+#modlar .mod i{font-style:normal;font-size:24px;line-height:1}
+#modlar #pistler .pist::before{content:"▶";font-size:22px;line-height:1.1}
+#modlar .mod b,#modlar #pistler .pist b{font-size:15px!important;font-weight:700;text-shadow:0 2px 0 rgba(0,0,0,.28);line-height:1.1}
+#modlar #pistler .pist b::before{content:none}
+#modlar .mod small,#modlar #pistler .pist small{font-size:10.5px!important;color:#fff3df!important;line-height:1.15}
+#npcSatir{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;font:700 13px var(--yazi);color:#ffe37a}
+#npcSatir button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:#6a55d8;color:#fff;font:700 18px var(--yazi);padding:0;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#npcSay{font-size:20px;color:#fff;min-width:18px;text-align:center}
+@media (max-height:700px){#menu #kartEt{display:none}#menu .panel h1{font-size:22px}}
 /* araba kartı (Kule Bekçileri kartları gibi): nadirlik şeridi, önizleme, ad, özellik çubukları */
 .panel h1{font-size:32px}.panel h1 small{margin-bottom:8px;font-size:12px}
 #profil{display:flex;align-items:center;gap:8px;margin:-4px 0 0}#pYazi{flex:1;text-align:left;font:700 18px var(--yazi);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pBtn{flex:none;font-size:13px;padding:7px 12px;border-width:3px;border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.36)}#profil span{font-size:22px}#profil .oAlan{flex:1;min-width:0;margin:0;padding:8px 14px;font-size:16px;text-align:center}
@@ -285,11 +317,12 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
     </div>
     <div class="arabalar" id="arabalar" role="group" aria-label="Araba türü"></div>
     <div class="renkler" id="renkler" role="group" aria-label="Araba rengi"></div>
-    <div class="etiket">Arcade: bölümler</div>
-    <div class="pistler" id="pistler"></div>
-    <div class="dugmeler"><button class="dugme turuncu" id="survivorBtn">🏁 Survivor: 3 rakiple eleme</button></div>
-    <div class="dugmeler"><button class="dugme yesil" id="onlineBtn">👥 Online yarış (8 araba)</button></div>
-    <p style="font-size:12px;color:#cdb594">Dönmek için alttaki oklar, nitro için ekranın herhangi bir yerine dokun. Klavyede ← → ve boşluk</p>
+    <div id="modlar">
+      <div class="pistler" id="pistler"></div>
+      <button class="mod turuncu" id="survivorBtn"><i>🏁</i><b>Survivor</b><small id="svYazi">3 rakiple eleme</small></button>
+      <button class="mod yesil" id="onlineBtn"><i>👥</i><b>Online</b><small>8 araba</small></button>
+    </div>
+    <div id="npcSatir"><span>Survivor rakip sayısı</span><button type="button" id="npcAz" aria-label="Rakip azalt">−</button><b id="npcSay">3</b><button type="button" id="npcCok" aria-label="Rakip artır">+</button></div>
   </div>
 </div>
 <div class="ov" id="yukle" style="z-index:5">
@@ -378,7 +411,7 @@ const PISTLER=[
    cephe:[[0,245,165,250],[178,195,128,300],[1150,275,130,220],[1040,205,110,290],[935,275,95,220],[308,295,92,200]],
    ufuk:[330,60,620,270]},
 ];
-let ayar={gorunus:GORUNUSLER[0],renk:0,araba:0,kah:0};const ARABALAR=['Klasik','Alev','Canavar','Takla','Süper','Hiper','Gölge'],SEHIRLER=['İstanbul','Londra','Tokyo','Paris','Los Angeles','Rio'];
+let ayar={gorunus:GORUNUSLER[0],renk:0,araba:0,kah:0,npc:3};const ARABALAR=['Klasik','Alev','Canavar','Takla','Süper','Hiper','Gölge'],SEHIRLER=['İstanbul','Londra','Tokyo','Paris','Los Angeles','Rio'];
 // araba farkları (küçük tutuldu): Klasik uzun nitro; Alev nitroda en hızlı; Canavar yokuşta güçlü ve çok seker ama düzde biraz yavaş
 const ARABA_OZ=[
   {hiz:1,yokus:1,nitroH:39.6,nitroS:5.3,sek:.48,direnc:{em:.5},not:'Nitrosu en uzun süren. Nitro emmeye dayanıklı: yalnızca yarısı emilir'},
@@ -1440,7 +1473,7 @@ function menuCiz(){
   try{arabaOnizle(kahOz()?null:menuBak)}catch(_){}
   const p=$('pistler');p.innerHTML='';
   PISTLER.forEach((d,i)=>{const acik=i===0||kayit[i-1],k=kayit[i],b=document.createElement('button');b.type='button';b.className='pist';b.disabled=!acik;
-    b.innerHTML=`<i style="background:linear-gradient(135deg,${d.zemin},${d.yol})"></i><span><b>${i+1}. ${d.ad}</b><small>${!acik?'Önceki pisti bitir':k?'★'.repeat(k.yildiz)+'☆'.repeat(3-k.yildiz)+' · en iyi '+k.sure.toFixed(1)+' sn':'Henüz yarışılmadı'}</small></span>`;
+    b.innerHTML=`<i style="background:linear-gradient(135deg,${d.zemin},${d.yol})"></i><b>Arcade</b><small>${i+1}. ${d.ad.replace(' Sokakları','')}<br>${!acik?'Önceki pisti bitir':k?'★'.repeat(k.yildiz)+'☆'.repeat(3-k.yildiz)+' · en iyi '+k.sure.toFixed(1)+' sn':'Henüz yarışılmadı'}</small>`;
     b.onclick=()=>yarisBaslat(i);p.appendChild(b)});
 }
 $('sTekrar').onclick=()=>ON.aktif?onlineTekrar():yarisBaslat(PIST.no);$('sSonraki').onclick=()=>yarisBaslat(PIST.no+1);$('sMenu').onclick=()=>{if(ON.oda)onlineCik();menuyeDon()};
@@ -1572,16 +1605,16 @@ const BOT_KADRO=[
 const botAdiMi=a=>BOT_KADRO.some(b=>b.ad.toLocaleLowerCase('tr')===String(a).trim().toLocaleLowerCase('tr'));
 function botlarKur(adet,tur,izgara0){const kadro=BOT_KADRO.slice().sort(()=>Math.random()-.5).slice(0,adet);
   return kadro.map((ks,q)=>{const iz=izgara0+q,s0=Math.max(1,9-3.2*Math.floor(iz/4));return{ks,peer:'bot'+q,isMe:false,kind:'viewer',guest:false,
-    presence:{ad:ks.ad,renk:0,tip:0,kah:ks.kah,oyn:tur,dur:'bekle',s:s0,d:0,y:0,b:0,v:0},beceri:ks.beceri+Math.random()*.012,v:0,s:s0,d:[-3,-1,1,3][iz%4],hedefD:0,hataT:5+Math.random()*8,hata:0,nitroT:9+Math.random()*12,nitro:0,gucT:6+Math.random()*8,gucN:0,sisT:0,arizaT:0,faz:Math.random()*6,aktif:true}})}
+    presence:{ad:ks.ad,...(()=>{const r=Math.floor(Math.random()*(ARABALAR.length+KAHRAMANLAR.length-1));return r<ARABALAR.length?{tip:r,renk:Math.floor(Math.random()*RENKLER.length),kah:0}:{tip:0,renk:0,kah:r-ARABALAR.length+1}})(),oyn:tur,dur:'bekle',s:s0,d:0,y:0,b:0,v:0},beceri:ks.beceri+Math.random()*.012,v:0,s:s0,d:[-3,-1,1,3][iz%4],hedefD:0,hataT:5+Math.random()*8,hata:0,nitroT:9+Math.random()*12,nitro:0,gucT:6+Math.random()*8,gucN:0,sisT:0,arizaT:0,faz:Math.random()*6,aktif:true}})}
 // bir oyuncunun gücü bota geldi
 function botVur(g){const b=ON.botlar&&ON.botlar.find(q=>q.peer===g.h&&q.aktif);if(!b)return;const kat=g.x2?2:1;if(g.tip==='sis')b.sisT=4.5*kat;else if(g.tip==='simsek'){for(const q of (g.x2?ON.botlar.filter(q=>q.aktif&&Math.abs(q.s-b.s)<55):[b])){q.arizaT=1.3;q.nitro=0}}else if(g.tip==='em'){b.nitro=0;b.nitroT=Math.max(b.nitroT,10)}}
 // yarıştaki rakipler: gerçek oyuncular + (online'da) oyunu açanın yürüttüğü botlar. Online yarış botlarla 8 arabaya tamamlanır
 function yarisPeers(){if(!ON.oda)return[];const ps=ON.oda.peers(),ger=digerleri(ps);if(ON.bot)return ger;
   if(ON.ev)return ON.botlar?[...ger,...ON.botlar.filter(b=>b.aktif).map(b=>({peer:b.peer,isMe:false,kind:'viewer',presence:b.presence}))]:ger;
   const ev=ger.find(p=>p.presence.ev===1),bl=ev&&Array.isArray(ev.presence.botlar)?ev.presence.botlar.slice(0,7).map((bp,q)=>({peer:'bot'+q,isMe:false,kind:'viewer',presence:bp&&typeof bp==='object'&&typeof bp.ad==='string'?bp:{}})).filter(p=>p.presence.ad):[];return [...ger,...bl]}
-function survivorBaslat(){onlineCik(true).then(()=>{const botlar=botlarKur(3,1,1),ben={peer:'ben',isMe:true,kind:'viewer',guest:false,presence:{ad:ON.ad||'Sen'}};
+function survivorBaslat(){onlineCik(true).then(()=>{const botlar=botlarKur(sinirla(ayar.npc|0||3,1,7),1,1),ben={peer:'ben',isMe:true,kind:'viewer',guest:false,presence:{ad:ON.ad||'Sen'}};
   const oda={peers:()=>[ben,...botlar.filter(b=>b.aktif)],onPeers:()=>()=>{},leave:()=>Promise.resolve(),presence(p){Object.assign(ben.presence,p);if(p.guc&&p.guc.h)botVur(p.guc);return Promise.resolve()}};
-  Object.assign(ON,{oda,bot:true,botlar,ev:false,oynanan:0,planli:0,kabul:true,elendim:0,kapi:0});if(!ON.ad)ON.ad='Sen';ben.presence.ad=ON.ad;
+  Object.assign(ON,{oda,bot:true,botlar,ev:false,oynanan:0,planli:0,kabul:true,elendim:0,kapi:0,kapiSay:Math.max(0,botlar.length-1)});if(!ON.ad)ON.ad='Sen';ben.presence.ad=ON.ad;
   $('menu').hidden=true;onlineBaslat(1)})}
 function botKare(dt){if(!ON.botlar||!PIST||!ON.oda||(D.durum!=='yaris'&&D.durum!=='bitti'&&D.durum!=='yan'&&D.durum!=='dus'))return;const P=PIST,t=performance.now(),benPeer=(ON.oda.peers().find(p=>p.isMe)||{}).peer||'ben';
   for(const b of ON.botlar){if(!b.aktif||b.presence.bitti)continue;const i=sinirla(Math.round(b.s),0,P.n);
@@ -1600,10 +1633,11 @@ function botKare(dt){if(!ON.botlar||!PIST||!ON.oda||(D.durum!=='yaris'&&D.durum!
     if(b.s>=P.bitis){b.s=P.bitis;b.presence={...b.presence,bitti:+D.sure.toFixed(2),dur:'bitti'};continue}
     b.presence={...b.presence,s:+b.s.toFixed(2),d:+b.d.toFixed(2),y:+botY(b.s).toFixed(2),b:0,v:+b.v.toFixed(1),dur:'yaris',ef:b.sisT>0?'s':b.arizaT>0?'a':0}}
   // eleme kapıları
-  if(ON.bot&&ON.kapi<2&&D.durum!=='bitti'){const ks=P.bitis*(ON.kapi+1)/3,yar=[{ben:true,s:D.s},...ON.botlar.filter(b=>b.aktif).map(b=>({bot:b,s:b.s}))],gecen=yar.filter(q=>q.s>=ks);
+  if(ON.bot&&ON.kapi<ON.kapiSay&&D.durum!=='bitti'){const ks=P.bitis*(ON.kapi+1)/(ON.kapiSay+1),yar=[{ben:true,s:D.s},...ON.botlar.filter(b=>b.aktif).map(b=>({bot:b,s:b.s}))],gecen=yar.filter(q=>q.s>=ks);
     if(yar.length>2&&gecen.length>=yar.length-1){ON.kapi++;const son=yar.find(q=>q.s<ks);if(son){if(son.ben){ON.elendim=yar.length;D.durum='bitti';cal('ah',.6);onlineSonuc();$('sonuc').hidden=false;$('sol').hidden=true;$('sag').hidden=true}
         else{son.bot.aktif=false;bilgi(son.bot.presence.ad+' elendi!',1.6)}}}}}
 $('survivorBtn').onclick=survivorBaslat;
+{const yaz=()=>{const n=sinirla(ayar.npc|0||3,1,7);ayar.npc=n;$('npcSay').textContent=n;$('svYazi').textContent=n+' rakip'+(n>1?', eleme':'')};$('npcAz').onclick=()=>{ayar.npc=(ayar.npc|0||3)-1;yaz();kaydet()};$('npcCok').onclick=()=>{ayar.npc=(ayar.npc|0||3)+1;yaz();kaydet()};yaz()}
 // profil: oyuncu adı ana menüde yazılır, arabanın üstünde ve online listelerde görünür
 function odaBaglan(){if(ON.denendi)return;ON.denendi=true;const c=window.claude;(c&&c.use?c.use('room'):Promise.resolve(null)).then(r=>{ON.room=r;if(!r){if(!$('online').hidden)oMesaj('Online yarış bu görünümde kullanılamıyor.');return}
     if(!$('online').hidden)oMesaj('');r.onPeers(ch=>{ON.lobi=ch.peers;onlineListe()},()=>{});if(ON.ad)r.presence({pad:ON.ad}).catch(()=>{});onlineListe()}).catch(()=>{})}

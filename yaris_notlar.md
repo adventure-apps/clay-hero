@@ -63,7 +63,7 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 ## Oyun modları
 
 - **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
-- **Survivor:** üç hayalet bot rakiple eleme yarışı. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Pistin 1/3 ve 2/3 noktasındaki kapılara son varan elenir. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
+- **Survivor:** 1–7 hayalet bot rakiple eleme yarışı (sayı ana menüden seçilir). **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Eşit aralıklı eleme kapılarına son varan elenir; son iki yarışçı bitişe gider. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
 - **Online:** arkadaşlarla 2–4 kişi. Arcade'de açılan arabalar burada da kullanılır.
 
 Şimşek'in iki kat gücü zincirlenir: hedefin yakınındaki bütün arabalar çarpılır.
@@ -93,7 +93,7 @@ Sakız ve boya, araba ne kadar hızlıysa ve o an ne kadar hızlı gidiyorsa o k
 
 ## Botlar (sabit kadro)
 
-Adları ve karakterleri sabittir; bu adlar oyuncu adı olarak alınamaz. Yarışa rastgele seçilenler girer (Survivor'da 3, Online'da boş yer kadar). Şimdilik nitro kullanmazlar (`BOT_NITRO`).
+Adları ve sürüş karakterleri sabittir; bu adlar oyuncu adı olarak alınamaz. Arabaları her yarışta 12 arabadan rastgele seçilir (7 araba + 5 kahraman arabası); tablodaki kahraman sütunu artık geçerli değildir. Yarışa rastgele seçilenler girer (Survivor'da 3, Online'da boş yer kadar). Şimdilik nitro kullanmazlar (`BOT_NITRO`).
 
 | Bot | Kahraman | Sürüş |
 |---|---|---|
