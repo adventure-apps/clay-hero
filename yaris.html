@@ -462,7 +462,7 @@ function pistKur(no){
   // --- kıvrımlı sokak çizgisi (atlamada düz) ---
   const kp=[],npt=Math.ceil(nAna/34)+3;let x=0;
   for(let i=0;i<npt;i++){const z=i*34,duz=atlamalar.some(q=>z>q.s-40&&z<q.d1+10)||z>nAna-90||oz.some(q=>(q.tip==='kopru'||q.tip==='catal'||q.tip==='platform'||q.tip==='adalar')&&z>q.s-20&&z<q.s+q.boy+10)||oz.some(q=>q.tip==='yokus'&&z>q.s+YK.cik-30&&z<q.s+q.boy+10);const vj=virajlar.find(q=>z>q.s+44&&z<q.s+q.boy+6);
-    if(vj){if(!vj.k)vj.x0=x;x=vj.x0+vj.side*([26,-16,12][vj.k++]||0)}else if(i>2&&!duz)x=(x+(R()-.5)*2*def.sapma)*.86;kp.push(new THREE.Vector3(x,0,-z))}
+    if(vj){if(!vj.k)vj.x0=x;x=vj.x0+vj.side*([13,-7,5][vj.k++]||0)}else if(i>2&&!duz)x=(x+(R()-.5)*2*def.sapma)*.86;kp.push(new THREE.Vector3(x,0,-z))}
   const egri=new THREE.CatmullRomCurve3(kp,false,'centripetal'),L=egri.getLength();
   const P=[],T=[],N=[],U=[];
   for(let i=0;i<=nAna;i++){const p=egri.getPointAt(Math.min(1,i/L));p.y=yy[i];P.push(p)}
