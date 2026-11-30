@@ -380,6 +380,18 @@ const kiremitDoku=doku(tuval(128,128,(g,w,h)=>{g.fillStyle='#c8613e';g.fillRect(
 const tahtaDoku=doku(tuval(128,128,(g,w,h)=>{for(let x=0;x<w;x+=16){g.fillStyle=['#a8744a','#b88356','#9c6a42'][x/16%3];g.fillRect(x,0,16,h);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,0,2,h)}
   for(let i=0;i<40;i++){g.strokeStyle='rgba(60,30,10,.25)';g.beginPath();const x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*4,y+20);g.stroke()}}));
 
+// arka sıra evler: gerçek ev modellerinden bir kez çekilen geniş resim (her kenar için ayrı dizilim), sokağın arkasında perde olarak durur
+const PERDE={doku:[],gen:[],yuk:54};
+function perdeHazirla(){if(PERDE.doku.length)return;const evler=EV_RENK.filter(r=>MODEL['ev_'+r]);if(!evler.length)return;
+  const buyuk=renderer.capabilities.maxTextureSize>=4096&&!matchMedia('(pointer:coarse)').matches,Rr=rastgele(77);
+  for(let k=0;k<2;k++){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#ffffff','#888888',1.5));const g=new THREE.DirectionalLight('#ffffff',2);g.position.set(-30,70,60);sc.add(g);
+    let x=0;for(let q=0;q<11;q++){const r=evler[(q*5+k*2+(q>5?1:0))%evler.length],sab=MODEL['ev_'+r],m=sab.clone(),b=sab.userData.boy,yuk=35+Rr()*15,sk=yuk/b.y,gen=b.z*sk;
+      m.scale.setScalar(sk);m.rotation.y=-Math.PI/2;m.position.set(x+gen/2,0,-(q%2)*6);sc.add(m);x+=gen*(.86+Rr()*.1)}
+    const w=x,h=PERDE.yuk,rt=new THREE.WebGLRenderTarget(buyuk?4096:2048,buyuk?1024:512,{depthBuffer:true}),kam=new THREE.OrthographicCamera(0,w,h,0,.1,400);kam.position.set(0,0,200);
+    rt.texture.colorSpace=THREE.SRGBColorSpace;rt.texture.generateMipmaps=true;rt.texture.minFilter=THREE.LinearMipmapLinearFilter;rt.texture.wrapS=THREE.RepeatWrapping;rt.texture.anisotropy=8;
+    const eski=renderer.getRenderTarget(),renk=new THREE.Color();renderer.getClearColor(renk);const alfa=renderer.getClearAlpha();
+    renderer.setRenderTarget(rt);renderer.setClearColor('#d8b79a',0);renderer.clear();renderer.render(sc,kam);renderer.setRenderTarget(eski);renderer.setClearColor(renk,alfa);
+    PERDE.doku.push(rt.texture);PERDE.gen.push(w)}}
 function pistKur(no){
   if(PIST){sahne.remove(PIST.grup);PIST.grup.traverse(o=>{if(o.geometry&&o.geometry!==tasGeo)o.geometry.dispose()})}
   const def=PISTLER[no],R=rastgele(def.tohum),grup=new THREE.Group(),img=GOR.sehir.image;
@@ -579,6 +591,15 @@ function pistKur(no){
   const cepheler=def.cephe.map(([x,y,w,h])=>{const c=kirp(img,x,y,w,h,256);return{t:doku(c,false),renk:ortRenk(c),oran:w/h}});
   const cepheMat=cepheler.map(c=>hamur('#ffffff',{ek:{map:c.t},b:.6})),yanMat=cepheler.map(c=>hamur(c.renk.clone().lerp(new THREE.Color('#ffffff'),.12),{b:1.6}));
   const catiMat=hamur('#ffffff',{ek:{map:kiremitDoku},b:1.4}),catiGeo=(()=>{const g=new THREE.CylinderGeometry(1,1,1,3,1);g.rotateZ(Math.PI/2);g.rotateY(Math.PI/2);g.scale(1,.55,1);return g})();
+  // arka sıra: ev resmi perdesi (ön sıranın arkasında, yan sokak tarafında ve kanalda yok)
+  perdeHazirla();
+  if(PERDE.doku.length){const derM=Math.max(...EV_RENK.filter(r=>MODEL['ev_'+r]).map(r=>{const b=MODEL['ev_'+r].userData.boy;return 34/b.y*b.x}));
+    [-1,1].forEach((yan,k)=>{const pos=[],uv=[],ix=[];let v=0;const o=i=>gw[i]+KALDIRIM+derM*.72,var_=i=>!(fin[i]||catalYan[i]===yan);
+      for(let i=0;i<nAna;i+=2){const j=Math.min(nAna,i+2);if(!var_(i)||!var_(j)||!var_(Math.max(0,i-6))||!var_(Math.min(n,j+6)))continue;
+        pos.push(...nokta(i,yan*o(i),sy[i]-2),...nokta(i,yan*o(i),sy[i]-2+PERDE.yuk),...nokta(j,yan*o(j),sy[j]-2),...nokta(j,yan*o(j),sy[j]-2+PERDE.yuk));
+        const u0=yan*i/PERDE.gen[k],u1=yan*j/PERDE.gen[k];uv.push(u0,0,u0,1,u1,0,u1,1);ix.push(v,v+1,v+2,v+1,v+3,v+2);v+=4}
+      const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));ge.setIndex(ix);
+      grup.add(new THREE.Mesh(ge,new THREE.MeshBasicMaterial({map:PERDE.doku[k],alphaTest:.5,side:THREE.DoubleSide})))})}
   // hamur İstanbul evleri: 3D modeller (yakında ayrıntılı, uzakta hafif)
   const evler=EV_RENK.filter(r=>MODEL['ev_'+r]);let sira=Math.floor(R()*6);
   for(const yan of [-1,1]){let i=1;while(i<nAna+8&&evler.length){
@@ -591,10 +612,12 @@ function pistKur(no){
     const orta=Math.min(n,Math.round(i+gen/2)),by=Math.min(...Array.from({length:a1-a0+1},(_,q)=>sy[sinirla(a0+q,0,n)]))-.3;
     const lod=new THREE.LOD(),yakin=sab.clone(),uzak=(MODEL['ev_'+r+'_uzak']||sab).clone();
     lod.addLevel(yakin,0);lod.addLevel(uzak,KAL.lod);yakin.traverse(m=>{if(m.isMesh)m.castShadow=true});
-    lod.scale.setScalar(sk);const bo=Math.max(gw[sinirla(a0,0,n)],gw[orta],gw[sinirla(a1,0,n)])+KALDIRIM;lod.position.set(...nokta(orta,yan*(bo+der/2-.4),by));
+    lod.scale.setScalar(sk);let bo=Math.max(gw[sinirla(a0,0,n)],gw[orta],gw[sinirla(a1,0,n)])+KALDIRIM;
+    {let ek=0;for(let q=Math.max(0,a0-4);q<=Math.min(n,a1+4);q++)ek=Math.max(ek,((P[q].x-P[orta].x)*N[orta].x+(P[q].z-P[orta].z)*N[orta].z)*yan);bo+=ek;if(ek>16){i+=6;continue}}   // virajın iç tarafında ev yola taşmasın: yol evin hizasına ne kadar giriyorsa ev o kadar geri çekilir
+    lod.position.set(...nokta(orta,yan*(bo+der/2-.4),by));
     const yon=N[orta].clone().multiplyScalar(-yan);lod.rotation.y=Math.atan2(-yon.z,yon.x);
     grup.add(lod);
-    for(const sirano of catalda?[]:[1]){const r2=evler[(sira+1)%evler.length],s2=MODEL['ev_'+r2+'_uzak']||MODEL['ev_'+r2],k2=sk*(1.05+R()*.25),b2=s2.userData.boy,arka=s2.clone();
+    for(const sirano of []){const r2=evler[(sira+1)%evler.length],s2=MODEL['ev_'+r2+'_uzak']||MODEL['ev_'+r2],k2=sk*(1.05+R()*.25),b2=s2.userData.boy,arka=s2.clone();
       arka.scale.setScalar(k2*(1+sirano*.12));arka.position.set(...nokta(orta,yan*(bo+der*sirano+b2.x*k2/2+1.5*sirano),by-.2+sirano*1.5));arka.rotation.y=lod.rotation.y;grup.add(arka)}
     i+=gen+.4}}
   // sokak lambaları ve kaldırım süsleri
