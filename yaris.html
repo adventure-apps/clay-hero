@@ -1023,7 +1023,7 @@ function surus(dt){
   if(D.koruma>0)D.koruma-=dt;
   // nitro: depo doluyken tek dokunuş (çubuk ya da iki başparmak birden) başlatır; çubuk hızlanma boyunca azalarak boşalır, sonra kendi kendine dolar; simit %30 doldurur
   {const iki=D.nitroDok,NS=4.4;D.nitroDok=false;if(((D.nitroBas&&!D.nitroTut)||iki)&&!D.nitroAkt&&D.nitro>=.995&&!D.yavT){D.nitroAkt=true;nitroIpucu++;try{localStorage.setItem('yaris_nitroIpucu',nitroIpucu)}catch(_){}cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas;
-   if(D.nitroAkt){D.nitro=Math.max(0,D.nitro-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D.nitro<=0)D.nitroAkt=false}else D.nitro=Math.min(1,D.nitro+dt/22.7)}
+   if(D.nitroAkt){D.nitro=Math.max(0,D.nitro-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D.nitro<=0)D.nitroAkt=false}else D.nitro=Math.min(1,D.nitro+dt/20.6)}
   const vmax=(D.boost>0?36:VH)*(D.b?1:p.hizK[idx(D.s)]);
   if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*Math.max(1,p.hizK[idx(D.s)]))D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
