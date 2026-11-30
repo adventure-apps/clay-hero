@@ -59,3 +59,11 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 ## Online
 
 Şu an claude.ai sayfasının kendi bağlantısıyla çalışır (2–4 kişi). Uygulamada ayrı bir gerçek zamanlı servis gerekir.
+
+## Oyun modları
+
+- **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
+- **Survivor:** üç hayalet bot rakiple eleme yarışı. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Pistin 1/3 ve 2/3 noktasındaki kapılara son varan elenir. Botlar ortalama sürer, kahramanları ve güçleri vardır.
+- **Online:** arkadaşlarla 2–4 kişi. Arcade'de açılan arabalar burada da kullanılır.
+
+Şimşek'in iki kat gücü zincirlenir: hedefin yakınındaki bütün arabalar çarpılır.
