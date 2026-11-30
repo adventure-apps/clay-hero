@@ -36,7 +36,7 @@ Test için: kilitler açıkken bile ana menüdeki sarı "CLAY HERO" rozetine art
 | Takla | 1,05 | 40,6 | 3,8 sn | Çok seker, kaldırıma çıkar, nitrosu kısa |
 | Süper | 1,05 | 42,0 | 4,2 sn | Yokuşta zorlanır, az seker, alçak |
 | Hiper | 1,09 | 42,5 | 4,4 sn | Çabuk hızlanır; rampada fazla uçar, burnunu vurur |
-| Gölge | 1,05 | 40,6 | 2 × 3 sn | Çift nitro, virajda savrulmaz, deposu geç dolar |
+| Gölge | 1,05 | 40,6 | 2 × 3 sn | Çift nitro (ana ve yedek tüp aynı anda dolar, yedek daha yavaş), virajda savrulmaz |
 
 Rampanın üstünde ve havada bütün arabalar aynı hıza sabitlenir (atlama mesafeleri değişmesin diye).
 Ekrandaki hız göstergesi oyun hızının 4,7 katını gösterir: normal sürüş 141, en hızlı araba düzde nitroyla 200.
