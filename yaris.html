@@ -240,7 +240,21 @@ function sablon(sahneObj){const g=new THREE.Group(),o=sahneObj;const b=new THREE
    g.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=7){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);const e=L?v.z:v.x;
      if(e>0)(on+=v.y,no++);else(arka+=v.y,na++)}});g.userData.yuksek=(on/Math.max(1,no))-(arka/Math.max(1,na))}
   return g}
-function modelYukle(ad,yol){return gltf.loadAsync(yol).then(r=>{MODEL[ad]=sablon(r.scene)}).catch(e=>console.warn('model yüklenemedi',yol,e))}
+const yuklenemeyen=[];
+const b64=u=>{const t=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+function glbYap(j){   // gömülü (data:) tampon ve görselleri tek ikili GLB'ye toplar
+  const parca=[b64(j.buffers[0].uri)];let boy=parca[0].length;const hizala=()=>{const k=(4-boy%4)%4;if(k){parca.push(new Uint8Array(k));boy+=k}};
+  for(const im of j.images||[]){if(!im.uri)continue;hizala();const v=b64(im.uri);j.bufferViews.push({buffer:0,byteOffset:boy,byteLength:v.length});im.bufferView=j.bufferViews.length-1;
+    im.mimeType=im.uri.slice(5,im.uri.indexOf(';'));delete im.uri;parca.push(v);boy+=v.length}
+  hizala();j.buffers=[{byteLength:boy}];
+  let js=new TextEncoder().encode(JSON.stringify(j));if(js.length%4){const d=new Uint8Array(js.length+(4-js.length%4)).fill(32);d.set(js);js=d}
+  const out=new Uint8Array(12+8+js.length+8+boy),dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);
+  dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);let o=20+js.length;dv.setUint32(o,boy,true);dv.setUint32(o+4,0x004E4942,true);o+=8;
+  for(const q of parca){out.set(q,o);o+=q.length}return out.buffer}
+function modelYukle(ad,yol){return fetch(yol).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>new Promise((tamam,hata)=>{
+    const cib=window.createImageBitmap;window.createImageBitmap=undefined;                 // dokular fetch ile değil <img> ile yüklensin
+    try{gltf.parse(glbYap(j),'',tamam,hata)}finally{window.createImageBitmap=cib}}))
+  .then(r=>{MODEL[ad]=sablon(r.scene)}).catch(e=>{console.warn('model yüklenemedi',yol,e);yuklenemeyen.push(ad)})}
 const EV_RENK=['mavi','yesil','sari','turuncu','pembe','dukkan'];
 const MODELLER=[['araba','oyun/yaris/model/araba.json'],
   ...EV_RENK.flatMap(r=>[['ev_'+r,'oyun/yaris/model/ev_'+r+'.json'],['ev_'+r+'_uzak','oyun/yaris/model/ev_'+r+'_uzak.json']]),
@@ -415,7 +429,7 @@ function pistKur(no){
       arka.scale.setScalar(k2*(1+sirano*.12));arka.position.set(...nokta(orta,yan*(BINA_ON+der*sirano+b2.x*k2/2+1.5*sirano),by-.2+sirano*1.5));arka.rotation.y=lod.rotation.y;grup.add(arka)}
     i+=gen+.4}}
   // sokak lambaları ve kaldırım süsleri
-  if(MODEL.lamba){for(let i=20;i<n-10;i+=22)for(const yan of [-1,1]){if(kanal[i]||kanal[i+8])continue;const ic=N[i].clone().multiplyScalar(-yan);
+  if(MODEL.lamba){for(let i=20,sn=0;i<n-10;i+=22,sn++)for(const yan of [-1,1]){if(kanal[i]||kanal[i+8])continue;const ic=N[i].clone().multiplyScalar(-yan);if((sn+(yan>0?1:0))%2)continue;
       modelKoy('lamba',i,yan*(W/2+1),5.4,ic,false);
       const r=R(),j=i+11;if(kanal[j])continue;
       if(r<.38)modelKoy('saksi',j,yan*(W/2+1.3),2.3,ic,false);else if(r<.68)modelKoy('bank',j,yan*(W/2+1.5),1.3,ic,false);else if(r<.8)modelKoy('simitci',j,yan*(W/2+1.6),2.4,ic)}}
@@ -457,8 +471,8 @@ function pistKur(no){
   if(MODEL.tramvay)for(let q=0;q<2;q++){let s=null;for(let d=0;d<60&&s==null;d++){const c=Math.floor(150+R()*(n-300));if(guvenli.slice(c-14,c+14).every(Boolean))s=c}if(s==null)continue;
     const yan=R()<.5?-1:1,d=yan*(W/2-2.1);for(let j=s-16;j<s+16;j++)guvenli[j]=0;modelKoy('tramvay',s,d,4.6,T[s].clone().multiplyScalar(-1));for(const ds of [-3,0,3])taslar.push({s:s+ds,d,r:1.9})}
   // ufukta 3D Galata Kulesi ve cami
-  if(MODEL.galata)modelKoy('galata',Math.min(n,bitis+40),-26,62,T[Math.min(n,bitis+40)].clone().multiplyScalar(-1),false);
-  if(MODEL.cami)modelKoy('cami',Math.min(n,bitis+30),30,38,T[Math.min(n,bitis+30)].clone().multiplyScalar(-1),false);
+  const anitlar=[];for(const [ad,o,boy] of [['galata',-34,58],['cami',38,34]]){const m=modelKoy(ad,n,o,boy,T[n].clone().multiplyScalar(-1),false);if(!m)continue;
+    m.position.addScaledVector(T[n],70);m.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.fog=false}});anitlar.push({m,poz:m.position.clone(),olcek:m.scale.x})}
   // gökyüzü: hamur bulutlar
   for(let q=0;q<14;q++){const ad=['sis1','sis2','sis3'][q%3],i=Math.floor(R()*n),sp=sprite(ad,9+R()*8);if(!sp)continue;const p=P[i];
     sp.position.set(p.x+(R()-.5)*90,sy[i]+34+R()*18,p.z-10);sp.material=sp.material.clone();sp.material.transparent=true;sp.material.opacity=.95;sp.material.alphaTest=.05;grup.add(sp)}
@@ -468,17 +482,33 @@ function pistKur(no){
   // ufuk: şehrin silüeti her zaman sokağın ucunda
   ufuk.material.map=doku(kirp(img,def.ufuk[0],def.ufuk[1],def.ufuk[2],def.ufuk[3],1024),false);ufuk.material.needsUpdate=true;ufuk.scale.set(def.ufuk[2]/def.ufuk[3]*150,150,1);
   sahne.background=new THREE.Color(def.gok);sahne.fog=new THREE.Fog(def.gok,180,380);
-  PIST={no,def,n,P,T,N,U,yy,sy,ww,bosluk,kanal,kopru,rampa:Uint8Array.from(ramp,v=>v>.01?1:0),atlamalar,hizlar,simitler,taslar,canavarlar,cp,bitis,grup};
+  PIST={no,def,n,anitlar,P,T,N,U,yy,sy,ww,bosluk,kanal,kopru,rampa:Uint8Array.from(ramp,v=>v>.01?1:0),atlamalar,hizlar,simitler,taslar,canavarlar,cp,bitis,grup};
 }
 const ufuk=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({fog:false,depthWrite:false,transparent:false}));ufuk.renderOrder=-1;sahne.add(ufuk);
 
 // ================= Uzaktan kumandalı minik araba =================
 let araba=null;
+function kodlaAraba(){
+  const g=new THREE.Group(),renk=RENKLER[ayar.renk][1],S=.62;   // minik: şehre göre küçük
+  const govde=new THREE.Mesh(new RoundedBoxGeometry(1.5,.5,2.3,4,.22),hamur(renk,{b:1}));govde.position.y=.62;g.add(govde);
+  const kabin=new THREE.Mesh(new RoundedBoxGeometry(1.1,.5,1.05,4,.22),hamur(renk,{b:1}));kabin.position.set(0,1.05,.15);g.add(kabin);
+  const cam=new THREE.Mesh(new RoundedBoxGeometry(1.0,.36,1.08,3,.14),new THREE.MeshStandardMaterial({color:'#2b3d52',roughness:.25,metalness:.1}));cam.position.set(0,1.08,.15);cam.scale.set(1.04,.9,.9);g.add(cam);
+  for(const x of [-.22,.22]){const s=new THREE.Mesh(new RoundedBoxGeometry(.2,.53,2.34,3,.08),hamur('#fff6ea',{b:.8}));s.position.set(x,.63,0);g.add(s)}
+  const tekerler=[],tekerGeo=new THREE.CylinderGeometry(.42,.42,.4,20).rotateZ(Math.PI/2),gobekGeo=new THREE.CylinderGeometry(.18,.18,.42,12).rotateZ(Math.PI/2);
+  for(const [x,z] of [[-.86,-.8],[.86,-.8],[-.86,.82],[.86,.82]]){const t=new THREE.Group();t.add(new THREE.Mesh(tekerGeo,hamur('#3b3433',{b:2.4})),new THREE.Mesh(gobekGeo,hamur('#f3efe6')));t.position.set(x,.42,z);g.add(t);tekerler.push(t)}
+  const kanat=new THREE.Mesh(new RoundedBoxGeometry(1.5,.1,.45,2,.04),hamur('#2a2320'));kanat.position.set(0,1.18,1.05);g.add(kanat);
+  for(const x of [-.55,.55]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.35,6),hamur('#2a2320'));a.position.set(x,1,1.05);g.add(a)}
+  const far=new THREE.MeshStandardMaterial({color:'#fff3c4',emissive:'#ffd76a',emissiveIntensity:.8});for(const x of [-.45,.45]){const f=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),far);f.position.set(x,.66,-1.16);g.add(f)}
+  const anten=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.9,6),hamur('#d8d2c8'));anten.position.set(.55,1.6,.95);anten.rotation.x=.15;g.add(anten);
+  const top=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),hamur('#e0352b'));top.position.set(.55,2.52,1.1);g.add(top);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData.tekerler=tekerler;return g}
 function arabaYap(){
   if(araba){sahne.remove(araba)}
   const S=.62,g=new THREE.Group();
+  g.userData.tekerler=[];
   if(MODEL.araba){const m=MODEL.araba.clone(),boy=MODEL.araba.userData.boy,k=2.4/boy.x;m.scale.setScalar(k);m.rotation.y=Math.PI/2;m.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(m)}
-  g.userData.tekerler=[];g.scale.setScalar(S);
+  else{const y=kodlaAraba();g.add(y);g.userData.tekerler=y.userData.tekerler}   // model yüklenemezse kodla yapılmış hamur araba
+  g.scale.setScalar(S);
   const kap=new THREE.Group();kap.add(g);kap.userData.ic=g;sahne.add(kap);araba=kap;
 }
 // ================= Parçacıklar =================
@@ -643,8 +673,10 @@ function kameraYerlestir(ani,dt=.016){
   const hedefFov=(innerWidth<innerHeight?52:44)+(D.boost>0?6:0)+D.v*.03;kamera.fov+=(hedefFov-kamera.fov)*(1-Math.exp(-4*dt));kamera.updateProjectionMatrix();
 }
 
-function ufukYerlestir(){const y=Math.atan2(kamBakS.x-kamera.position.x,kamBakS.z-kamera.position.z);
-  ufuk.position.set(kamera.position.x+Math.sin(y)*330,kamera.position.y+ufuk.scale.y*.38,kamera.position.z+Math.cos(y)*330);ufuk.rotation.set(0,y+Math.PI,0)}
+const _an=new THREE.Vector3();
+function ufukYerlestir(){ufuk.visible=false;if(!PIST)return;const SINIR=380;   // görüş sınırından uzaktaki anıt, aynı açısal boyutla sınıra taşınır
+  for(const a of PIST.anitlar){_an.subVectors(a.poz,kamera.position);const d=_an.length();
+    if(d>SINIR){const k=SINIR/d;a.m.position.copy(kamera.position).addScaledVector(_an,k);a.m.scale.setScalar(a.olcek*k)}else{a.m.position.copy(a.poz);a.m.scale.setScalar(a.olcek)}}}
 // ================= Girdi =================
 function basili(btn,yan,deger){D[yan]=deger;btn.classList.toggle('basili',deger)}
 for(const [id,yan] of [['sol','sol'],['sag','sag']]){const b=$(id);
@@ -675,7 +707,8 @@ $('sTekrar').onclick=()=>yarisBaslat(PIST.no);$('sSonraki').onclick=()=>yarisBas
 let son=performance.now();
 function dongu(t){const dt=Math.min(.05,(t-son)/1000);son=t;if(PIST){guncelle(dt)}renderer.render(sahne,kamera);requestAnimationFrame(dongu)}
 const kahramanYukle=()=>Promise.all([gorselYukle('kahraman','oyun/kahraman/'+ayar.gorunus+'/k_dur.png'),gorselYukle('kahraman_at','oyun/kahraman/'+ayar.gorunus+'/k_at.png')]).then(()=>{delete spriteMat.kahraman;delete spriteMat.kahraman_at});
-Promise.all([...GORSELLER.map(([a,y])=>gorselYukle(a,y)),...ZEMINLER.map(([a,y])=>gorselYukle(a,y)),kahramanYukle(),...MODELLER.map(([a,y])=>modelYukle(a,y))]).then(()=>{pistKur(0);arabaYap();D.s=4;D.y=yolY(4);menuCiz();kameraYerlestir(true);requestAnimationFrame(dongu)});
+Promise.all([...GORSELLER.map(([a,y])=>gorselYukle(a,y)),...ZEMINLER.map(([a,y])=>gorselYukle(a,y)),kahramanYukle(),...MODELLER.map(([a,y])=>modelYukle(a,y))]).then(()=>{pistKur(0);arabaYap();D.s=4;D.y=yolY(4);menuCiz();kameraYerlestir(true);requestAnimationFrame(dongu);
+  if(yuklenemeyen.length){const p=document.createElement('p');p.style.cssText='font-size:12px;color:#ffb38a';p.textContent='Yüklenemeyen model: '+yuklenemeyen.join(', ');document.querySelector('#menu .panel').appendChild(p)}});
 window.__oyun={D,get PIST(){return PIST},yarisBaslat,pistKur,guncelleTest:dt=>{D.geriT=Math.min(D.geriT,0);guncelle(dt)}};
 </script>
 </body>
