@@ -63,7 +63,7 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 ## Oyun modları
 
 - **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
-- **Survivor:** 1–7 hayalet bot rakiple eleme yarışı (sayı ana menüden seçilir). **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Eşit aralıklı eleme kapılarına son varan elenir; son iki yarışçı bitişe gider. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
+- **Survivor:** 1–19 hayalet bot rakiple (en çok 20 araba) eleme yarışı. Rakip sayısı ve zorluk (Kolay, Normal, Zor) Survivor ekranında seçilir. En zor bot Turbo her yarışta vardır; Normal'de kadronun ilk beşi, Zor'da ilk onu nitro kullanır, Kolay'da hiçbiri. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Eşit aralıklı eleme kapılarına son varan elenir; son iki yarışçı bitişe gider. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
 - **Online:** arkadaşlarla 2–4 kişi. Arcade'de açılan arabalar burada da kullanılır.
 
 Şimşek'in iki kat gücü zincirlenir: hedefin yakınındaki bütün arabalar çarpılır.
@@ -91,16 +91,13 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 Kahramanlar araba listesinde ayrı arabalardır (8–12. kartlar); renkleri kahramana göre sabittir, alttaki renk seçimi yalnızca diğer arabalar içindir.
 Sakız ve boya, araba ne kadar hızlıysa ve o an ne kadar hızlı gidiyorsa o kadar çok yavaşlatır (Takla ve Gölge hariç).
 
-## Botlar (sabit kadro)
+## Botlar (sabit kadro, 19 bot)
 
-Adları ve sürüş karakterleri sabittir; bu adlar oyuncu adı olarak alınamaz. Arabaları her yarışta 12 arabadan rastgele seçilir (7 araba + 5 kahraman arabası); tablodaki kahraman sütunu artık geçerli değildir. Yarışa rastgele seçilenler girer (Survivor'da 3, Online'da boş yer kadar). Şimdilik nitro kullanmazlar (`BOT_NITRO`).
+Adları ve sürüş karakterleri sabittir; bu adlar oyuncu adı olarak alınamaz. Arabaları her yarışta 12 arabadan rastgele seçilir.
+En iyiden en kötüye: Turbo, Roket, Fırtına, Yıldırım, Kaptan (ilk beş: yarışmacı, nitro kullanır), Rüzgar, Zıpzıp, Pusula, Bulut, Karamel, Pamuk, Fıstık, Lokum, Çakıl, Uykucu, Tırtıl, Bıdık, Şapşal, Sakar.
+Turbo her yarışta vardır; diğerleri rastgele seçilir.
 
-| Bot | Kahraman | Sürüş |
-|---|---|---|
-| Turbo | Şimşek | En iyi: en hızlı, neredeyse hatasız |
-| Fırtına | Sis Ustası | Çok iyi |
-| Kaptan | Simitçi | İyi |
-| Zıpzıp | Ninja | Ortalama |
-| Pamuk | Ressam | Ortalamanın altı |
-| Uykucu | Sis Ustası | Yavaş, sık hata |
-| Sakar | Ressam | En kötü: en yavaş, en sık hata |
+## Uygulama ikonu
+
+`oyun/yaris/ikon-512.png`, `ikon-192.png`, `ikon-180.png`; oyunun içindeki `ikonUret()` ile üretildi (kahramanlı Klasik araba, yıldızlı mor gökyüzü, Arnavut kaldırımı yol). `yaris.webmanifest` ana ekrana eklemeyi sağlar.
+Clay Hero'nun asıl ikonu kalitesinde (elle çizilmiş gibi hamur sahne) bir ikon için görselin Higgsfield'da üretilmesi gerekir.
