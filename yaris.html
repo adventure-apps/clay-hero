@@ -376,10 +376,13 @@ function pistKur(no){
   // --- sokak (parke), kaldırım, kanal ---
   const yolMat=hamur('#ffffff',{ek:{map:parke},b:.8});
   serit(0,n,i=>kanal[i]?null:[nokta(i,-W/2-.01,sy[i]),nokta(i,W/2+.01,sy[i]),i/(GOR.d_parke?7.2:2.6)],yolMat);
-  const kMat=hamur('#ffffff',{ek:{map:kaldirimTas},b:.8}),kUstDoku=GOR.d_kaldirim?tekrar(GOR.d_kaldirim,1,1):parke.clone();if(!GOR.d_kaldirim){kUstDoku.repeat.set(.35,1);kUstDoku.needsUpdate=true}const kUst=hamur(GOR.d_kaldirim?'#ffffff':'#f3e6d6',{ek:{map:kUstDoku},b:1});
+  const kMat=hamur('#ffffff',{ek:{map:kaldirimTas,side:THREE.DoubleSide},b:.8}),kUstDoku=GOR.d_kaldirim?tekrar(GOR.d_kaldirim,1,1):parke.clone();if(!GOR.d_kaldirim){kUstDoku.repeat.set(.35,1);kUstDoku.needsUpdate=true}const kUst=hamur(GOR.d_kaldirim?'#ffffff':'#f3e6d6',{ek:{map:kUstDoku,side:THREE.DoubleSide},b:1});
   for(const yan of [-1,1]){
     serit(0,n,i=>kanal[i]?null:[nokta(i,yan*W/2,sy[i]),nokta(i,yan*W/2,sy[i]+.35),i/3],kMat);
-    serit(0,n,i=>kanal[i]?null:[nokta(i,yan*W/2,sy[i]+.35),nokta(i,yan*(BINA_ON+.2),sy[i]+.35),i/(GOR.d_kaldirim?3.6:4)],kUst)}
+    serit(0,n,i=>kanal[i]?null:[nokta(i,yan*W/2,sy[i]+.35),nokta(i,yan*(BINA_ON+.2),sy[i]+.35),i/(GOR.d_kaldirim?3.6:4)],kUst)
+    // evlerin altı ve arkası: kaldırım taşı zemin (boşluktan gökyüzü görünmesin)
+    const arkaDoku=GOR.d_kaldirim?tekrar(GOR.d_kaldirim,16,1):null,arkaMat=hamur(arkaDoku?'#e9dfd2':'#d8c8b2',{ek:arkaDoku?{map:arkaDoku,side:THREE.DoubleSide}:{side:THREE.DoubleSide},b:1});
+    serit(0,n,i=>kanal[i]?null:[nokta(i,yan*(BINA_ON+.15),sy[i]+.34),nokta(i,yan*(BINA_ON+58),sy[i]+.34),i/3.6],arkaMat)}
   // kanallar: taş duvarlar, hamur su
   const suMat=GOR.d_su?hamur('#ffffff',{r:.3,b:.4,ek:{map:tekrar(GOR.d_su,14,1),side:THREE.DoubleSide}}):hamur(def.su,{r:.25,b:.6,ek:{side:THREE.DoubleSide,emissive:'#123a55',emissiveIntensity:.25}}),tasDuvar=hamur('#b9a48c',{b:2.4,ek:{side:THREE.DoubleSide}});
   const kanalBolge=[];for(let i=0;i<=n;i++)if(kanal[i]&&(i===0||!kanal[i-1])){let j=i;while(j<n&&kanal[j+1])j++;kanalBolge.push([i,j])}
