@@ -33,7 +33,7 @@ Test için: kilitler açıkken bile ana menüdeki sarı "CLAY HERO" rozetine art
 | Klasik | 1,00 | 39,6 | 5,3 sn | Nitrosu en uzun süren |
 | Alev | 1,00 | 41,6 | 4,4 sn | Nitroda hızlı; alçak, kaldırım taşı çok yavaşlatır |
 | Canavar | 0,95 | 39,6 | 4,4 sn | Yokuşta güçlü, çok seker, kaldırıma çıkar |
-| Takla | 1,05 | 40,6 | 3,8 sn | Çok seker, kaldırıma çıkar, nitrosu kısa |
+| Takla | 1,00 | 40,6 | 3,8 sn | Sakız ve boyadan neredeyse etkilenmez, kaldırıma çıkar, yokuşta güçlü, çok seker; nitrosu kısa |
 | Süper | 1,05 | 42,0 | 4,2 sn | Yokuşta zorlanır, az seker, alçak |
 | Hiper | 1,09 | 42,5 | 4,4 sn | Çabuk hızlanır; rampada fazla uçar, burnunu vurur |
 | Gölge | 1,05 | 40,6 | 2 × 3 sn | Çift nitro (ana ve yedek tüp aynı anda dolar, yedek daha yavaş), virajda savrulmaz |
@@ -43,7 +43,7 @@ Ekrandaki hız göstergesi oyun hızının 4,7 katını gösterir: normal sürü
 
 ## Kahramanlar (yalnızca online)
 
-Tek tip kumandalı araba, rengi kahramana göre; standart arabalardan %5 yavaş. Güçler kendiliğinden atılır (düğmeye de basılabilir).
+Tek tip kumandalı araba, rengi kahramana göre; hızı Klasik ile aynı. Güçler kendiliğinden atılır (düğmeye de basılabilir).
 
 | Kahraman | Renk | Güç | Bekleme |
 |---|---|---|---|
@@ -63,7 +63,19 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 ## Oyun modları
 
 - **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
-- **Survivor:** üç hayalet bot rakiple eleme yarışı. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Pistin 1/3 ve 2/3 noktasındaki kapılara son varan elenir. Botlar ortalama sürer, kahramanları ve güçleri vardır.
+- **Survivor:** üç hayalet bot rakiple eleme yarışı. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Pistin 1/3 ve 2/3 noktasındaki kapılara son varan elenir. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
 - **Online:** arkadaşlarla 2–4 kişi. Arcade'de açılan arabalar burada da kullanılır.
 
 Şimşek'in iki kat gücü zincirlenir: hedefin yakınındaki bütün arabalar çarpılır.
+
+## Arabaların kahraman güçlerine direnci
+
+| Araba | Direnç |
+|---|---|
+| Klasik | Nitro emme: yalnızca yarısı emilir |
+| Alev | Şimşek: arıza süresi %35'e iner |
+| Canavar | Sis: yavaşlama süresi %40'a iner |
+| Takla | Sakız ve Ressam'ın boyası: neredeyse yavaşlatmaz |
+| Süper | Nitro emme: yarısı emilir; sis biraz kısa sürer |
+| Hiper | Zayıf: sis ve şimşek %25 daha uzun etkiler |
+| Gölge | Şimşek: süre %60'a iner; yedek nitro tüpü emilemez |
