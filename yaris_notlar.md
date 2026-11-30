@@ -79,3 +79,14 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 | Süper | Nitro emme: yarısı emilir; sis biraz kısa sürer |
 | Hiper | Zayıf: sis ve şimşek %25 daha uzun etkiler |
 | Gölge | Şimşek: süre %60'a iner; yedek nitro tüpü emilemez |
+
+## Profil ve oyuncu adı
+
+- Oyuncu adı ana menüde bir kez yazılıp kaydedilir, "Düzenle" ile değiştirilir; arabanın üstünde ve online listelerde görünür.
+- Şu an ad yalnızca cihazda saklanır. Aynı online odada aynı ad varsa sonradan girenin adına bir sayı eklenir.
+- **Uygulamada yapılacak:** adların sunucuda tutulması ve alınmış bir adın başkası tarafından alınamaması (benzersiz ad). Bunun için hesap/sunucu gerekir; bu sayfada yok.
+
+## Kahraman arabaları
+
+Kahramanlar araba listesinde ayrı arabalardır (8–12. kartlar); renkleri kahramana göre sabittir, alttaki renk seçimi yalnızca diğer arabalar içindir.
+Sakız ve boya, araba ne kadar hızlıysa ve o an ne kadar hızlı gidiyorsa o kadar çok yavaşlatır (Takla ve Gölge hariç).
