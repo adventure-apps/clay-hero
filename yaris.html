@@ -188,6 +188,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
     <div id="gorunus" role="group" aria-label="Sürücü görünüşü" hidden></div>
     <canvas id="arabaOn" width="440" height="260" style="width:220px;height:130px;display:block;margin:0 auto 4px" role="img" aria-label="Seçilen araba"></canvas>
     <div class="arabalar" id="arabalar" role="group" aria-label="Araba türü"></div>
+    <p id="arabaNot" style="font-size:13px;color:#ffe37a;margin:-4px 0 0"></p>
     <div class="etiket">Araba rengi</div>
     <div class="renkler" id="renkler" role="group" aria-label="Araba rengi" style="margin:6px 0 12px"></div>
     <div class="etiket">Pist</div>
@@ -274,6 +275,9 @@ const PISTLER=[
    ufuk:[330,60,620,270]},
 ];
 let ayar={gorunus:GORUNUSLER[0],renk:0,araba:0};const ARABALAR=['Klasik','Alev','Canavar'];
+// araba farkları (küçük tutuldu): Klasik uzun nitro; Alev nitroda en hızlı; Canavar yokuşta güçlü ve çok seker ama düzde biraz yavaş
+const ARABA_OZ=[{hiz:1,yokus:1,nitroH:39.6,nitroS:5.3,sek:.48,not:'Nitrosu en uzun süren'},{hiz:1,yokus:1,nitroH:41.6,nitroS:4.4,sek:.48,not:'Nitroda en hızlı'},{hiz:.95,yokus:1.15,nitroH:39.6,nitroS:4.4,sek:.62,not:'Yokuşta güçlü, çok seker; düzde biraz yavaş'}];
+const arabaOz=()=>ARABA_OZ[ayar.araba|0]||ARABA_OZ[0];
 try{const k=JSON.parse(localStorage.getItem('clayHero')||'{}')||{};const g=k.sac+'_'+k.renk+'_'+k.ten;if(GORUNUSLER.includes(g))ayar.gorunus=g}catch(_){}
 try{const a=JSON.parse(localStorage.getItem('yaris_ayar')||'null');if(a&&GORUNUSLER.includes(a.gorunus))ayar=a}catch(_){}
 let kayit={};try{kayit=JSON.parse(localStorage.getItem('yaris_kayit')||'{}')||{}}catch(_){}
@@ -1025,10 +1029,10 @@ function surus(dt){
   if(D.koruma>0)D.koruma-=dt;
   // (çubuk kırmızı dilime, %80'e gelince de kullanılabilir: süre depodaki kadar olur; nitro açıkken alınan simit süreyi uzatır)
   // nitro: depo doluyken tek dokunuş (çubuk ya da iki başparmak birden) başlatır; çubuk hızlanma boyunca azalarak boşalır, sonra kendi kendine dolar; simit %30 doldurur
-  {const iki=D.nitroDok,NS=4.4;D.nitroDok=false;if(((D.nitroBas&&!D.nitroTut)||iki)&&!D.nitroAkt&&D.nitro>=.8&&!D.yavT){D.nitroAkt=true;nitroIpucu++;try{localStorage.setItem('yaris_nitroIpucu',nitroIpucu)}catch(_){}cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas;
+  {const iki=D.nitroDok,NS=arabaOz().nitroS;D.nitroDok=false;if(((D.nitroBas&&!D.nitroTut)||iki)&&!D.nitroAkt&&D.nitro>=.8&&!D.yavT){D.nitroAkt=true;nitroIpucu++;try{localStorage.setItem('yaris_nitroIpucu',nitroIpucu)}catch(_){}cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas;
    if(D.nitroAkt){D.nitro=Math.max(0,D.nitro-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D.nitro<=0)D.nitroAkt=false}else D.nitro=Math.min(1,D.nitro+dt/20.6)}
-  const vmax=(D.boost>0?(D.nitroAkt?39.6:36):VH)*(D.b?1:p.hizK[idx(D.s)]);
-  if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*Math.max(1,p.hizK[idx(D.s)]))D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
+  const oz_=arabaOz(),hk_=D.b?1:p.hizK[idx(D.s)],vmax=D.boost>0?(D.nitroAkt?oz_.nitroH:36)*hk_:hk_<.98?VH*Math.min(oz_.hiz,hk_*oz_.yokus):VH*oz_.hiz*hk_;
+  if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*.9)D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
   if(D.boost>0)D.boost-=dt;
   // direksiyon: yerde tam, havada az (gerçekçi)
@@ -1048,7 +1052,7 @@ function surus(dt){
       const darbe=D.v*egimAt(D.s)-D.vy;                                               // yere göre dikey çarpma hızı
       if(Math.abs(D.hy||0)>.12){D.dv+=Math.sin(D.hy)*D.v*.18;if(Math.abs(D.hy)>.4){D.v*=.82;D.sallanti=Math.max(D.sallanti,.2);bilgi('Yan indin!',.6)}}
       D.y=ry;D.sonY=ry;D.ezilme=Math.min(.5,.15+darbe*.025);D.yunusV+=Math.min(3.5,darbe*.22);D.yalpaV+=(Math.random()-.5)*Math.min(3,darbe*.2);
-      if(darbe>3.5&&!p.yumus[i]){D.vy=D.v*egimAt(D.s)+darbe*.48;D.y=ry+.02;cal('inis',.3+Math.min(.5,darbe*.03),.15);if(darbe>9)bilgi(darbe>16?'Boing!':'Hop!',.5);D.sallanti=Math.min(.3,darbe*.015)}  // trambolin gibi seker
+      if(darbe>3.5&&!p.yumus[i]){D.vy=D.v*egimAt(D.s)+darbe*arabaOz().sek;D.y=ry+.02;cal('inis',.3+Math.min(.5,darbe*.03),.15);if(darbe>9)bilgi(darbe>16?'Boing!':'Hop!',.5);D.sallanti=Math.min(.3,darbe*.015)}  // trambolin gibi seker
       else{D.hava=false;D.vy=D.v*egimAt(D.s)}
       for(let q=0;q<5;q++)tozCikar(1.4)}
     if(D.y<D.sonY-9||((bos||p.kanal[i])&&D.y<p.sy[i]-2.6)){dus(bos?'Şapır!':'Hoppa!');return}
@@ -1165,7 +1169,7 @@ function menuCiz(){
     const i=document.createElement('img');i.src='portre/'+ad+'.jpg';i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>{ayar.gorunus=ad;kaydet();menuCiz();kahramanYukle()};g.appendChild(b)});
   g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===ayar.gorunus));
   const at=$('arabalar');if(!at.children.length)ARABALAR.forEach((ad,i)=>{const b=document.createElement('button');b.type='button';b.textContent=ad;b.onclick=()=>{ayar.araba=i;kaydet();arabaYap();menuCiz()};at.appendChild(b)});
-  [...at.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(ayar.araba|0)));
+  [...at.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(ayar.araba|0)));$('arabaNot').textContent=arabaOz().not;
   const r=$('renkler');if(!r.children.length)RENKLER.forEach(([ad,c],i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',ad);b.onclick=()=>{ayar.renk=i;kaydet();arabaYap();menuCiz()};r.appendChild(b)});
   [...r.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ayar.renk));
   try{arabaOnizle()}catch(_){}
