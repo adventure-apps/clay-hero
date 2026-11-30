@@ -36,11 +36,13 @@ body{background:var(--gece);color:var(--krem);font-family:var(--yazi);overflow:h
   font:700 38px var(--yazi);box-shadow:inset 0 -5px 0 #0006;touch-action:none;cursor:pointer}
 #sol{left:max(16px,env(safe-area-inset-left,0px))}
 #sag{right:max(16px,env(safe-area-inset-right,0px))}
-#nitro{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:88px;height:88px;border-radius:50%;border:4px solid #fff;cursor:pointer;padding:0;
-  --dolu:100%;background:conic-gradient(#ffb52e var(--dolu),rgba(30,22,80,.8) 0);box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none}
-#nitro span{position:absolute;inset:7px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff7a3c,#e23b2e);color:#fff;font:700 15px var(--yazi);letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
-#nitro.basili span{background:linear-gradient(180deg,#ffe37a,#f2b61e);color:#2b1a00;text-shadow:none}
-#nitro.bos span{background:linear-gradient(180deg,#7d74a8,#5a5187)}
+#nitro{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 42px);width:min(40%,176px);height:48px;border-radius:26px;border:4px solid #fff;cursor:pointer;padding:0;overflow:hidden;
+  --dolu:100%;background:rgba(30,22,80,.82);box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none}
+#nitro::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--dolu);background:linear-gradient(180deg,#ffd23a,#ff8a2b 55%,#e2531e);box-shadow:inset 0 -6px 0 rgba(0,0,0,.16),inset 0 5px 0 rgba(255,255,255,.35);transition:width .12s linear}
+#nitro span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 17px var(--yazi);letter-spacing:1.5px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#nitro:not(.bos){animation:chNabiz 1.1s ease-in-out infinite;transform-origin:center}
+#nitro.bos span{color:#cfc6f0}
+#nitro.basili{filter:brightness(1.2)}
 #sag[hidden]~#nitro{display:none}
 .yon.basili{background:#f39a2bdd;color:var(--murekkep)}
 .ov{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:#1a110e80;
@@ -86,7 +88,7 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.dugme:active{transform:none}}
 /* ---- Clay Hero uygulama teması (menu.css ile aynı dil): mor zemin, beyaz kenarlı hamur düğmeler, sarı başlık ---- */
 @keyframes chPop{0%{transform:scale(.86)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
-@keyframes chNabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes chNabiz{0%,100%{scale:1}50%{scale:1.045}}
 @keyframes chSalla{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @keyframes chYuz{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
 .ov{background:radial-gradient(circle at 50% 30%,rgba(96,72,190,.74),rgba(22,14,54,.94) 74%);overflow-x:hidden}
@@ -998,8 +1000,9 @@ function surus(dt){
   const p=PIST,u=(D.sag?1:0)-(D.sol?1:0);
   if(D.koruma>0)D.koruma-=dt;
   // nitro: tek atım. Depo doluyken tek dokunuş (düğme ya da iki başparmak birden) hepsini harcar; depo hemen boşalır, kendi kendine dolar, simit tam doldurur
-  {const iki=D.sol&&D.sag;if((D.nitroBas||iki)&&!D.nitroTut&&D.nitro>=.995&&!D.yavT){D.nitro=0;D.boost=4.4;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;D.nitro=Math.min(1,D.nitro+dt/30)}
+  {const iki=D.sol&&D.sag;if((D.nitroBas||iki)&&!D.nitroTut&&D.nitro>=.995&&!D.yavT){D.nitro=0;D.boost=4.4;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;D.nitro=Math.min(1,D.nitro+dt/25)}
   const vmax=(D.boost>0?36:VH)*(D.b?1:p.hizK[idx(D.s)]);
+  if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*Math.max(1,p.hizK[idx(D.s)]))D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
   if(D.boost>0)D.boost-=dt;
   // direksiyon: yerde tam, havada az (gerçekçi)
