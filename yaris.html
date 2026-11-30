@@ -36,13 +36,17 @@ body{background:var(--gece);color:var(--krem);font-family:var(--yazi);overflow:h
   font:700 38px var(--yazi);box-shadow:inset 0 -5px 0 #0006;touch-action:none;cursor:pointer}
 #sol{left:max(16px,env(safe-area-inset-left,0px))}
 #sag{right:max(16px,env(safe-area-inset-right,0px))}
-#nitro{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 42px);width:min(40%,176px);height:48px;border-radius:26px;border:4px solid #fff;cursor:pointer;padding:0;overflow:hidden;
-  --dolu:100%;background:rgba(30,22,80,.82);box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none}
-#nitro::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--dolu);background:linear-gradient(180deg,#ffd23a,#ff8a2b 55%,#e2531e);box-shadow:inset 0 -6px 0 rgba(0,0,0,.16),inset 0 5px 0 rgba(255,255,255,.35);transition:width .12s linear}
-#nitro span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 17px var(--yazi);letter-spacing:1.5px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
-#nitro:not(.bos){animation:chNabiz 1.1s ease-in-out infinite;transform-origin:center}
-#nitro.bos span{color:#cfc6f0}
-#nitro.basili{filter:brightness(1.2)}
+#nitro{position:absolute;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom,0px) + 126px);width:min(74%,320px);height:34px;border-radius:18px;border:3px solid rgba(255,255,255,.95);cursor:pointer;padding:0;overflow:hidden;
+  --dolu:100%;background:linear-gradient(180deg,#0c1740,#1a2a6c);box-shadow:0 5px 0 rgba(0,0,0,.35),inset 0 4px 8px rgba(0,0,0,.55);touch-action:none}
+#nitro::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--dolu);border-radius:0 12px 12px 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(90deg,#3b5bff,#2f9bff 55%,#39e0f0);box-shadow:inset 0 -5px 0 rgba(0,0,40,.22),0 0 14px #39d0e8aa}
+#nitro::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(8,14,50,.5) calc(10% - 2px) 10%);pointer-events:none}
+#nitro span{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font:700 15px var(--yazi);letter-spacing:3px;text-shadow:0 2px 0 rgba(0,0,40,.6),0 0 6px rgba(0,0,40,.5)}
+#nitro span::before{content:"⚡";letter-spacing:0;font-size:16px}
+#nitro:not(.bos):not(.akt){animation:nitroIsik 1.1s ease-in-out infinite}
+#nitro.bos span{color:#a9b6ee}
+#nitro.akt::before{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 42%),linear-gradient(90deg,#39e0f0,#b9f6ff)}
+@keyframes nitroIsik{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 0 #39d0e800}50%{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 6px #39d0e866}}
 #sag[hidden]~#nitro{display:none}
 .yon.basili{background:#f39a2bdd;color:var(--murekkep)}
 .ov{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:#1a110e80;
@@ -931,7 +935,7 @@ function bilgi(t,sure=1.2){$('bilgi').textContent=t;$('bilgi').hidden=false;D.bi
 function yarisBaslat(no){
   if(!PIST||PIST.no!==no||PIST.gorunus!==ayar.gorunus){pistKur(no);PIST.gorunus=ayar.gorunus}
   arabaYap();sesHazirla();if(actx&&actx.state==='suspended')actx.resume();
-  Object.assign(D,{durum:'geri',b:0,s:4,d:0,dv:0,a:0,v:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,koruma:0,dusT:0,sallanti:0,ezilme:0,geriT:3.6,bilgiT:0,can:3,takla:0,nitro:1,nitroBas:false});
+  Object.assign(D,{durum:'geri',b:0,s:4,d:0,dv:0,a:0,v:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,koruma:0,dusT:0,sallanti:0,ezilme:0,geriT:3.6,bilgiT:0,can:3,takla:0,nitro:1,nitroBas:false,nitroAkt:false});
   D.y=D.sonY=yolY(D.s);canCiz();izTemizle();
   PIST.simitler.forEach(c=>{c.alindi=false;c.m.visible=true;c.m.scale.setScalar(1)});
   PIST.kuslar.forEach(k=>{k.ucT=-1;k.m.visible=true;k.m.position.copy(k.p0)});PIST.canavarlar.forEach(m=>{m.vurulan=false;m.sp.visible=true;if(m.model){m.kacti=false;m.kacT=0;m.d=m.d0??(m.d0=m.d)}});
@@ -992,15 +996,16 @@ function guncelle(dt){
     c.m.position.set(f.P.x+f.N.x*c.d,f.P.y+c.h,f.P.z+f.N.z*c.d);c.m.rotation.set(0,Math.atan2(f.T.x,f.T.z)+performance.now()/400,0)}
   parcaGuncelle(dt);
   arabaYerlestir(dt);kameraYerlestir(false,dt);
-  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.995)}
+  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.995&&!D.nitroAkt);nb.classList.toggle('akt',!!D.nitroAkt)}
   if(D.durum!=='menu'){$('hSure').textContent=D.sure.toFixed(1);$('ilerlemeI').style.width=Math.min(100,D.s/PIST.bitis*100)+'%'}
 }
 
 function surus(dt){
   const p=PIST,u=(D.sag?1:0)-(D.sol?1:0);
   if(D.koruma>0)D.koruma-=dt;
-  // nitro: tek atım. Depo doluyken tek dokunuş (düğme ya da iki başparmak birden) hepsini harcar; depo hemen boşalır, kendi kendine dolar, simit tam doldurur
-  {const iki=D.sol&&D.sag;if((D.nitroBas||iki)&&!D.nitroTut&&D.nitro>=.995&&!D.yavT){D.nitro=0;D.boost=4.4;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;D.nitro=Math.min(1,D.nitro+dt/25)}
+  // nitro: depo doluyken tek dokunuş (çubuk ya da iki başparmak birden) başlatır; çubuk hızlanma boyunca azalarak boşalır, sonra kendi kendine dolar; simit %30 doldurur
+  {const iki=D.sol&&D.sag,NS=4.4;if((D.nitroBas||iki)&&!D.nitroTut&&!D.nitroAkt&&D.nitro>=.995&&!D.yavT){D.nitroAkt=true;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;
+   if(D.nitroAkt){D.nitro=Math.max(0,D.nitro-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D.nitro<=0)D.nitroAkt=false}else D.nitro=Math.min(1,D.nitro+dt/25)}
   const vmax=(D.boost>0?36:VH)*(D.b?1:p.hizK[idx(D.s)]);
   if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*Math.max(1,p.hizK[idx(D.s)]))D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
@@ -1053,7 +1058,7 @@ function surus(dt){
   else if(!m.vurulan&&Math.abs(D.s-m.s)<1.4&&Math.abs(D.d-m.d)<1.2&&D.y<yolY(m.s)+1.5){
     m.vurulan=true;const f=cerceve(m.s,C2);m.v.copy(f.T).multiplyScalar(D.v*.5).addScaledVector(f.N,(m.d>=D.d?1:-1)*8).add(new THREE.Vector3(0,12,0));
     D.v*=.72;D.sallanti=.3;cal('pop',.7);bilgi('Bam!',.6)}
-  for(const c of p.simitler)if(c.b===D.b&&!c.alindi&&Math.abs(D.s-c.s)<1.3&&Math.abs(D.d-c.d)<1.1&&Math.abs(D.y+.5-(yolY(c.s)+c.h))<1.4){c.alindi=true;c.t=0;D.simit++;D.nitro=Math.min(1,D.nitro+.3);cal('simit',.5,.03);bilgi(D.nitro>=.995?'Nitro hazır!':'Nitro +%30',.7)}
+  for(const c of p.simitler)if(c.b===D.b&&!c.alindi&&Math.abs(D.s-c.s)<1.3&&Math.abs(D.d-c.d)<1.1&&Math.abs(D.y+.5-(yolY(c.s)+c.h))<1.4){c.alindi=true;c.t=0;D.simit++;if(!D.nitroAkt)D.nitro=Math.min(1,D.nitro+.3);cal('simit',.5,.03);bilgi(D.nitro>=.995?'Nitro hazır!':'Nitro +%30',.7)}
   if(!D.hava&&Math.abs(D.s-(D.izS||0))>.55){D.izS=D.s;izBirak()}
   if(!D.hava&&D.v>8){D.tozT-=dt;if(D.tozT<=0){D.tozT=.06;tozCikar(.8)}}
   while(D.cpi<p.cp.length-1&&D.s>p.cp[D.cpi+1]+2)D.cpi++;
