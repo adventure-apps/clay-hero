@@ -276,7 +276,7 @@ const PISTLER=[
 ];
 let ayar={gorunus:GORUNUSLER[0],renk:0,araba:0};const ARABALAR=['Klasik','Alev','Canavar'];
 // araba farkları (küçük tutuldu): Klasik uzun nitro; Alev nitroda en hızlı; Canavar yokuşta güçlü ve çok seker ama düzde biraz yavaş
-const ARABA_OZ=[{hiz:1,yokus:1,nitroH:39.6,nitroS:5.3,sek:.48,not:'Nitrosu en uzun süren'},{hiz:1,yokus:1,nitroH:41.6,nitroS:4.4,sek:.48,not:'Nitroda en hızlı'},{hiz:.95,yokus:1.15,nitroH:39.6,nitroS:4.4,sek:.62,not:'Yokuşta güçlü, çok seker; düzde biraz yavaş'}];
+const ARABA_OZ=[{hiz:1,yokus:1,nitroH:39.6,nitroS:5.3,sek:.48,not:'Nitrosu en uzun süren'},{hiz:1,yokus:1,nitroH:41.6,nitroS:4.4,sek:.48,not:'Nitroda en hızlı'},{hiz:.95,yokus:1.265,nitroH:39.6,nitroS:4.4,sek:.62,not:'Yokuşta güçlü, çok seker; düzde biraz yavaş'}];
 const arabaOz=()=>ARABA_OZ[ayar.araba|0]||ARABA_OZ[0];
 try{const k=JSON.parse(localStorage.getItem('clayHero')||'{}')||{};const g=k.sac+'_'+k.renk+'_'+k.ten;if(GORUNUSLER.includes(g))ayar.gorunus=g}catch(_){}
 try{const a=JSON.parse(localStorage.getItem('yaris_ayar')||'null');if(a&&GORUNUSLER.includes(a.gorunus))ayar=a}catch(_){}
@@ -1050,9 +1050,10 @@ function surus(dt){
     if(!bos&&D.y<=ry&&Math.abs(D.d-p.merk[i])<=p.ww[i]/2+.2){
       if(D.y<ry-1.6){yan();return}                                           // rampanın ön yüzüne çarptı
       const darbe=D.v*egimAt(D.s)-D.vy;                                               // yere göre dikey çarpma hızı
-      if(Math.abs(D.hy||0)>.12){D.dv+=Math.sin(D.hy)*D.v*.18;if(Math.abs(D.hy)>.4){D.v*=.82;D.sallanti=Math.max(D.sallanti,.2);bilgi('Yan indin!',.6)}}
+      if(Math.abs(D.hy||0)>.12){D.dv+=Math.sin(D.hy)*D.v*.18;if(Math.abs(D.hy)>.4&&!p.yumus[i]){D.v*=.82;D.sallanti=Math.max(D.sallanti,.2);bilgi('Yan indin!',.6)}}
       D.y=ry;D.sonY=ry;D.ezilme=Math.min(.5,.15+darbe*.025);D.yunusV+=Math.min(3.5,darbe*.22);D.yalpaV+=(Math.random()-.5)*Math.min(3,darbe*.2);
-      if(darbe>3.5&&!p.yumus[i]){D.vy=D.v*egimAt(D.s)+darbe*arabaOz().sek;D.y=ry+.02;cal('inis',.3+Math.min(.5,darbe*.03),.15);if(darbe>9)bilgi(darbe>16?'Boing!':'Hop!',.5);D.sallanti=Math.min(.3,darbe*.015)}  // trambolin gibi seker
+      if(darbe>3.5&&!p.yumus[i]&&egimAt(D.s)<.15){D.vy=D.v*egimAt(D.s)+Math.min(7.2,darbe*arabaOz().sek);   // rampanın üstüne inince sekmez; sekme yüksekliği sınırlı (bir sonraki rampayı ıskalatmasın)
+       D.y=ry+.02;cal('inis',.3+Math.min(.5,darbe*.03),.15);if(darbe>9)bilgi(darbe>16?'Boing!':'Hop!',.5);D.sallanti=Math.min(.3,darbe*.015)}  // trambolin gibi seker
       else{D.hava=false;D.vy=D.v*egimAt(D.s)}
       for(let q=0;q<5;q++)tozCikar(1.4)}
     if(D.y<D.sonY-9||((bos||p.kanal[i])&&D.y<p.sy[i]-2.6)){dus(bos?'Şapır!':'Hoppa!');return}
