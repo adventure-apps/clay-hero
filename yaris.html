@@ -1160,7 +1160,7 @@ function menuyeDon(){D.durum='menu';$('sonuc').hidden=true;$('hud').hidden=true;
 // ================= Güncelleme =================
 function rozetGuncelle(dt){const acik=ON.aktif&&D.durum!=='menu',t=performance.now();for(const r of PIST.rozetler){const gor=acik&&t>r.al;r.m.visible=gor;if(!gor)continue;r.m.position.y=r.y0+Math.sin(t/260+r.s)*.18;
     if(D.durum==='yaris'&&!D.b&&Math.abs(D.s-r.s)<1.6&&Math.abs(D.d-r.d)<1.5&&D.y<r.y0+1.2){r.al=t+9000;cal('simit',.5,.03);const k=kahOz();
-      if(k&&k.guc===r.tip){D.guc2=true;D.bagisik=null;bilgi('Gücün iki katı!',1.1)}else{D.bagisik=r.tip;D.bagisikAd=r.ad;D.guc2=false;bilgi(r.ad+' gücüne bağışıksın',1.2)}   // yalnızca son alınan simge geçerlidir}}}
+      if(k&&k.guc===r.tip){D.guc2=true;D.bagisik=null;bilgi('Gücün iki katı!',1.1)}else{D.bagisik=r.tip;D.bagisikAd=r.ad;D.guc2=false;bilgi(r.ad+' gücüne bağışıksın',1.2)}}}}
 function guncelle(dt){if(PIST&&PIST.rozetler)rozetGuncelle(dt);
   if(D.bilgiT>0){D.bilgiT-=dt;if(D.bilgiT<=0)$('bilgi').hidden=true}
   if(D.durum==='geri'){
