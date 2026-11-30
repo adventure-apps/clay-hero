@@ -998,7 +998,7 @@ function surus(dt){
   const p=PIST,u=(D.sag?1:0)-(D.sol?1:0);
   if(D.koruma>0)D.koruma-=dt;
   // nitro: tek atım. Depo doluyken tek dokunuş (düğme ya da iki başparmak birden) hepsini harcar; depo hemen boşalır, kendi kendine dolar, simit tam doldurur
-  {const iki=D.sol&&D.sag;if((D.nitroBas||iki)&&!D.nitroTut&&D.nitro>=.995&&!D.yavT){D.nitro=0;D.boost=2.2;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;D.nitro=Math.min(1,D.nitro+dt/45)}
+  {const iki=D.sol&&D.sag;if((D.nitroBas||iki)&&!D.nitroTut&&D.nitro>=.995&&!D.yavT){D.nitro=0;D.boost=4.4;cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas||iki;D.nitro=Math.min(1,D.nitro+dt/30)}
   const vmax=(D.boost>0?36:VH)*(D.b?1:p.hizK[idx(D.s)]);
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
   if(D.boost>0)D.boost-=dt;
