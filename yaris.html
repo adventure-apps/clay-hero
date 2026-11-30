@@ -118,6 +118,13 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {HorizontalTiltShiftShader} from 'three/addons/shaders/HorizontalTiltShiftShader.js';
+import {VerticalTiltShiftShader} from 'three/addons/shaders/VerticalTiltShiftShader.js';
 
 const $=id=>document.getElementById(id);
 const V='oyun/varlik/',TV='oyun/tirtil/varlik/';
@@ -134,7 +141,7 @@ const PISTLER=[
   {ad:'İstanbul Sokakları',tohum:11,uzunluk:1250,sapma:8,sira:['tepe','atlama','tepe','kopru','atlama','tepe','atlama','kopru','tepe','atlama'],
    gorsel:'oyun/varlik/arka.jpg',gok:'#f7c9a0',su:'#4aa3c9',simit:9,engel:8,canavarK:['t_yur1','t_yur2'],
    cephe:[[0,245,165,250],[178,195,128,300],[1150,275,130,220],[1040,205,110,290],[935,275,95,220],[308,295,92,200]],
-   ufuk:[300,40,680,405]},
+   ufuk:[330,60,620,270]},
 ];
 let ayar={gorunus:GORUNUSLER[0],renk:0};
 try{const k=JSON.parse(localStorage.getItem('clayHero')||'{}')||{};const g=k.sac+'_'+k.renk+'_'+k.ten;if(GORUNUSLER.includes(g))ayar.gorunus=g}catch(_){}
@@ -177,11 +184,14 @@ renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('oyun').appendChild(renderer.domElement);
 const kamera=new THREE.PerspectiveCamera(66,1,.1,420);
-function boyutla(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);kamera.aspect=w/h;kamera.fov=w<h?72:62;kamera.updateProjectionMatrix()}
+const kompoz=new EffectComposer(renderer);const ts1=new ShaderPass(HorizontalTiltShiftShader),ts2=new ShaderPass(VerticalTiltShiftShader);
+kompoz.addPass(new RenderPass(sahne,kamera));kompoz.addPass(ts1);kompoz.addPass(ts2);kompoz.addPass(new OutputPass());
+ts1.uniforms.r.value=ts2.uniforms.r.value=.42;   // netlik çizgisi: arabanın hizası
+function boyutla(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);kompoz.setSize(w,h);kompoz.setPixelRatio(renderer.getPixelRatio());ts1.uniforms.h.value=1.6/w;ts2.uniforms.v.value=1.6/h;kamera.aspect=w/h;kamera.fov=w<h?72:62;kamera.updateProjectionMatrix()}
 addEventListener('resize',boyutla);boyutla();
 
-const gokIsik=new THREE.HemisphereLight('#fff6e6','#7a5a3a',1.15);sahne.add(gokIsik);
-const gunes=new THREE.DirectionalLight('#fff1d6',1.7);gunes.castShadow=true;gunes.shadow.mapSize.set(1024,1024);
+const gokIsik=new THREE.HemisphereLight('#ffffff','#888888',1.5);sahne.add(gokIsik);
+const gunes=new THREE.DirectionalLight('#ffffff',2);gunes.castShadow=true;gunes.shadow.mapSize.set(1024,1024);
 Object.assign(gunes.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:120});gunes.shadow.bias=-.0008;
 sahne.add(gunes,gunes.target);
 
@@ -227,8 +237,8 @@ function sablon(sahneObj){const g=new THREE.Group(),o=sahneObj;const b=new THREE
   o.position.set(-c.x,-b.min.y,-c.z);g.add(o);o.traverse(m=>{if(m.isMesh){m.receiveShadow=true;if(m.material){m.material.roughness=.85;m.material.metalness=0}}});
   g.userData.boy=b.getSize(new THREE.Vector3());return g}
 function modelYukle(ad,yol){return gltf.loadAsync(yol).then(r=>{MODEL[ad]=sablon(r.scene)}).catch(e=>console.warn('model yüklenemedi',yol,e))}
-const MODELLER=[['araba','oyun/yaris/model/araba.glb'],
-  ...['mavi','yesil','dukkan'].flatMap(r=>[['ev_'+r,'oyun/yaris/model/ev_'+r+'.glb'],['ev_'+r+'_uzak','oyun/yaris/model/ev_'+r+'_uzak.glb']])];
+const MODELLER=[['araba','oyun/yaris/model/araba.json'],
+  ...['mavi','yesil','dukkan'].flatMap(r=>[['ev_'+r,'oyun/yaris/model/ev_'+r+'.json'],['ev_'+r+'_uzak','oyun/yaris/model/ev_'+r+'_uzak.json']])];
 
 // ---------- Görseller ----------
 const GOR={};const yukleyici=new THREE.TextureLoader();
@@ -330,10 +340,10 @@ function pistKur(no){
 
   // --- dokular: şehir görselinden ---
   const parke=doku(kirp(img,0,548,1280,166,1024,0)),kaldirimTas=doku(kirp(img,0,498,1280,44,1024,64));
-  parke.repeat.set(.55,1);
+  parke.repeat.set(1.3,1);parke.anisotropy=8;
   // --- sokak (parke), kaldırım, kanal ---
   const yolMat=hamur('#ffffff',{ek:{map:parke},b:.8});
-  serit(0,n,i=>kanal[i]?null:[nokta(i,-W/2-.01,sy[i]),nokta(i,W/2+.01,sy[i]),i/6],yolMat);
+  serit(0,n,i=>kanal[i]?null:[nokta(i,-W/2-.01,sy[i]),nokta(i,W/2+.01,sy[i]),i/2.6],yolMat);
   const kMat=hamur('#ffffff',{ek:{map:kaldirimTas},b:.8}),kUstDoku=parke.clone();kUstDoku.repeat.set(.35,1);kUstDoku.needsUpdate=true;const kUst=hamur('#f3e6d6',{ek:{map:kUstDoku},b:1});
   for(const yan of [-1,1]){
     serit(0,n,i=>kanal[i]?null:[nokta(i,yan*W/2,sy[i]),nokta(i,yan*W/2,sy[i]+.35),i/3],kMat);
@@ -381,8 +391,8 @@ function pistKur(no){
     lod.scale.setScalar(sk);lod.position.set(...nokta(orta,yan*(BINA_ON+der/2-.4),by));
     const yon=N[orta].clone().multiplyScalar(-yan);lod.rotation.y=Math.atan2(-yon.z,yon.x);
     grup.add(lod);
-    if(R()<.85){const r2=evler[(sira+1)%evler.length],s2=MODEL['ev_'+r2+'_uzak']||MODEL['ev_'+r2],k2=sk*(1.05+R()*.25),b2=s2.userData.boy,arka=s2.clone();
-      arka.scale.setScalar(k2);arka.position.set(...nokta(orta,yan*(BINA_ON+der+b2.x*k2/2+1.5),by-.2));arka.rotation.y=lod.rotation.y;grup.add(arka)}
+    for(const sirano of [1]){const r2=evler[(sira+1)%evler.length],s2=MODEL['ev_'+r2+'_uzak']||MODEL['ev_'+r2],k2=sk*(1.05+R()*.25),b2=s2.userData.boy,arka=s2.clone();
+      arka.scale.setScalar(k2*(1+sirano*.12));arka.position.set(...nokta(orta,yan*(BINA_ON+der*sirano+b2.x*k2/2+1.5*sirano),by-.2+sirano*1.5));arka.rotation.y=lod.rotation.y;grup.add(arka)}
     i+=gen+.4}}
   // sokak lambaları
   for(let i=20;i<n-10;i+=22)for(const yan of [-1,1]){if(kanal[i])continue;const p=nokta(i,yan*(W/2+1),sy[i]+.35);
@@ -419,7 +429,7 @@ function pistKur(no){
   sahne.add(grup);
   // ufuk: şehrin silüeti her zaman sokağın ucunda
   ufuk.material.map=doku(kirp(img,def.ufuk[0],def.ufuk[1],def.ufuk[2],def.ufuk[3],1024),false);ufuk.material.needsUpdate=true;ufuk.scale.set(def.ufuk[2]/def.ufuk[3]*150,150,1);
-  sahne.background=new THREE.Color(def.gok);sahne.fog=new THREE.Fog(def.gok,90,300);
+  sahne.background=new THREE.Color(def.gok);sahne.fog=new THREE.Fog(def.gok,180,380);
   PIST={no,def,n,P,T,N,U,yy,sy,ww,bosluk,kanal,kopru,rampa:Uint8Array.from(ramp,v=>v>.01?1:0),atlamalar,hizlar,simitler,taslar,canavarlar,cp,bitis,grup};
 }
 const ufuk=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({fog:false,depthWrite:false,transparent:false}));ufuk.renderOrder=-1;sahne.add(ufuk);
@@ -596,7 +606,7 @@ function kameraYerlestir(ani,dt=.016){
 }
 
 function ufukYerlestir(){const y=Math.atan2(kamBakS.x-kamera.position.x,kamBakS.z-kamera.position.z);
-  ufuk.position.set(kamera.position.x+Math.sin(y)*330,kamera.position.y+ufuk.scale.y*.28,kamera.position.z+Math.cos(y)*330);ufuk.rotation.set(0,y+Math.PI,0)}
+  ufuk.position.set(kamera.position.x+Math.sin(y)*330,kamera.position.y+ufuk.scale.y*.38,kamera.position.z+Math.cos(y)*330);ufuk.rotation.set(0,y+Math.PI,0)}
 // ================= Girdi =================
 function basili(btn,yan,deger){D[yan]=deger;btn.classList.toggle('basili',deger)}
 for(const [id,yan] of [['sol','sol'],['sag','sag']]){const b=$(id);
