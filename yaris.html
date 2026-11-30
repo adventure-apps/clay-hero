@@ -1014,17 +1014,18 @@ function guncelle(dt){
     c.m.position.set(f.P.x+f.N.x*c.d,f.P.y+c.h,f.P.z+f.N.z*c.d);c.m.rotation.set(0,Math.atan2(f.T.x,f.T.z)+performance.now()/400,0)}
   parcaGuncelle(dt);
   arabaYerlestir(dt);kameraYerlestir(false,dt);
-  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.995&&!D.nitroAkt);nb.classList.toggle('akt',!!D.nitroAkt);$('nitroYazi').hidden=!(D.durum==='yaris'&&nitroIpucu<3&&(D.nitro??1)>=.995&&!D.nitroAkt&&D.sure>2)}
+  motorAyarla(D.v,D.boost);{const nb=$('nitro');nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.classList.toggle('bos',(D.nitro??1)<.8&&!D.nitroAkt);nb.classList.toggle('akt',!!D.nitroAkt);$('nitroYazi').hidden=!(D.durum==='yaris'&&nitroIpucu<3&&(D.nitro??1)>=.8&&!D.nitroAkt&&D.sure>2)}
   if(D.durum!=='menu'){$('hSure').textContent=D.sure.toFixed(1);$('ilerlemeI').style.width=Math.min(100,D.s/PIST.bitis*100)+'%'}
 }
 
 function surus(dt){
   const p=PIST,u=(D.sag?1:0)-(D.sol?1:0);
   if(D.koruma>0)D.koruma-=dt;
+  // (çubuk kırmızı dilime, %80'e gelince de kullanılabilir: süre depodaki kadar olur; nitro açıkken alınan simit süreyi uzatır)
   // nitro: depo doluyken tek dokunuş (çubuk ya da iki başparmak birden) başlatır; çubuk hızlanma boyunca azalarak boşalır, sonra kendi kendine dolar; simit %30 doldurur
-  {const iki=D.nitroDok,NS=4.4;D.nitroDok=false;if(((D.nitroBas&&!D.nitroTut)||iki)&&!D.nitroAkt&&D.nitro>=.995&&!D.yavT){D.nitroAkt=true;nitroIpucu++;try{localStorage.setItem('yaris_nitroIpucu',nitroIpucu)}catch(_){}cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas;
+  {const iki=D.nitroDok,NS=4.4;D.nitroDok=false;if(((D.nitroBas&&!D.nitroTut)||iki)&&!D.nitroAkt&&D.nitro>=.8&&!D.yavT){D.nitroAkt=true;nitroIpucu++;try{localStorage.setItem('yaris_nitroIpucu',nitroIpucu)}catch(_){}cal('hizli',.5,.6);bilgi('Nitro!',.5)}D.nitroTut=D.nitroBas;
    if(D.nitroAkt){D.nitro=Math.max(0,D.nitro-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D.nitro<=0)D.nitroAkt=false}else D.nitro=Math.min(1,D.nitro+dt/20.6)}
-  const vmax=(D.boost>0?36:VH)*(D.b?1:p.hizK[idx(D.s)]);
+  const vmax=(D.boost>0?(D.nitroAkt?39.6:36):VH)*(D.b?1:p.hizK[idx(D.s)]);
   if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*Math.max(1,p.hizK[idx(D.s)]))D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
   if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*dt);else D.v=Math.max(vmax,D.v-9*dt);
   if(D.boost>0)D.boost-=dt;
@@ -1076,7 +1077,7 @@ function surus(dt){
   else if(!m.vurulan&&Math.abs(D.s-m.s)<1.4&&Math.abs(D.d-m.d)<1.2&&D.y<yolY(m.s)+1.5){
     m.vurulan=true;const f=cerceve(m.s,C2);m.v.copy(f.T).multiplyScalar(D.v*.5).addScaledVector(f.N,(m.d>=D.d?1:-1)*8).add(new THREE.Vector3(0,12,0));
     D.v*=.72;D.sallanti=.3;cal('pop',.7);bilgi('Bam!',.6)}
-  for(const c of p.simitler)if(c.b===D.b&&!c.alindi&&Math.abs(D.s-c.s)<1.3&&Math.abs(D.d-c.d)<1.1&&Math.abs(D.y+.5-(yolY(c.s)+c.h))<1.4){c.alindi=true;c.t=0;D.simit++;D.nitro=Math.min(1,D.nitro+.3);cal('simit',.5,.03);bilgi(D.nitro>=.995?'Nitro hazır!':'Nitro +%30',.7)}
+  for(const c of p.simitler)if(c.b===D.b&&!c.alindi&&Math.abs(D.s-c.s)<1.3&&Math.abs(D.d-c.d)<1.1&&Math.abs(D.y+.5-(yolY(c.s)+c.h))<1.4){c.alindi=true;c.t=0;D.simit++;D.nitro=Math.min(1,D.nitro+.3);cal('simit',.5,.03);bilgi(D.nitroAkt?'Nitro uzadı!':D.nitro>=.8?'Nitro hazır!':'Nitro +%30',.7)}
   if(!D.hava&&Math.abs(D.s-(D.izS||0))>.55){D.izS=D.s;izBirak()}
   if(!D.hava&&D.v>8){D.tozT-=dt;if(D.tozT<=0){D.tozT=.06;tozCikar(.8)}}
   while(D.cpi<p.cp.length-1&&D.s>p.cp[D.cpi+1]+2)D.cpi++;
