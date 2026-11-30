@@ -151,18 +151,18 @@ const kaydet=()=>{try{localStorage.setItem('yaris_ayar',JSON.stringify(ayar));lo
 
 // ================= Ses =================
 const SESLER={simit:'oyun/kosu/ses/e_simit.mp3',hizli:'oyun/tirtil/ses/e_hizli.mp3',firla:'oyun/tirtil/ses/e_firla.mp3',tas:'oyun/tirtil/ses/e_tas.mp3',
-  surt:'oyun/tirtil/ses/e_surt.mp3',pop:'oyun/ses/e_pop.mp3',ah:'oyun/ses/e_ah.mp3',zafer:'oyun/ses/e_zafer.mp3',tik:'oyun/tirtil/ses/e_tik.mp3'};
+  surt:'oyun/tirtil/ses/e_surt.mp3',inis:'oyun/yaris/ses/inis.mp3',carpma:'oyun/yaris/ses/carpma.mp3',pop:'oyun/ses/e_pop.mp3',ah:'oyun/ses/e_ah.mp3',zafer:'oyun/ses/e_zafer.mp3',tik:'oyun/tirtil/ses/e_tik.mp3'};
 const havuz={},sonCal={};let sessiz=false,muzik=null,actx=null,motor=null;
 try{sessiz=localStorage.getItem('yaris_sessiz')==='1'}catch(_){}
 function sesHazirla(){
   if(muzik)return;
   for(const k in SESLER)havuz[k]=[0,1,2].map(()=>{const a=new Audio(SESLER[k]);a.preload='auto';return a});
   muzik=new Audio('oyun/kosu/ses/muzik.mp3');muzik.loop=true;muzik.volume=.25;
-  try{ // motor uğultusu
+  try{ // motor: uzaktan kumandalı araba motoru kaydı, döngüde; hız arttıkça incelir
     actx=new (window.AudioContext||window.webkitAudioContext)();
-    const o=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();
-    o.type='sawtooth';o.frequency.value=60;f.type='lowpass';f.frequency.value=380;g.gain.value=0;
-    o.connect(f);f.connect(g);g.connect(actx.destination);o.start();motor={o,f,g};
+    const g=actx.createGain();g.gain.value=0;g.connect(actx.destination);motor={g,src:null};
+    fetch('oyun/yaris/ses/motor.mp3').then(r=>r.arrayBuffer()).then(b=>actx.decodeAudioData(b)).then(buf=>{
+      const src=actx.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=.04;src.loopEnd=Math.max(.2,buf.duration-.08);src.connect(g);src.start();motor.src=src}).catch(()=>{});
   }catch(_){}
 }
 function cal(k,ses=.6,ara=.08){
@@ -170,8 +170,9 @@ function cal(k,ses=.6,ara=.08){
   const a=havuz[k].find(a=>a.paused||a.ended)||havuz[k][0];try{a.currentTime=0;a.volume=ses;a.play().catch(()=>{})}catch(_){}
 }
 function motorAyarla(v,boost){
-  if(!motor||!actx)return;const t=actx.currentTime,acik=!sessiz&&(D.durum==='yaris');
-  motor.g.gain.setTargetAtTime(acik?.03:0,t,.1);motor.o.frequency.setTargetAtTime(45+v*2.1,t,.08);motor.f.frequency.setTargetAtTime(boost>0?900:380,t,.2);
+  if(!motor||!actx||!motor.src)return;const t=actx.currentTime,acik=!sessiz&&(D.durum==='yaris'||D.durum==='geri');
+  motor.g.gain.setTargetAtTime(acik?(D.hava?.1:.16):0,t,.12);
+  motor.src.playbackRate.setTargetAtTime(.55+v/VH*.55+(D.hava?.25:0)+(boost>0?.15:0),t,.1);   // havada tekerler boşa döner
 }
 function sesGuncelle(){$('sesBtn').textContent=sessiz?'×':'♪';$('sesBtn').setAttribute('aria-label',sessiz?'Sesi aç':'Sesi kapat');
   if(muzik){if(sessiz||D.durum==='menu')muzik.pause();else muzik.play().catch(()=>{})}}
@@ -599,7 +600,7 @@ function surus(dt){
   if(!D.hava){
     // yol, yerçekiminin izin verdiğinden hızlı düşüyorsa araba havalanır (tepeler, rampa ucu)
     const vyYol=(ry-D.y)/dt;
-    if(bos||vyYol<D.vy-G*dt*1.15){if(bos&&p.rampa[idx(D.s-D.v*dt)]){D.vy=D.v*AT.egim;D.y=Math.max(D.y,p.sy[i-1]+AT.hk)}D.hava=true;D.vy-=G*dt;D.y+=D.vy*dt;if(D.vy>6){cal('firla',.5,.5)}}
+    if(bos||vyYol<D.vy-G*dt*1.15){if(bos&&p.rampa[idx(D.s-D.v*dt)]){D.vy=D.v*AT.egim;D.y=Math.max(D.y,p.sy[i-1]+AT.hk)}D.hava=true;D.vy-=G*dt;D.y+=D.vy*dt;}
     else{D.vy=(ry-D.y)/dt;D.y=ry;D.sonY=ry}
   }else{
     D.vy-=G*dt;D.y+=D.vy*dt;
@@ -607,7 +608,7 @@ function surus(dt){
       if(D.y<ry-1.6){yan();return}                                           // rampanın ön yüzüne çarptı
       const darbe=D.v*egimAt(D.s)-D.vy;                                               // yere göre dikey çarpma hızı
       D.y=ry;D.sonY=ry;D.ezilme=Math.min(.5,.15+darbe*.025);
-      if(darbe>3.5){D.vy=D.v*egimAt(D.s)+darbe*.48;D.y=ry+.02;cal('firla',.25+Math.min(.3,darbe*.02),.12);if(darbe>9)bilgi(darbe>16?'Boing!':'Hop!',.5);D.sallanti=Math.min(.3,darbe*.015)}  // trambolin gibi seker
+      if(darbe>3.5){D.vy=D.v*egimAt(D.s)+darbe*.48;D.y=ry+.02;cal('inis',.3+Math.min(.5,darbe*.03),.15);if(darbe>9)bilgi(darbe>16?'Boing!':'Hop!',.5);D.sallanti=Math.min(.3,darbe*.015)}  // trambolin gibi seker
       else{D.hava=false;D.vy=D.v*egimAt(D.s)}
       for(let q=0;q<5;q++)tozCikar(1.4)}
     if(D.y<D.sonY-9||(bos&&D.y<p.sy[i]-2.6)){dus(bos?'Şapır!':'Hoppa!');return}
@@ -634,7 +635,7 @@ function tozCikar(guc){const f=cerceve(D.s-.9,C2);for(const yan of [-.5,.5]){con
 function canCiz(){$('hCan').innerHTML=[0,1,2].map(i=>`<img src="oyun/varlik/kalp.png" alt="" style="opacity:${i<D.can?1:.22}">`).join('');$('hCan').setAttribute('aria-label',D.can+' can')}
 function atesCikar(guc){if(!araba)return;const p=araba.position;for(let q=0;q<2*guc;q++){const r=Math.random();
   parca(new THREE.Vector3(p.x+(Math.random()-.5)*.8,p.y+.4,p.z+(Math.random()-.5)*.8),r<.4?'#ff5a1f':r<.75?'#ffb52e':'#3a302c',new THREE.Vector3((Math.random()-.5)*3,2+Math.random()*4,(Math.random()-.5)*3),.6+Math.random()*.4,.5,r<.75?1.4:2.4,r<.75?.95:.7)}}
-function yan(){D.durum='yan';D.yanT=1.4;D.can--;D.dusme++;canCiz();D.vy=9;D.hava=true;D.sallanti=.7;cal('tas',.8);cal('ah',.6);bilgi('Yandın!',1.2);
+function yan(){D.durum='yan';D.yanT=1.4;D.can--;D.dusme++;canCiz();D.vy=9;D.hava=true;D.sallanti=.7;cal('carpma',.9);bilgi('Yandın!',1.2);
   for(let q=0;q<16;q++)atesCikar(1);if(D.can<=0)setTimeout(()=>{},0)}
 function yandin(){D.durum='bitti';$('sBaslik').textContent='Yandın!';$('sYildiz').innerHTML='';$('sSure').textContent=D.sure.toFixed(1)+' sn';
   const k=kayit[PIST.no];$('sEnIyi').textContent=k?k.sure.toFixed(1)+' sn':'—';$('sSimit').textContent=D.simit+' / '+PIST.simitler.length;
