@@ -872,16 +872,18 @@ function kodlaAraba(){
   const anten=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.9,6),hamur('#d8d2c8'));anten.position.set(.55,1.6,.95);anten.rotation.x=.15;g.add(anten);
   const top=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),hamur('#e0352b'));top.position.set(.55,2.52,1.1);g.add(top);
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData.tekerler=tekerler;return g}
-// araba rengi: dokudaki kırmızı gövde seçilen renge çevrilir (şeritler, lastikler aynı kalır)
+// araba rengi: gövdenin kırmızısı çizim sırasında (shader'da) seçilen renge çevrilir; şeritler ve lastikler aynı kalır. Doku kopyalanmaz, anında değişir
 const RENK_TON=[0,215,130,278,46],renkMat={};
-function tonDoku(tex,ton){const im=tex.image,w=im.width,h=im.height,c=tuval(w,h,g=>g.drawImage(im,0,0,w,h)),g=c.getContext('2d'),id=g.getImageData(0,0,w,h),d=id.data;
-  for(let i=0;i<d.length;i+=4){const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),df=mx-mn;if(mx<.12||df<mx*.3)continue;
-    let hh=mx===r?((gg-b)/df)%6:mx===gg?(b-r)/df+2:(r-gg)/df+4;hh*=60;if(hh<0)hh+=360;if(hh>24&&hh<336)continue;
-    const H=((ton+(hh>180?hh-360:hh)*.6)+360)%360,S=df/mx*(ton===46?.92:1),V=Math.min(1,mx*(ton===46?1.18:ton===130?.95:1)),C=V*S,X=C*(1-Math.abs(H/60%2-1)),m=V-C,k=Math.floor(H/60);
-    const q=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][k];d[i]=(q[0]+m)*255;d[i+1]=(q[1]+m)*255;d[i+2]=(q[2]+m)*255}
-  g.putImageData(id,0,0);const t=tex.clone();t.image=c;t.needsUpdate=true;return t}
-function renkUygula(m,idx){if(!idx||!RENK_TON[idx])return;m.traverse(o=>{if(!o.isMesh||!o.material||!o.material.map||!o.material.map.image)return;const an=idx+'|'+o.material.uuid;
-  if(!renkMat[an]){try{const k=o.material.clone();k.map=tonDoku(o.material.map,RENK_TON[idx]);renkMat[an]=k}catch(_){renkMat[an]=o.material}}o.material=renkMat[an]})}
+function renkUygula(m,idx){if(!idx||!RENK_TON[idx])return;const ton=RENK_TON[idx],par=ton===46?1.25:ton===130?.9:1;
+  m.traverse(o=>{if(!o.isMesh||!o.material||!o.material.map)return;const an=idx+'|'+o.material.uuid;
+    if(!renkMat[an]){const k=o.material.clone();k.onBeforeCompile=sh=>{sh.uniforms.uTon={value:ton};sh.uniforms.uPar={value:par};
+        sh.fragmentShader='uniform float uTon;uniform float uPar;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),df=mx-mn;
+         if(mx>.015&&df>mx*.45){float h=mx==c.r?mod((c.g-c.b)/df,6.):mx==c.g?(c.b-c.r)/df+2.:(c.r-c.g)/df+4.;h*=60.;
+          if(h<24.||h>336.){float hh=h>180.?h-360.:h,H=mod(uTon+hh*.6+360.,360.),S=df/mx,V=min(1.,mx*uPar),C=V*S,X=C*(1.-abs(mod(H/60.,2.)-1.)),mm=V-C;
+           vec3 q=H<60.?vec3(C,X,0.):H<120.?vec3(X,C,0.):H<180.?vec3(0.,C,X):H<240.?vec3(0.,X,C):H<300.?vec3(X,0.,C):vec3(C,0.,X);diffuseColor.rgb=q+mm;}}}`)};
+      k.customProgramCacheKey=()=>'arabaTon';renkMat[an]=k}
+    o.material=renkMat[an]})}
 // menüde seçilen arabanın önizlemesi: araba bir kez ayrı sahnede çizilip küçük tuvale aktarılır
 let onRT=null;
 function arabaOnizle(){const cv=$('arabaOn');if(!cv||!araba)return;const w=cv.width,h=cv.height;
