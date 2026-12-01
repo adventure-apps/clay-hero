@@ -101,3 +101,11 @@ Turbo her yarışta vardır; diğerleri rastgele seçilir.
 
 `oyun/yaris/ikon-512.png`, `ikon-192.png`, `ikon-180.png`; oyunun içindeki `ikonUret()` ile üretildi (kahramanlı Klasik araba, yıldızlı mor gökyüzü, Arnavut kaldırımı yol). `yaris.webmanifest` ana ekrana eklemeyi sağlar.
 Clay Hero'nun asıl ikonu kalitesinde (elle çizilmiş gibi hamur sahne) bir ikon için görselin Higgsfield'da üretilmesi gerekir.
+
+## Online sunucu
+
+- Claude görünümünde hazır oda servisi kullanılır. Dışarıda (GitHub Pages, uygulama) oyun kendi bağlantı servisimize bağlanır: `sunucu/` klasörü (Node.js + WebSocket, önünde Caddy ile SSL).
+- Kurulum ve işletim: `sunucu/README.md`. Droplet'te tek komutla kurulur.
+- Oyundaki adres `yaris.html` içindeki `SUNUCU` sabitidir (`wss://ALAN/ws`). Boşsa dışarıda online kapalı kalır.
+- Servis yalnızca izinli adreslerden (GitHub Pages, adventuredigital.com) bağlantı kabul eder; uygulama farklı bir adresten yayınlanırsa `IZINLI` listesine eklenmeli.
+- Servis oyuncu hesabı tutmaz; benzersiz profil adı için ileride hesap/veritabanı eklenmeli.

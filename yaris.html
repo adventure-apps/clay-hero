@@ -1529,14 +1529,44 @@ try{ON.ad=localStorage.getItem('yaris_ad')||''}catch(_){}
 const kisaOzet=m=>{let a=0xdeadbeef^m.length,b=0x41c6ce57^m.length;for(let i=0;i<m.length;i++){const c=m.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
   a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(36)+(a>>>0).toString(36)};
 const odaAdi=(id,sifre)=>'yaris-'+id+(sifre?'-'+kisaOzet(id+'|'+sifre)+kisaOzet(sifre+'#'+id):'');
+/* Online bağlantı: Claude görünümünde hazır oda servisi, dışarıda (GitHub Pages, uygulama) kendi sunucumuz (sunucu/ klasörü). */
+const SUNUCU='';
+function wsOda(adres){return new Promise((coz,red)=>{let ws,ben=null,ilk=true,kapali=false;const odalar=new Map(),bekleyen=new Map();
+  const yaz=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+  const al=ad=>{let o=odalar.get(ad);if(!o){o={uye:new Map(),din:new Set(),hata:new Set(),benD:{}};odalar.set(ad,o)}return o};
+  const liste=o=>[...o.uye].map(([peer,d])=>({peer,presence:d,isMe:peer===ben,kind:'viewer'}));
+  const duyur=o=>{const ch={peers:liste(o)};o.din.forEach(f=>{try{f(ch)}catch(_){}})};
+  const yuz=ad=>({peers:()=>liste(al(ad)),
+    onPeers(f,h){const o=al(ad);o.din.add(f);if(h)o.hata.add(h);return()=>{o.din.delete(f);if(h)o.hata.delete(h)}},
+    presence(y){const o=al(ad);for(const k in y){if(y[k]===null)delete o.benD[k];else o.benD[k]=y[k]}if(ben&&o.uye.has(ben)){o.uye.set(ben,{...o.benD});duyur(o)}yaz({t:'d',oda:ad,yama:y});return Promise.resolve()},
+    leave(){yaz({t:'cik',oda:ad});odalar.delete(ad);return Promise.resolve()}});
+  al('lobi');const kok=yuz('lobi');kok.join=ad=>new Promise((c,r)=>{if(!ws||ws.readyState!==1)return r(new Error('bagli degil'));al(ad);const z=setTimeout(()=>{bekleyen.delete(ad);odalar.delete(ad);r(new Error('zaman'))},6000);bekleyen.set(ad,{c:()=>{clearTimeout(z);c(yuz(ad))},r:e=>{clearTimeout(z);odalar.delete(ad);r(e)}});yaz({t:'gir',oda:ad})});
+  function ac(){try{ws=new WebSocket(adres)}catch(e){if(ilk)red(e);return}
+    ws.onopen=()=>yaz({t:'gir',oda:'lobi'});
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+      if(m.t==='ben'){ben=m.peer;return}
+      const o=odalar.get(m.oda),b=bekleyen.get(m.oda);
+      if(m.t==='hata'){if(b){bekleyen.delete(m.oda);b.r(new Error(m.kod))}return}
+      if(!o)return;
+      if(m.t==='oda'){o.uye.clear();m.peers.forEach(q=>o.uye.set(q.peer,q.d||{}));if(Object.keys(o.benD).length){o.uye.set(ben,{...o.benD});yaz({t:'d',oda:m.oda,yama:o.benD})}
+        if(b){bekleyen.delete(m.oda);b.c()}if(m.oda==='lobi'&&ilk){ilk=false;coz(kok)}}
+      else if(m.t==='u')o.uye.set(m.peer,m.d||{});
+      else if(m.t==='c')o.uye.delete(m.peer);
+      duyur(o)};
+    ws.onclose=()=>{if(kapali)return;if(ilk){kapali=true;red(new Error('baglanamadi'));return}
+      for(const[ad,o]of odalar){o.uye.clear();if(ad!=='lobi'){o.hata.forEach(f=>{try{f()}catch(_){}});odalar.delete(ad)}else duyur(o)}
+      bekleyen.forEach(b=>b.r(new Error('koptu')));bekleyen.clear();setTimeout(ac,3000)};
+    ws.onerror=()=>{}}
+  ac()})}
+function odaAl(){const c=window.claude;if(c&&c.use)return c.use('room');if(!SUNUCU)return Promise.resolve(null);return wsOda(SUNUCU).catch(e=>{ON.denendi=false;throw e})}
 const yeniId=()=>Array.from(crypto.getRandomValues(new Uint8Array(7)),b=>(b%36).toString(36)).join('');
 const oMesaj=t=>{$('oDurum').textContent=t||''};
 const temizAd=a=>(typeof a==='string'?a:'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,14)||'Oyuncu';
 function onlineAc(){if(!ON.ad){profilCiz(true);$('pYazi').hidden=true;$('pAd').placeholder='Önce adını yaz ve kaydet';return}$('menu').hidden=true;$('online').hidden=false;$('oOyuncu').textContent='👤 '+ON.ad;oMesaj(ON.room?'':'Bağlanılıyor…');onlineListe();
-  if(!ON.room&&!ON.denendi){ON.denendi=true;const c=window.claude;(c&&c.use?c.use('room'):Promise.resolve(null)).then(r=>{ON.room=r;
+  if(!ON.room&&!ON.denendi){ON.denendi=true;const c=window.claude;odaAl().then(r=>{ON.room=r;
     if(!r){oMesaj('Online yarış bu görünümde kullanılamıyor.');return}
     oMesaj('');r.onPeers(ch=>{ON.lobi=ch.peers;onlineListe()},()=>oMesaj('Bağlantı kurulamadı.'));onlineListe()}).catch(()=>oMesaj('Bağlantı kurulamadı.'))}
-  else if(!ON.room)oMesaj('Online yarış bu görünümde kullanılamıyor.')}
+  else if(!ON.room)oMesaj(SUNUCU&&!(window.claude&&window.claude.use)?'Bağlanıyor…':'Online yarış bu görünümde kullanılamıyor.')}
 function onlineListe(){const l=$('oListe');if(!l||$('online').hidden)return;$('oAcik').disabled=$('oOzel').disabled=!ON.room;
   const oyunlar=ON.lobi.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.oda&&typeof p.presence.oda.id==='string'&&/^[a-z0-9]{4,12}$/.test(p.presence.oda.id)&&!p.presence.oda.dolu).slice(0,12);
   const imza=(ON.room?1:0)+'|'+oyunlar.map(p=>p.presence.oda.id+(p.presence.oda.kilit?'k':'a')+temizAd(p.presence.oda.ad)).join(',');if(imza===l.dataset.imza)return;l.dataset.imza=imza;l.textContent='';   // yalnızca liste değişince yeniden çiz (şifre yazılırken silinmesin)
@@ -1700,7 +1730,7 @@ const ZORLUK=[{ad:'Kolay',fark:-.045,hata:.7,nitro:0,not:'Rakipler yavaş sürer
   [...$('zorluk').children].forEach((b,q)=>b.onclick=()=>{ayar.zor=q;yaz();kaydet()});
   $('survivorBtn').onclick=()=>{$('menu').hidden=true;$('svPanel').hidden=false;yaz()};$('svGeri').onclick=()=>{$('svPanel').hidden=true;$('menu').hidden=false};$('svBasla').onclick=()=>{$('svPanel').hidden=true;survivorBaslat()};yaz()}
 // profil: oyuncu adı ana menüde yazılır, arabanın üstünde ve online listelerde görünür
-function odaBaglan(){if(ON.denendi)return;ON.denendi=true;const c=window.claude;(c&&c.use?c.use('room'):Promise.resolve(null)).then(r=>{ON.room=r;if(!r){if(!$('online').hidden)oMesaj('Online yarış bu görünümde kullanılamıyor.');return}
+function odaBaglan(){if(ON.denendi)return;ON.denendi=true;const c=window.claude;odaAl().then(r=>{ON.room=r;if(!r){if(!$('online').hidden)oMesaj('Online yarış bu görünümde kullanılamıyor.');return}
     if(!$('online').hidden)oMesaj('');r.onPeers(ch=>{ON.lobi=ch.peers;onlineListe()},()=>{});if(ON.ad)r.presence({pad:ON.ad}).catch(()=>{});onlineListe()}).catch(()=>{})}
 const adAlinmis=a=>ON.lobi.some(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&typeof p.presence.pad==='string'&&temizAd(p.presence.pad).toLocaleLowerCase('tr')===a.toLocaleLowerCase('tr'));
 function profilCiz(duzenle){const var_=!!ON.ad&&!duzenle;$('pYazi').hidden=!var_;$('pAd').hidden=var_;$('pYazi').textContent=ON.ad;$('pBtn').textContent=var_?'Düzenle':'Kaydet';if(!var_){$('pAd').value=ON.ad;if(duzenle)$('pAd').focus()}$('oAd').value=ON.ad;$('oAd').readOnly=!!ON.ad}
