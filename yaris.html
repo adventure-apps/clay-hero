@@ -574,8 +574,18 @@ function sablon(sahneObj){const g=new THREE.Group(),o=sahneObj;const b=new THREE
   return g}
 const yuklenemeyen=[];
 const b64=u=>{const t=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+/* Sıkıştırılmış geometri (buffers[0].q): konum 16 bit, normal 8 bit, doku koordinatı 16 bit; düzlem düzlem, fark kodlu saklanır.
+   Burada modelin özgün (32 bit, iç içe) tamponu yeniden kurulur; oyunun geri kalanı farkı görmez. */
+function geoAc(B){const q=B.q,s=b64(B.uri),dv=new DataView(s.buffer),out=new Uint8Array(B.byteLength),o=new DataView(out.buffer),zz=v=>(v>>>1)^-(v&1);let r=0;
+  for(let c=0;c<3;c++){let on=0;const a=(q.pmax[c]-q.pmin[c])||1;for(let k=0;k<q.n;k++){on=(on+zz(dv.getUint16(r,true)))&65535;r+=2;o.setFloat32(q.p[0]+k*q.p[1]+c*4,q.pmin[c]+on/65535*a,true)}}
+  for(let c=0;c<3;c++){let on=0;for(let k=0;k<q.n;k++){on=(on+s[r++])&255;o.setFloat32(q.nr[0]+k*q.nr[1]+c*4,(on<<24>>24)/127,true)}}
+  for(let k=0;k<q.n;k++){const y=q.nr[0]+k*q.nr[1],x=o.getFloat32(y,true),yy=o.getFloat32(y+4,true),z=o.getFloat32(y+8,true),u=Math.hypot(x,yy,z)||1;o.setFloat32(y,x/u,true);o.setFloat32(y+4,yy/u,true);o.setFloat32(y+8,z/u,true)}
+  if(r%2)r++;
+  for(let c=0;c<2;c++){let on=0;const a=(q.umax[c]-q.umin[c])||1;for(let k=0;k<q.n;k++){on=(on+zz(dv.getUint16(r,true)))&65535;r+=2;o.setFloat32(q.u[0]+k*q.u[1]+c*4,q.umin[c]+on/65535*a,true)}}
+  {let on=0;for(let k=0;k<q.ni;k++){on=(on+zz(dv.getUint16(r,true)))&65535;r+=2;o.setUint16(q.i+k*2,on,true)}}
+  return out}
 function glbYap(j){   // gömülü (data:) tampon ve görselleri tek ikili GLB'ye toplar
-  const parca=[b64(j.buffers[0].uri)];let boy=parca[0].length;const hizala=()=>{const k=(4-boy%4)%4;if(k){parca.push(new Uint8Array(k));boy+=k}};
+  const parca=[j.buffers[0].q?geoAc(j.buffers[0]):b64(j.buffers[0].uri)];let boy=parca[0].length;const hizala=()=>{const k=(4-boy%4)%4;if(k){parca.push(new Uint8Array(k));boy+=k}};
   for(const im of j.images||[]){if(!im.uri)continue;hizala();const v=b64(im.uri);j.bufferViews.push({buffer:0,byteOffset:boy,byteLength:v.length});im.bufferView=j.bufferViews.length-1;
     im.mimeType=im.uri.slice(5,im.uri.indexOf(';'));delete im.uri;parca.push(v);boy+=v.length}
   hizala();j.buffers=[{byteLength:boy}];

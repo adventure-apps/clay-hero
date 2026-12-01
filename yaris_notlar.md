@@ -113,4 +113,6 @@ Clay Hero'nun asıl ikonu kalitesinde (elle çizilmiş gibi hamur sahne) bir iko
 ## Model boyutları
 
 - Modeller (`oyun/yaris/model/*.json`) Aralık 2026'da küçültüldü: üçgen sayısı sadeleştirildi (evler 120 bin → 42 bin, Galata 200 bin → 70 bin, araba 150 bin → 75 bin), 2048 dokular 1024'e, küçük eşyaların yardımcı dokuları 512'ye indirildi. Toplam 100,8 MB → 44,6 MB.
-- Yeni model eklenince aynı işlem uygulanmalı (gltf-transform: weld + simplify, sharp ile doku küçültme). Geometri sıkıştırması (quantize/meshopt) kullanılmadı, çünkü oyun araba gövdesinin köşe verisini doğrudan işliyor.
+- Yeni model eklenince aynı işlem uygulanmalı (gltf-transform: weld + simplify, sharp ile doku küçültme). Betik: `araclar/model_kucult.mjs`.
+- Geometri sıkıştırması (Aralık 2026): model dosyalarında geometri paketli durur (konum 16 bit, normal 8 bit, doku koordinatı 16 bit, fark kodlu; `buffers[0].q`). Oyun yüklerken `geoAc` ile özgün 32 bit tamponu yeniden kurar, bu yüzden oyunun geri kalanı (araba gövdesini işleyen kod dahil) farkı görmez; ek kütüphane yok. Dosya toplamı 44,6 MB → 30,0 MB, sıkıştırılmış indirme 31,5 MB → 18,9 MB. Betik: `araclar/model_paketle.mjs` (önce küçült, sonra paketle; ikisi de `@gltf-transform`, `meshoptimizer`, `sharp` ister).
+- Kalan ağırlığın çoğu dokular (JPEG). İleride WebP'ye çevrilirse indirme bir miktar daha düşer.
