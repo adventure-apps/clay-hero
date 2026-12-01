@@ -2,12 +2,12 @@
 
 ## Arcade: bölümler, geri sayım ve araba açma (1 Ara 2026, YÜRÜRLÜKTE)
 
-- Arcade 11 bölümdür; hepsi şimdilik İstanbul pistinde. Her bölüm geri sayımlı bir süreye karşı oynanır; süre bölümden bölüme kısalır: 220, 214, 208, 202, 197, 192, 188, 184, 180, 176, 172 sn (`BOLUM_SURE`). Süre dolarsa bölüm kaybedilir.
+- Arcade 11 bölümdür; hepsi şimdilik İstanbul pistinde. Her bölüm geri sayımlı bir süreye karşı oynanır; süre bölümden bölüme kısalır: 185, 182, 179, 176, 173, 170, 167, 165, 163, 161, 160 sn (`BOLUM_SURE`; ilk hali 220 → 172 idi, Erman "geçmek biraz zor olmalı" deyince sıkılaştırıldı). Süre dolarsa bölüm kaybedilir.
 - Oyun yalnız ilk araba (Klasik) açık başlar. Geçilen her bölüm sıradaki arabayı Arcade'de açar: önce 7 araba, sonra 5 kahraman arabası (N. bölüm, listedeki N+1. arabayı açar). İlerleme `yaris_kayit` içinde `bolum` alanında tutulur.
 - Survivor ve Online'da bütün arabalar açıktır. Menüde her araba seçilebilir; Arcade'de kilitli olanlar küçük kilitle gösterilir ve o arabayla Arcade başlatılamaz.
 - Renkler şimdilik hep açık.
 - Yıldız: bitirme 1, can kaybetmeden 1, 10 sn ya da daha fazla süre kala bitirme 1.
-- Ölçü: bot bu pisti 163-167 sn'de bitiriyor; son bölümün 172 sn sınırı az hata payı bırakır. Süreler oynanarak ayarlanmalı.
+- Ölçü (bot, hatasız tur): Klasik 163, Alev 165, Canavar 167, Takla 166, Süper 160, Hiper 155, Gölge 160 sn. İlk bölümde Klasik'le yaklaşık 22 sn hata payı var; son bölüm (160 sn) pratikte Hiper ister ve 5 sn pay bırakır. Süreler oynanarak ayarlanmalı.
 - Aşağıdaki eski şehir tabanlı kilit kuralı (`KILIT_AKTIF`) kullanılmıyor; yeni şehirler eklenince bölümler şehirlere dağıtılabilir.
 
 ## Eski kural: şehir tabanlı araba ve renk kilitleri (KAPALI, kullanılmıyor)
