@@ -244,10 +244,10 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 #kahlar button[aria-pressed="true"]{background:var(--renk,#6a55d8);border-color:#fff}
 #arabalar.pasif,#renkler.pasif{opacity:.35;pointer-events:none}
 /* ---- güç etkileri: sis (kayan bulut katmanları), şimşek (çakma), boya (kenar sıçraması), bildirim bandı ---- */
-#sisPerde{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,rgba(226,232,242,.42),rgba(214,222,236,.97) 52%)}
+#sisPerde{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,rgba(226,232,242,.52),rgba(214,222,236,.98) 44%)}
 #sisPerde.acik{opacity:1}
 #sisPerde i{position:absolute;inset:-20% -60%;background:radial-gradient(ellipse 22% 16% at 20% 30%,rgba(255,255,255,1),transparent 70%),radial-gradient(ellipse 26% 18% at 62% 22%,rgba(244,247,252,.96),transparent 70%),radial-gradient(ellipse 24% 20% at 40% 72%,rgba(255,255,255,.9),transparent 70%),radial-gradient(ellipse 28% 18% at 84% 64%,rgba(238,243,250,.96),transparent 70%);animation:sisKay 7s linear infinite}
-#sisPerde i+i{animation-duration:11s;animation-direction:reverse;opacity:.8}
+#sisPerde i+i{animation-duration:11s;animation-direction:reverse;opacity:.9}
 @keyframes sisKay{from{translate:-18% 0}to{translate:18% 0}}
 #simsekFlas{position:absolute;inset:0;pointer-events:none;opacity:0;background:rgba(255,252,220,.95)}
 #simsekFlas b{position:absolute;left:50%;top:6%;width:46%;height:56%;translate:-50% 0;background:linear-gradient(180deg,#fff,#ffe45c 40%,#ffb400);clip-path:polygon(58% 0,12% 54%,44% 54%,26% 100%,90% 38%,56% 38%);filter:drop-shadow(0 0 18px #ffe45c)}
