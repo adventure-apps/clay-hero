@@ -1,0 +1,29 @@
+{
+  "name": "Clay Hero: Kule Bekçileri",
+  "short_name": "Kule Bekçileri",
+  "description": "Hamur kule savunma: kahramanları yerleştir, birleştir, güçlendir.",
+  "lang": "tr",
+  "id": "/clay-hero/oyun_tr/kule/",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "portrait",
+  "background_color": "#231a17",
+  "theme_color": "#231a17",
+  "icons": [
+    {
+      "src": "../../oyun/kule/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../../oyun/kule/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
