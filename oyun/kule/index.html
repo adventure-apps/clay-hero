@@ -667,7 +667,8 @@ const menzilHesap=(t,l)=>(HT[t].menzil-MENZIL_KAYMA)*(1+(HT[t].menzilArt??.06)*(
 const menzilde=(sx,sy,e,m)=>derinlik(e.y)>=.08&&Math.hypot(e.cx-sx,e.cy-(sy-26))<=m;
 function onHedef(s){const m=menzilHesap(s.u.t,s.u.l);let b=null;
   if(s.u.t==='akil'){const pt=S.dus.filter(o=>o.k==='boss'&&o.canli);for(const e of S.dus)if(e.canli&&e.k!=='boss'&&!(e.buyu>0)&&!pt.some(o=>Math.hypot(o.x-e.x,o.y-e.y)<o.boy*boyOlcek(o.y)*.6)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.can>b.can))b=e;return b}   // patron büyülenmez; en güçlü düşman seçilir
-  for(const e of S.dus)if(e.canli&&!(e.buyu>0)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.y>b.y))b=e;return b}
+  const hepBuyulu=!S.dus.some(o=>o.canli&&!(o.buyu>0)&&o.y>UFUK-2);   // 1 Ara (Erman): sahada büyülenmemiş düşman kalmadıysa büyülü olan da vurulur (tek düşmanda oyun kilitleniyordu)
+  for(const e of S.dus)if(e.canli&&(hepBuyulu||!(e.buyu>0))&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.y>b.y))b=e;return b}
 
 function ates(s){
   const u=s.u,h=onHedef(s);if(!h)return false;
@@ -731,7 +732,7 @@ function guncelle(dt){
     if(e.buyu>0){e.buyu-=dt;e.buyuT-=dt;   // büyülü: durur, en yakın düşmana saldırır (Erman, 29 Kas: "çembere alsın, arkadaşlarına saldırsın")
       if(e.buyuT<=0){let h=null,hd=90;for(const o of S.dus)if(o!==e&&o.canli&&!(o.buyu>0)){const dd=Math.hypot(o.cx-e.cx,o.cy-e.cy);if(dd<hd){hd=dd;h=o}}
         if(h){e.buyuT=.5;yarala(h,e.buyuD,false,'akil');S.efekt.push({tip:'img',img:'akilgirdap',x:h.cx,y:h.cy,t:.25,max:.25,s:16});e.u+=Math.sign(h.u-e.u)*.04}
-        else{e.buyuT=.15;e.y=Math.max(UFUK,e.y-12*dt)}}}
+        else{e.buyuT=.15;if(S.dus.some(o=>o!==e&&o.canli&&!(o.buyu>0)))e.y=Math.max(UFUK,e.y-12*dt)}}}   // saldıracak başka düşman yoksa geri yürümez, olduğu yerde donar
     else if(S.donma<=0){
       if(e.y<DUR){const v=e.hiz*yk*(.55+.45*s)*dt;e.y=Math.min(DUR,e.y+v);if(e.k==='yuv')e.don+=v/(e.boy*s*.5)}
       else{e.atak=(e.atak||0)-dt;if(e.atak<=0){e.atak=.8;S.sur-=e.dmg;cal('ah',.4,.5);S.sarsinti=Math.max(S.sarsinti,.12);
