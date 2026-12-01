@@ -458,7 +458,7 @@ const ARABA_ET=[
   [['🏁 Düzde 148','i'],['🔥 Nitroda 200','i'],['⏱ Nitro 4,6 sn','i'],['🛡 Nitrosunun yarısı emilir','i'],['⛰ Yokuşta zayıf','k'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']],
   [['🏁 En hızlı: 154','i'],['🔥 Nitroda 203','i'],['🚀 En çabuk hızlanan','i'],['💥 Rampadan inince burnunu vurur','k'],['⬇ Kaldırım ve sakız en çok onu yavaşlatır','k'],['⚠ Sis ve şimşek uzun sürer','k']],
   [['🏁 Düzde 148','i'],['⛽ Çift nitro: 2 × 3,7 sn','i'],['🔥 Nitroda 196','i'],['🚀 Çabuk hızlanır','i'],['🧲 Virajda savrulmaz','i'],['🛡 Şimşek az, yedek tüp emilmez','i'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']]];
-const KAH_ET=[null,[['🥯 Rakibin nitrosunu emer','i'],['🧲 Tüpleri uzaktan toplar','i'],['⏳ 16 sn','n']],[['🌫 Rakibin ekranını 4,5 sn sisler','i'],['⏳ 13 sn','n']],[['⤴ Engellerin ve arabaların üstünden zıplar','i'],['⏳ 4 sn','n']],
+const KAH_ET=[null,[['🥯 Rakibin nitrosunu emer','i'],['🧲 Tüpleri uzaktan toplar','i'],['⏳ 16 sn','n']],[['🌫 Rakibin ekranını 4,5 sn sisler','i'],['⏳ 13 sn','n']],[['⤴ Engellerin ve arabaların üstünden zıplar','i'],['×2: daha yükseğe zıplar, 1,6 sn’de dolar','i'],['⏳ 4 sn','n']],
   [['🎨 Rakibin önüne yavaşlatan boya döker','i'],['⏳ 11 sn','n']],[['⚡ Rakibi 1,3 sn durdurur','i'],['×2: yakındaki herkesi çarpar','i'],['⏳ 14,5 sn','n']]];
 const acikSayi=()=>testModu||!KILIT_AKTIF?99:1+PISTLER.filter((_,i)=>kayit[i]).length,kilitYazi=i=>SEHIRLER[i-1]+(i-1<PISTLER.length?' bitince açılır':' şehri gelince açılır');
 // Kahramanlı arabalar (Kule Bekçileri'ndeki beş kahraman): tek tip kumandalı araba, rengi kahramana göre; her kahramanın bir gücü var
@@ -1763,7 +1763,7 @@ const EF={t:0,sure:1};
 function efGoster(ikon,yazi,sure,renk){const eb=$('efBant');$('efIkon').textContent=ikon;$('efYazi').textContent=yazi;eb.style.setProperty('--renk',renk);EF.t=EF.sure=Math.max(.8,sure);eb.hidden=true;void eb.offsetWidth;eb.hidden=false}
 function onlineHedef(){let en=null;for(const [peer,r] of ON.rakipler){if(!r.R.var||!r.m||!r.m.visible)continue;const f=r.R.s-D.s;if(f>0&&f<160&&(!en||f<en.f))en={peer,r,f}}return en}
 function gucKullan(oto){const k=kahOz();if(!k||D.durum!=='yaris'||D.gucT>0)return;
-  if(k.guc==='zipla'){if(D.hava)return;D.vy=D.guc2?13.5:10.5;D.guc2=false;D.hava=true;D.y+=.06;D.hyV=0;D.gucT=k.sure;cal('pop',.5);bilgi('Hop!',.5);return}
+  if(k.guc==='zipla'){if(D.hava)return;{const x2=D.guc2;D.vy=x2?13.5:10.5;D.guc2=false;D.gucT=x2?k.sure*.4:k.sure}D.hava=true;D.y+=.06;D.hyV=0;cal('pop',.5);bilgi('Hop!',.5);return}
   if(!ON.aktif||!ON.oda)return;
   const h=onlineHedef();if(!h||(oto&&h.f>75)){if(!oto){bilgi('Önünde rakip yok',1);D.gucT=1}return}
   mermiAt(araba.position,h.peer,k.guc);
