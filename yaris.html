@@ -114,6 +114,14 @@ body{background:var(--gece);color:var(--krem);font-family:var(--yazi);overflow:h
 #oListe{display:flex;flex-direction:column;gap:8px;margin:8px 0;max-height:32vh;overflow:auto}
 #oListe .pist{width:100%;text-align:left}
 #oDurum{font-size:14px;color:#ffd27a;min-height:20px;margin:8px 0}
+/* online: önce bekleyen oyunlar (dar satırlar), altında küçük 'yeni oyun aç' sırası */
+#oListe .pist{display:flex!important;align-items:center;padding:7px 12px!important;border-radius:16px!important;border-width:2px!important;box-shadow:0 3px 0 rgba(0,0,0,.3)!important}
+#oListe .pist span{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%}
+#oListe .pist b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#oListe .pist small{font-size:12px;white-space:nowrap;flex:none}
+#oListe{gap:6px!important;margin:6px 0!important;max-height:30vh;min-height:44px}
+#oYeni .dugme{font-size:14px!important;padding:9px 12px!important;border-width:3px!important;border-radius:20px!important;box-shadow:0 4px 0 rgba(0,0,0,.36)!important;white-space:nowrap}
+#oYeni .oAlan{padding:8px 10px!important;font-size:14px!important;min-width:60px}
 .dugme.ikincil{background:linear-gradient(#6b5446,#56423a);color:var(--krem);box-shadow:inset 0 3px 0 #ffffff22,0 5px 0 #2a1d18}
 .dugmeler{display:grid;gap:10px}
 button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
@@ -363,10 +371,10 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
       <input class="oAlan" id="oAd" maxlength="14" hidden aria-hidden="true" tabindex="-1">
       <p id="oOyuncu" style="font:700 16px var(--yazi);color:#fff;margin:0"></p>
       <p id="oKahYazi" style="font-size:12px;color:#ffe37a;margin:0 0 6px"></p>
-      <div class="dugmeler"><button class="dugme yesil" id="oAcik">Herkese açık oyun aç</button></div>
-      <div class="oSatir"><input class="oAlan" id="oSifre" maxlength="20" placeholder="Şifre" aria-label="Özel oyun şifresi" autocomplete="off"><button class="dugme ikincil" id="oOzel">Şifreli oyun aç</button></div>
-      <div class="etiket" style="margin-top:10px">Açık oyunlar</div>
+      <div class="etiket">Bekleyen oyunlar</div>
       <div id="oListe"></div>
+      <div class="etiket" style="margin-top:10px">Yeni oyun aç</div>
+      <div class="oSatir" id="oYeni"><button class="dugme yesil" id="oAcik">Herkese açık</button><input class="oAlan" id="oSifre" maxlength="20" placeholder="Şifre" aria-label="Özel oyun şifresi" autocomplete="off"><button class="dugme ikincil" id="oOzel">Şifreli</button></div>
     </div>
     <div id="oBekle" hidden>
       <div class="etiket">Oyuncular (en çok 4)</div>
@@ -1316,7 +1324,7 @@ function guncelle(dt){if(PIST&&PIST.rozetler)rozetGuncelle(dt);
     if(Math.ceil(D.geriT)!==once)cal('tik',.6,.05);
     if(D.geriT<=0){D.durum='yaris';$('geri').hidden=true}
   }
-  if(D.durum==='yaris'||D.durum==='dus')D.sure+=dt;
+  if(D.durum==='yaris'||D.durum==='dus'||(D.durum==='yan'&&ON.oda))D.sure+=dt;
   if(D.durum==='yaris'){const k=Math.ceil(dt/(1/90));for(let q=0;q<k&&D.durum==='yaris';q++)surus(dt/k)}
   else if(D.durum==='yan'){D.yanT-=dt;D.vy-=G*dt;D.y+=D.vy*dt;D.s+=D.v*dt;D.v*=Math.exp(-2.5*dt);D.takla+=dt*9;
     if(Math.random()<.7)atesCikar(1);if(D.yanT<=0){if(D.can>0)yenidenDog();else yandin()}}
@@ -1588,9 +1596,9 @@ function onlineAc(){if(!ON.ad){profilCiz(true);$('pYazi').hidden=true;$('pAd').p
 function onlineListe(){const l=$('oListe');if(!l||$('online').hidden)return;$('oAcik').disabled=$('oOzel').disabled=!ON.room;
   const oyunlar=ON.lobi.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.oda&&typeof p.presence.oda.id==='string'&&/^[a-z0-9]{4,12}$/.test(p.presence.oda.id)&&!p.presence.oda.dolu).slice(0,12);
   const imza=(ON.room?1:0)+'|'+oyunlar.map(p=>p.presence.oda.id+(p.presence.oda.kilit?'k':'a')+temizAd(p.presence.oda.ad)).join(',');if(imza===l.dataset.imza)return;l.dataset.imza=imza;l.textContent='';   // yalnızca liste değişince yeniden çiz (şifre yazılırken silinmesin)
-  if(!oyunlar.length){const p=document.createElement('p');p.style.cssText='font-size:13px;color:#cdb594;margin:4px 0';p.textContent=ON.room?'Şu an bekleyen oyun yok. Bir oyun aç, arkadaşın listeden girsin.':'';l.appendChild(p);return}
+  if(!oyunlar.length){const p=document.createElement('p');p.style.cssText='font-size:13px;color:#cdb594;margin:4px 0';p.textContent=ON.room?'Şu an bekleyen oyun yok. Aşağıdan bir oyun aç, arkadaşın buradan girsin.':'';l.appendChild(p);return}
   for(const pe of oyunlar){const o=pe.presence.oda,b=document.createElement('button');b.type='button';b.className='pist';
-    const sp=document.createElement('span'),ad=document.createElement('b'),kc=document.createElement('small');ad.textContent=(o.kilit?'🔒 ':'')+temizAd(o.ad)+' kişisinin oyunu';kc.textContent=o.kilit?'Şifreli: girmek için şifre gerekir':'Herkese açık: dokun ve gir';sp.append(ad,kc);b.appendChild(sp);
+    const sp=document.createElement('span'),ad=document.createElement('b'),kc=document.createElement('small');ad.textContent=(o.kilit?'🔒 ':'')+temizAd(o.ad);kc.textContent=o.kilit?'Şifreli ▶':'Gir ▶';sp.append(ad,kc);b.appendChild(sp);
     b.onclick=()=>{if(!adAl())return;if(!o.kilit){odaGir(o.id,'',false);return}
       const sat=document.createElement('div'),inp=document.createElement('input'),gir=document.createElement('button');sat.className='oSatir';inp.className='oAlan';inp.placeholder='Oyunun şifresi';inp.maxLength=20;inp.setAttribute('aria-label','Oyunun şifresi');gir.className='dugme';gir.type='button';gir.textContent='Gir';
       gir.onclick=()=>{if(inp.value)odaGir(o.id,inp.value,false)};inp.onkeydown=e=>{if(e.key==='Enter')gir.onclick()};sat.append(inp,gir);b.replaceWith(sat);inp.focus()};
@@ -1662,7 +1670,8 @@ function onlineSonuc(){if(!ON.oda)return;const dig=yarisPeers().slice(0,19).filt
   const liste=[{ad:ON.ad+' (sen)',t:D.sure,ben:true},...bit.map(p=>({ad:temizAd(p.presence.ad),t:p.presence.bitti}))].sort((a,b)=>a.t-b.t),yer=liste.findIndex(x=>x.ben)+1,yolda=dig.length-bit.length;
   $('sYildiz').innerHTML='';$('sSonraki').hidden=true;$('sIpucu').textContent=yolda?yolda+' oyuncu hâlâ yolda…':'';
   $('sBaslik').textContent=!dig.length?'Rakipler ayrıldı':yer===1?(yolda?'İlk sen bitirdin!':'Kazandın!'):yer+'. oldun';
-  $('sSimit').style.whiteSpace='pre-line';$('sSimit').textContent=liste.map((x,i)=>[i,x]).filter(([i,x])=>i<5||x.ben).map(([i,x])=>(i+1)+'. '+x.ad+'  '+x.t.toFixed(1)+' sn').join('\n');
+  $('sSimit').style.whiteSpace='pre-line';{const yol=dig.filter(p=>!bit.includes(p)).sort((a,b)=>(b.presence.s||0)-(a.presence.s||0)).map(p=>({ad:temizAd(p.presence.ad),yolda:true}));
+    $('sSimit').textContent=[...liste,...yol].slice(0,8).map((x,i)=>(i+1)+'. '+x.ad+'  '+(x.yolda?'yolda…':x.t.toFixed(1)+' sn')).join('\n')}
   $('sTekrar').textContent=ON.bot?'Tekrar yarış':ON.ev?(ON.planli>ON.oynanan?'Başlıyor…':'Rövanş'):'Oyunu açan başlatacak';$('sTekrar').disabled=!ON.bot&&(!ON.ev||ON.planli>ON.oynanan);
   // Survivor sonu: bitişe giren üç araba madalyalarıyla
   if(ON.bot){const md=['🥇','🥈','🥉'];$('sBaslik').textContent=yolda?'Bitirdin! Diğerleri geliyor…':yer===1?'Kazandın!':yer===2?'İkinci oldun!':'Üçüncü oldun!';$('sIpucu').textContent=yolda?'':'Bitişe üç araba girdi.';
@@ -1722,6 +1731,7 @@ function survivorBaslat(){onlineCik(true).then(()=>{ON.svKur=true;const botlar=b
   ON.svKur=false;Object.assign(ON,{oda,bot:true,botlar,ev:false,oynanan:0,planli:0,kabul:true,elendim:0,kapi:0,kapiSay:Math.max(0,botlar.length-2)});if(!ON.ad)ON.ad='Sen';ben.presence.ad=ON.ad;
   $('menu').hidden=true;onlineBaslat(1)})}
 function botKare(dt){if(!ON.botlar||!PIST||!ON.oda||(D.durum!=='yaris'&&D.durum!=='bitti'&&D.durum!=='yan'&&D.durum!=='dus'))return;const P=PIST,t=performance.now(),benPeer=(ON.oda.peers().find(p=>p.isMe)||{}).peer||'ben';
+  if(D.durum==='bitti')ON.botSaat=(ON.botSaat||D.sure)+dt;else ON.botSaat=D.sure;
   for(const b of ON.botlar){if(!b.aktif||b.presence.bitti)continue;const i=sinirla(Math.round(b.s),0,P.n);
     b.hataT-=dt;if(b.hataT<=0){b.hata=b.ks.hataS*(.8+Math.random()*.6);b.hataT=b.ks.hataA*ON_ZOR().hata*(.7+Math.random()*.8)}b.hata=Math.max(0,b.hata-dt);
     if(b.nitroVar){b.nitroT-=dt;if(b.nitroT<=0){b.nitro=4;b.nitroT=22*(.8+Math.random()*.5)}}b.nitro=Math.max(0,b.nitro-dt);b.sisT=Math.max(0,b.sisT-dt);b.arizaT=Math.max(0,b.arizaT-dt);
@@ -1735,7 +1745,7 @@ function botKare(dt){if(!ON.botlar||!PIST||!ON.oda||(D.durum!=='yaris'&&D.durum!
         if(kh.guc==='balcik'){balcikKoy(g.s,g.d,0);const y=P.yavaslar[P.yavaslar.length-1];if(y)y.bot=b.peer}
         if(h.bot){if(kh.guc==='sis')h.bot.sisT=4.5;else if(kh.guc==='simsek')h.bot.arizaT=1.3;else if(kh.guc==='em')h.bot.nitro=0}
         b.presence={...b.presence,guc:h.bot&&kh.guc!=='balcik'?{...g,sadeceGorsel:1}:g}}else b.gucT=1}
-    if(b.s>=P.bitis){b.s=P.bitis;b.presence={...b.presence,bitti:+D.sure.toFixed(2),dur:'bitti'};continue}
+    if(b.s>=P.bitis){b.s=P.bitis;b.presence={...b.presence,bitti:+ON.botSaat.toFixed(2),dur:'bitti'};continue}
     b.presence={...b.presence,s:+b.s.toFixed(2),d:+b.d.toFixed(2),y:+botY(b.s).toFixed(2),b:0,v:+b.v.toFixed(1),dur:'yaris',ef:b.sisT>0?'s':b.arizaT>0?'a':0}}
   // eleme kapıları: her kapıda bir yarışçı elenir, bitişe tam üç araba kalır. Oyuncu elenmez: sonuncuysa hemen önündeki bot elenir
   if(ON.bot&&ON.kapi<ON.kapiSay&&D.durum!=='bitti'){const ks=P.bitis*(ON.kapi+1)/(ON.kapiSay+1),yar=[{ben:true,s:D.s},...ON.botlar.filter(b=>b.aktif).map(b=>({bot:b,s:b.s}))],gecen=yar.filter(q=>q.s>=ks);
