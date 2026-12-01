@@ -20,6 +20,16 @@ Betik Node.js ve Caddy'yi kurar, servisi `/opt/minik-araba` altına yerleştirir
 
 Güncellemek için aynı komut yeniden çalıştırılır.
 
+## Skor tabloları
+
+Servis ayrıca skor tablosu tutar (şimdilik Kule Bekçileri: en iyi dalga).
+
+- `GET /skor/kule?k=<kimlik>&n=20` → ilk n kayıt ve o kimliğin sırası
+- `POST /skor/kule` `{kimlik, ad, skor}` → oyuncunun en iyi skoru güncellenir
+- Kayıtlar `/var/lib/minik-araba/skor_kule.json` dosyasında; servis yeniden başlasa da kalır. Yedeklemek için bu dosyayı kopyalamak yeterli.
+- Ad yalnız harf, rakam ve boşluk içerebilir, en çok 12 karakter. Kişi başına dakikada 8 gönderim.
+- Skoru oyun bildirir, sunucu yalnız biçimi ve sınırları denetler; kararlı biri sahte skor gönderebilir. Uygunsuz bir adı silmek için dosyadan o satırı çıkarıp `systemctl restart minik-araba` yeterli.
+
 ## İşletim
 
 - Durum: `systemctl status minik-araba`
