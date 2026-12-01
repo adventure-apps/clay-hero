@@ -6,6 +6,7 @@ set -euo pipefail
 ALAN="${1:-}"
 DEPO="https://raw.githubusercontent.com/adventure-apps/clay-hero/main/sunucu"
 DIZIN=/opt/minik-araba
+VERI=/var/lib/minik-araba   # skor tabloları burada tutulur
 
 if [ -z "$ALAN" ] && [ -f /etc/caddy/Caddyfile ]; then
   ALAN=$(awk '/^[a-z0-9].*\{[[:space:]]*$/ {print $1; exit}' /etc/caddy/Caddyfile)
@@ -33,9 +34,10 @@ fi
 
 id minikaraba >/dev/null 2>&1 || useradd --system --home "$DIZIN" --shell /usr/sbin/nologin minikaraba
 mkdir -p "$DIZIN"
-for d in odalar.js sunucu.js package.json; do curl -fsSL "$DEPO/$d" -o "$DIZIN/$d"; done
+for d in odalar.js skor.js sunucu.js package.json; do curl -fsSL "$DEPO/$d" -o "$DIZIN/$d"; done
 (cd "$DIZIN" && npm install --omit=dev --no-audit --no-fund)
-chown -R minikaraba:minikaraba "$DIZIN"
+mkdir -p "$VERI"
+chown -R minikaraba:minikaraba "$DIZIN" "$VERI"
 
 cat > /etc/systemd/system/minik-araba.service <<UNIT
 [Unit]
@@ -47,10 +49,12 @@ User=minikaraba
 WorkingDirectory=$DIZIN
 ExecStart=/usr/bin/node sunucu.js
 Environment=PORT=8787
+Environment=VERI=$VERI
 Restart=always
 RestartSec=2
 NoNewPrivileges=true
 ProtectSystem=strict
+ReadWritePaths=$VERI
 ProtectHome=true
 PrivateTmp=true
 MemoryMax=300M

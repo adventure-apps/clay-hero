@@ -80,7 +80,7 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 @keyframes konfeti{to{transform:translateY(760px) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.dugme:active{transform:none}#konfeti i{display:none}}
 </style>
-<!--uyg--><link rel="manifest" href="../../manifest.webmanifest"><meta name="theme-color" content="#1a1438"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Clay Hero"><link rel="apple-touch-icon" href="../../ortak/ikon-180.png"><link rel="icon" href="../../ortak/ikon-192.png"><!--/uyg-->
+<!--uyg--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a1438"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kule Bekçileri"><link rel="apple-touch-icon" href="../../oyun/kule/ikon-180.png"><link rel="icon" href="../../oyun/kule/ikon-192.png"><!--/uyg-->
 </head>
 <body>
 <div id="wrap">
@@ -1124,5 +1124,65 @@ Promise.all([
 requestAnimationFrame(dongu);
 </script>
 
+<!-- Skor tablosu (1 Ara 2026): yalnız sitede (adventure-apps.github.io) çalışır; uygulamaların içindeki kopyada kapalıdır, ağa çıkmaz. -->
+<style>
+#skorKutu{margin-top:10px;display:grid;gap:8px}
+#skorKutu[hidden],#skorOv[hidden]{display:none}
+.skorSatir{display:flex;gap:8px}
+.skorSatir input{flex:1;min-width:0;font:600 16px inherit;font-family:inherit;color:#2a1d18;background:#f6e7cf;border:0;border-radius:12px;padding:10px 12px;box-shadow:inset 0 3px 0 #0002}
+.skorSatir .dugme{flex:none;font-size:15px;padding:10px 14px}
+.skorListe{display:grid;gap:3px;text-align:left;font-size:15px;max-height:34vh;overflow:auto;margin:0;padding:0;list-style:none}
+.skorListe li{display:flex;gap:8px;align-items:baseline;padding:4px 10px;border-radius:10px;background:#0003}
+.skorListe li.ben{background:#f39a2b55;font-weight:700}
+.skorListe li i{font-style:normal;width:26px;flex:none;opacity:.8;font-variant-numeric:tabular-nums}
+.skorListe li b{flex:1;font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skorListe li span{flex:none;font-variant-numeric:tabular-nums}
+.skorNot{font-size:13px;opacity:.85;margin:0;min-height:18px}
+</style>
+<script>
+(function(){
+  const SITE=location.hostname==='adventure-apps.github.io'||(/^(localhost|127\.0\.0\.1|oyun\.yerel)$/.test(location.hostname)&&/[?&]skor=1/.test(location.search));
+  if(!SITE)return;
+  const SUNUCU=window.__skorSunucu||'https://159-65-112-171.sslip.io',EN=document.documentElement.lang==='en';
+  const Y=EN?{baslik:'Leaderboard',ac:'🏆 Leaderboard',ad:'Your name',gonder:'Send score',kapat:'Close',dalga:'wave',yukleniyor:'Loading…',yok:'Could not reach the leaderboard.',bos:'No scores yet. Be the first!',sira:n=>'Your rank: '+n,adIste:'Write a name to join the leaderboard.',hizli:'Too many tries; wait a minute.',adHata:'Use letters and numbers only.',degistir:'Change name'}
+    :{baslik:'Skor tablosu',ac:'🏆 Skor tablosu',ad:'Adın',gonder:'Skoru gönder',kapat:'Kapat',dalga:'dalga',yukleniyor:'Yükleniyor…',yok:'Skor tablosuna ulaşılamadı.',bos:'Henüz skor yok. İlk sen ol!',sira:n=>'Sıran: '+n,adIste:'Skor tablosuna girmek için bir ad yaz.',hizli:'Çok fazla deneme; bir dakika bekle.',adHata:'Yalnız harf ve rakam kullan.',degistir:'Adı değiştir'};
+  const oku=k=>{try{return localStorage.getItem(k)}catch(_){return null}},yaz=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+  let kimlik=oku('kule_kimlik');if(!/^[a-z0-9]{12,40}$/.test(kimlik||'')){const r=new Uint8Array(20);crypto.getRandomValues(r);kimlik=Array.from(r,b=>(b%36).toString(36)).join('');yaz('kule_kimlik',kimlik)}
+  const el=(t,o={},...c)=>{const e=document.createElement(t);Object.assign(e,o);e.append(...c);return e};
+  const iste=(yol,govde)=>fetch(SUNUCU+'/skor/kule'+yol,govde?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(govde)}:{}).then(async r=>({kod:r.status,v:await r.json().catch(()=>null)}));
+  function ciz(ul,not,v){ul.textContent='';
+    if(!v||!v.liste){not.textContent=Y.yok;return}
+    if(!v.liste.length){not.textContent=Y.bos;return}
+    v.liste.forEach((x,i)=>ul.append(el('li',{className:x.ben?'ben':''},el('i',{textContent:(i+1)+'.'}),el('b',{textContent:x.ad}),el('span',{textContent:x.s+' '+Y.dalga}))));
+    not.textContent=v.sira?Y.sira(v.sira)+' / '+v.toplam:''}
+  // --- yenilgi / zafer ekranında: skor gönder ve listeyi göster ---
+  const kutu=el('div',{id:'skorKutu',hidden:true}),not=el('p',{className:'skorNot'}),ul=el('ul',{className:'skorListe'});
+  const adGir=el('input',{maxLength:12,placeholder:Y.ad,autocomplete:'off'});adGir.setAttribute('aria-label',Y.ad);
+  const gonderBtn=el('button',{className:'dugme',type:'button',textContent:Y.gonder}),satir=el('div',{className:'skorSatir'},adGir,gonderBtn);
+  const degBtn=el('button',{className:'dugme ikinci',type:'button',textContent:Y.degistir,hidden:true});degBtn.style.cssText='font-size:13px;padding:7px 12px;justify-self:center';
+  kutu.append(el('div',{className:'etiket',textContent:Y.baslik}),satir,not,ul,degBtn);
+  let sonSkor=0;
+  function gonder(){const ad=adGir.value.trim();if(!ad){not.textContent=Y.adIste;return}
+    not.textContent=Y.yukleniyor;gonderBtn.disabled=true;
+    iste('',{kimlik,ad,skor:sonSkor}).then(({kod,v})=>{gonderBtn.disabled=false;
+      if(kod===200){const k=v&&v.liste&&v.liste.find(x=>x.ben);yaz('kule_ad',k?k.ad:ad);satir.hidden=true;degBtn.hidden=false;ciz(ul,not,v)}
+      else{not.textContent=kod===429?Y.hizli:v&&v.hata==='ad'?Y.adHata:Y.yok}}).catch(()=>{gonderBtn.disabled=false;not.textContent=Y.yok})}
+  gonderBtn.onclick=gonder;adGir.onkeydown=e=>{if(e.key==='Enter')gonder()};
+  degBtn.onclick=()=>{satir.hidden=false;degBtn.hidden=true;adGir.focus()};
+  function sonGoster(panel,skor){sonSkor=Math.max(1,Math.min(999,skor|0));panel.insertBefore(kutu,panel.querySelector('.dugme,.ikili'));kutu.hidden=false;ul.textContent='';
+    const ad=oku('kule_ad');adGir.value=ad||'';
+    if(ad){satir.hidden=true;degBtn.hidden=false;gonder()}else{satir.hidden=false;degBtn.hidden=true;not.textContent=Y.adIste;iste('?k='+kimlik+'&n=10').then(({v})=>{if(v&&v.liste&&v.liste.length){ciz(ul,not,v);not.textContent=Y.adIste}}).catch(()=>{})}}
+  const eskiBitti=window.bitti,eskiZafer=window.zaferGoster;
+  if(typeof eskiBitti==='function')window.bitti=function(){eskiBitti.apply(this,arguments);try{sonGoster(document.querySelector('#sonOv .panel'),S.dalga)}catch(_){}};
+  if(typeof eskiZafer==='function')window.zaferGoster=function(){eskiZafer.apply(this,arguments);try{sonGoster(document.querySelector('#zaferOv .panel'),S.dalga)}catch(_){}};
+  // --- başlangıç ekranında: tabloyu aç ---
+  const ov=el('div',{className:'ov',id:'skorOv',hidden:true}),oul=el('ul',{className:'skorListe'}),onot=el('p',{className:'skorNot'}),kapat=el('button',{className:'dugme',type:'button',textContent:Y.kapat});
+  oul.style.maxHeight='52vh';ov.style.zIndex=6;ov.append(el('div',{className:'panel'},el('h2',{textContent:Y.baslik}),onot,oul,kapat));kapat.onclick=()=>{ov.hidden=true};
+  const bas=document.getElementById('basOv'),sahne=bas&&bas.parentNode;if(sahne)sahne.append(ov);
+  const acBtn=el('button',{className:'dugme ikinci',type:'button',textContent:Y.ac});
+  acBtn.onclick=()=>{ov.hidden=false;oul.textContent='';onot.textContent=Y.yukleniyor;iste('?k='+kimlik+'&n=30').then(({v})=>ciz(oul,onot,v)).catch(()=>{onot.textContent=Y.yok})};
+  const kb=document.getElementById('kahBtn');if(kb)kb.after(acBtn);
+})();
+</script>
 </body>
 </html>

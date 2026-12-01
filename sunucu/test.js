@@ -17,4 +17,19 @@ s.ileti(b, JSON.stringify({ t: 'd', oda: 'lobi', yama: { x: 'a'.repeat(5000) } }
 s.ileti(b, 'bozuk'); s.ileti(b, JSON.stringify({ t: 'gir', oda: 'KÖTÜ AD' }));
 s.kopar(b); assert.ok(A.a.some(m => m.t === 'c' && m.peer === b.peer)); assert.deepEqual(s.ozet(), { oda: 1, kisi: 1 });
 s.kopar(a); assert.deepEqual(s.ozet(), { oda: 0, kisi: 0 });
+// --- skor tablosu ---
+const { Skorlar, adTemizle } = require('./skor');
+assert.equal(adTemizle('  <b>Ateş</b> 🙂  '), 'bAteşb'); assert.equal(adTemizle('💥'), null); assert.equal(adTemizle('a'.repeat(40)).length, 12);
+const sk = new Skorlar(''), K = n => 'kimlik' + String(n).padStart(8, '0');
+assert.equal(sk.gonder('yok', { kimlik: K(1), ad: 'A', skor: 3 }, 'ip').hata, 'oyun');
+assert.equal(sk.gonder('kule', { kimlik: 'kisa', ad: 'A', skor: 3 }, 'ip').hata, 'kimlik');
+assert.equal(sk.gonder('kule', { kimlik: K(1), ad: 'A', skor: 1000 }, 'ip').hata, 'skor');
+assert.equal(sk.gonder('kule', { kimlik: K(1), ad: 'A', skor: 2.5 }, 'ip').hata, 'skor');
+assert.equal(sk.gonder('kule', { kimlik: K(1), ad: '!!', skor: 5 }, 'ip').hata, 'ad');
+let r = sk.gonder('kule', { kimlik: K(1), ad: 'Ateş', skor: 12 }, 'ip1'); assert.equal(r.sira, 1); assert.equal(r.eniyi, 12);
+r = sk.gonder('kule', { kimlik: K(2), ad: 'Bora', skor: 20 }, 'ip2'); assert.equal(r.sira, 1); assert.deepEqual(r.liste.map(x => x.ad), ['Bora', 'Ateş']); assert.equal(r.liste[0].ben, true);
+r = sk.gonder('kule', { kimlik: K(1), ad: 'Ateş2', skor: 7 }, 'ip1'); assert.equal(r.eniyi, 12); assert.equal(r.liste[1].ad, 'Ateş2');   // düşük skor en iyiyi düşürmez, ad güncellenir
+r = sk.gonder('kule', { kimlik: K(3), ad: 'Cem', skor: 20 }, 'ip3', Date.now() + 5); assert.equal(r.sira, 2);                          // eşitlikte önce yapan önde
+for (let i = 0; i < 8; i++) r = sk.gonder('kule', { kimlik: K(9), ad: 'Hız', skor: 1 }, 'ipH'); assert.equal(sk.gonder('kule', { kimlik: K(9), ad: 'Hız', skor: 1 }, 'ipH').hata, 'cok_hizli');
+assert.equal(sk.liste('kule', '', 2).liste.length, 2); assert.equal(sk.liste('yok'), null);
 console.log('testler geçti');
