@@ -303,6 +303,7 @@ const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 K
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 // Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
 const PORTAL_CIKIS=.55,KRITIK_SURE=10,HASAR_KART_PCT=15,ILK_IKILI=2;
+const hasarKartPct=t=>t==='simit'?5:HASAR_KART_PCT;   // 1 Ara (Erman): Simitçi'nin güç kartı +%5, diğerleri +%15
 const GEZEGEN_BOLGE=5,GEZEGEN_KART=100;   // 29 Kas gecesi (Erman: "Candy planet'ta o kadar çok NPC geliyor ki sürekli kart açılıyor; o bölüm ve sonrası 100'de 1 kart")
 function portalCiz(){
   // 29 Kas gecesi (Erman: "portal tasarımını daha iyi yapalım"): Higgsfield'da üretilmiş hamur parçalar — rünlü taş çerçeve + Zorgo kafatası,
@@ -441,7 +442,7 @@ const OZEL={
 function gucListesi(){
   const L=[];
   TURLER.filter(t=>!HT[t].nadir).forEach(t=>{   // büyücülerin güç kartı yok (Erman, 29 Kas: "hep onlarla ilgili kart geliyor, ana oyunu çok etkiledi")
-    L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Gücü',acik:HT[t].ad+' hasarı +%'+HASAR_KART_PCT,kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=1+HASAR_KART_PCT/100});   // 29 Kas gecesi (Erman): hasar kartları +%15 (önce +%30, Ressam +%20)
+    L.push({id:'hasar_'+t,nad:'sira',tur:t,ikon:HT[t].mermi,ad:HT[t].ad+' Gücü',acik:HT[t].ad+' hasarı +%'+hasarKartPct(t),kosul:()=>sahada(t),uygula:()=>S.B.dmg[t]*=1+hasarKartPct(t)/100});   // 29 Kas gecesi (Erman): hasar kartları +%15 (önce +%30, Ressam +%20)
     L.push({id:'ozel_'+t,nad:'nadir',tur:t,ikon:HT[t].mermi,ad:OZEL[t].ad,acik:OZEL[t].acik,kosul:()=>sahada(t)&&S.B.ek[t]<3,uygula:()=>S.B.ek[t]++});
   });
   L.push({id:'onar',nad:'sira',ikon:'kalp',ad:'Sur Onarımı',acik:'Sur +100 can kazanır',kosul:()=>S.sur<S.surMax-8,uygula:()=>S.sur=Math.min(S.surMax,S.sur+100)});
@@ -1080,7 +1081,7 @@ function ornekKartlar(){
 function kahTablo(t){const d=HT[t],sv=d.nadir?[NADIR_SEVIYE]:[1,2,3,4,5],f=v=>Math.round(v).toLocaleString(document.documentElement.lang||'tr');
   const hs=l=>d.dmg*Math.pow(d.seviyeKat??2.3,l-1),mz=l=>d.menzil>=9999?KAH_YAZI.tum:f((d.menzil-MENZIL_KAYMA)*(1+(d.menzilArt??.06)*(l-1)));
   const ar=l=>(d.hiz*(t==='ninja'?Math.pow(.9,l-1):1)).toFixed(2).replace(/0$/,'').replace('.',document.documentElement.lang==='en'?'.':',');
-  const kp=HASAR_KART_PCT,kx=Math.pow(1+kp/100,5),l4=d.nadir?NADIR_SEVIYE:4;
+  const kp=hasarKartPct(t),kx=Math.pow(1+kp/100,5),l4=d.nadir?NADIR_SEVIYE:4;
   return `<table class="kahTab"><tr><th>${KAH_YAZI.seviye}</th><th>${KAH_YAZI.vurus}</th><th>${KAH_YAZI.menz}</th><th>${KAH_YAZI.aralik}</th></tr>`+
     sv.map(l=>`<tr><td>${'★'.repeat(l)}</td><td>${f(hs(l))}</td><td>${mz(l)}</td><td>${ar(l)}${KAH_YAZI.sn}</td></tr>`).join('')+'</table>'+
     `<div class="kahKart">${KAH_YAZI.kart(kp,f(hs(l4)*kx),kx.toFixed(1).replace('.',document.documentElement.lang==='en'?'.':','),l4)}</div>`;
