@@ -1530,7 +1530,7 @@ const kisaOzet=m=>{let a=0xdeadbeef^m.length,b=0x41c6ce57^m.length;for(let i=0;i
   a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(36)+(a>>>0).toString(36)};
 const odaAdi=(id,sifre)=>'yaris-'+id+(sifre?'-'+kisaOzet(id+'|'+sifre)+kisaOzet(sifre+'#'+id):'');
 /* Online bağlantı: Claude görünümünde hazır oda servisi, dışarıda (GitHub Pages, uygulama) kendi sunucumuz (sunucu/ klasörü). */
-const SUNUCU='';
+const SUNUCU='wss://159-65-112-171.sslip.io/ws';
 function wsOda(adres){return new Promise((coz,red)=>{let ws,ben=null,ilk=true,kapali=false;const odalar=new Map(),bekleyen=new Map();
   const yaz=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
   const al=ad=>{let o=odalar.get(ad);if(!o){o={uye:new Map(),din:new Set(),hata:new Set(),benD:{}};odalar.set(ad,o)}return o};
