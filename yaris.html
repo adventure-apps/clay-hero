@@ -338,7 +338,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
 <div class="ov" id="svPanel" hidden>
   <div class="panel">
     <h2>Survivor</h2>
-    <p>Eleme kapılarına son varan rakip elenir; son üç yarışçı kalır. Yarış ilk üç bitişe girince biter. Bütün arabalar açık.</p>
+    <p>Her eleme kapısında bir araba elenir; Galata'daki bitişe üç araba gider ve üçüncü girince yarış biter. Bütün arabalar açık.</p>
     <div class="etiket">Rakip sayısı</div>
     <div id="npcSatir"><button type="button" id="npcAz" aria-label="Rakip azalt">−</button><b id="npcSay">3</b><button type="button" id="npcCok" aria-label="Rakip artır">+</button></div>
     <input type="range" id="npcKay" min="1" max="19" step="1" aria-label="Rakip sayısı">
@@ -502,7 +502,10 @@ function motorAyarla(v,boost){
   motor.src.playbackRate.setTargetAtTime(.55+v/VH*.55+(D.hava?.25:0)+(boost>0?.15:0),t,.1);   // havada tekerler boşa döner
 }
 function sesGuncelle(){$('sesBtn').textContent=sessiz?'×':'♪';$('sesBtn').setAttribute('aria-label',sessiz?'Sesi aç':'Sesi kapat');
-  if(muzik){if(sessiz||D.durum==='menu')muzik.pause();else muzik.play().catch(()=>{})}}
+  if(muzik){muzik.volume=D.durum==='menu'||D.durum==='bitti'?.11:.25;if(sessiz||D.durak)muzik.pause();else muzik.play().catch(()=>{})}}   
+// menü sesleri: düğmelere ince bir tık; menüde müzik kısık çalar (ilk dokunuşla başlar)
+function tik(){if(sessiz||!actx||actx.state!=='running')return;const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(1150,t);o.frequency.exponentialRampToValueAtTime(720,t+.045);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.08)}
+document.addEventListener('pointerdown',e=>{const ilk=!muzik;if(ilk){sesHazirla();if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});sesGuncelle()}const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('.yon,#nitro,#guc'))tik()},true);
 $('sesBtn').onclick=()=>{sessiz=!sessiz;try{localStorage.setItem('yaris_sessiz',sessiz?'1':'0')}catch(_){}sesGuncelle()};
 
 // ================= Üç boyut =================
@@ -1613,12 +1616,13 @@ function onlineSonuc(){if(!ON.oda)return;const dig=yarisPeers().slice(0,19).filt
   $('sBaslik').textContent=!dig.length?'Rakipler ayrıldı':yer===1?(yolda?'İlk sen bitirdin!':'Kazandın!'):yer+'. oldun';
   $('sSimit').style.whiteSpace='pre-line';$('sSimit').textContent=liste.map((x,i)=>[i,x]).filter(([i,x])=>i<5||x.ben).map(([i,x])=>(i+1)+'. '+x.ad+'  '+x.t.toFixed(1)+' sn').join('\n');
   $('sTekrar').textContent=ON.bot?'Tekrar yarış':ON.ev?(ON.planli>ON.oynanan?'Başlıyor…':'Rövanş'):'Oyunu açan başlatacak';$('sTekrar').disabled=!ON.bot&&(!ON.ev||ON.planli>ON.oynanan);
-  if(ON.bot&&ON.elendim){$('sBaslik').textContent='Yarış bitti: '+ON.elendim+'. oldun';$('sSimit').textContent=liste.filter(x=>!x.ben).slice(0,3).map((x,i)=>(i+1)+'. '+x.ad+'  '+x.t.toFixed(1)+' sn').join('\n');$('sIpucu').textContent='İlk üç bitişe girdi.'}
-  else if(ON.bot){$('sBaslik').textContent=yer<=3?(yer===1?'Kazandın!':yer+'. oldun: kürsüdesin!'):yer+'. oldun';$('sIpucu').textContent=''}}
+  // Survivor sonu: bitişe giren üç araba madalyalarıyla
+  if(ON.bot){const md=['🥇','🥈','🥉'];$('sBaslik').textContent=yolda?'Bitirdin! Diğerleri geliyor…':yer===1?'Kazandın!':yer===2?'İkinci oldun!':'Üçüncü oldun!';$('sIpucu').textContent=yolda?'':'Bitişe üç araba girdi.';
+    $('sSimit').textContent=liste.slice(0,3).map((x,q)=>md[q]+' '+x.ad+'  '+x.t.toFixed(1)+' sn').join('\n');$('sSimit').style.fontSize='18px'}}
 function onlineTekrar(){if(ON.bot){survivorBaslat();return}if(ON.ev){evBaslat();onlineSonuc()}}
 async function onlineCik(sessiz){clearTimeout(ON.zaman);clearTimeout(ON.basZ);clearInterval(ON.saatI);ON.unsub.forEach(u=>{try{u()}catch(_){}});ON.unsub=[];const oda=ON.oda;ON.oda=null;ON.aktif=false;
   for(const r of ON.rakipler.values())if(r.m)sahne.remove(r.m);ON.rakipler.clear();ON.bot=false;ON.botlar=null;ON.elendim=0;
-  $('hCan').hidden=false;$('hRakip').hidden=true;$('sTekrar').textContent='Tekrar yarış';$('sTekrar').disabled=false;$('sSimit').style.whiteSpace='';$('oKur').hidden=false;$('oBekle').hidden=true;$('oIptal').hidden=true;$('oGeri').hidden=false;
+  $('hCan').hidden=false;$('hRakip').hidden=true;$('sTekrar').textContent='Tekrar yarış';$('sTekrar').disabled=false;$('sSimit').style.whiteSpace='';$('sSimit').style.fontSize='';$('oKur').hidden=false;$('oBekle').hidden=true;$('oIptal').hidden=true;$('oGeri').hidden=false;
   if(ON.room&&ON.ev)ON.room.presence({oda:null}).catch(()=>{});ON.ev=false;if(oda){try{await oda.leave()}catch(_){}}arabaYap();if(!sessiz)onlineListe()}
 $('oBaslat').onclick=evBaslat;
 $('onlineBtn').onclick=onlineAc;
@@ -1685,11 +1689,10 @@ function botKare(dt){if(!ON.botlar||!PIST||!ON.oda||(D.durum!=='yaris'&&D.durum!
         b.presence={...b.presence,guc:h.bot&&kh.guc!=='balcik'?{...g,sadeceGorsel:1}:g}}else b.gucT=1}
     if(b.s>=P.bitis){b.s=P.bitis;b.presence={...b.presence,bitti:+D.sure.toFixed(2),dur:'bitti'};continue}
     b.presence={...b.presence,s:+b.s.toFixed(2),d:+b.d.toFixed(2),y:+botY(b.s).toFixed(2),b:0,v:+b.v.toFixed(1),dur:'yaris',ef:b.sisT>0?'s':b.arizaT>0?'a':0}}
-  // eleme kapıları: kapıya son varan bot elenir, geriye üç yarışçı kalana kadar. Oyuncu yarış ortasında elenmez; sonuncuysa o kapıda kimse elenmez
+  // eleme kapıları: her kapıda bir yarışçı elenir, bitişe tam üç araba kalır. Oyuncu elenmez: sonuncuysa hemen önündeki bot elenir
   if(ON.bot&&ON.kapi<ON.kapiSay&&D.durum!=='bitti'){const ks=P.bitis*(ON.kapi+1)/(ON.kapiSay+1),yar=[{ben:true,s:D.s},...ON.botlar.filter(b=>b.aktif).map(b=>({bot:b,s:b.s}))],gecen=yar.filter(q=>q.s>=ks);
-    if(yar.length>3&&gecen.length>=yar.length-1){ON.kapi++;const son=yar.find(q=>q.s<ks);if(son){if(son.ben)bilgi('Sonuncusun, hızlan!',1.4);else{son.bot.aktif=false;bilgi(son.bot.presence.ad+' elendi!',1.6)}}}}
-  // yarış, ilk üç bitişe girince biter
-  if(ON.bot&&D.durum!=='bitti'&&D.durum!=='geri'&&ON.botlar.filter(b=>b.presence.bitti).length>=3){ON.elendim=1+ON.botlar.filter(b=>b.aktif&&(b.presence.bitti||b.s>D.s)).length;D.durum='bitti';cal('ah',.5);onlineSonuc();$('sonuc').hidden=false;$('sol').hidden=true;$('sag').hidden=true}}
+    if(yar.length>3&&gecen.length>=yar.length-1){ON.kapi++;const sirali=yar.slice().sort((x,y)=>x.s-y.s),son=sirali[0].ben?sirali[1]:sirali[0];son.bot.aktif=false;bilgi(son.bot.presence.ad+' elendi!'+(sirali[0].ben?' Sonuncusun, hızlan!':''),1.8)}}
+  if(ON.bot&&D.durum==='bitti'&&ON.botSonuc!==ON.botlar.filter(b=>b.presence.bitti).length){ON.botSonuc=ON.botlar.filter(b=>b.presence.bitti).length;onlineSonuc()}}
 // Survivor ayar ekranı: rakip sayısı (1-19) ve zorluk
 const ZORLUK=[{ad:'Kolay',fark:-.045,hata:.7,nitro:0,not:'Rakipler yavaş sürer, sık hata yapar, nitro kullanmaz.'},{ad:'Normal',fark:0,hata:1,nitro:5,not:'Kadronun ilk beşi yarışmacıdır ve nitro kullanır.'},{ad:'Zor',fark:.022,hata:1.5,nitro:10,not:'Rakipler hızlı ve az hatalı; ilk onu nitro kullanır.'}];
 {const yaz=()=>{const n=sinirla(ayar.npc|0||3,1,19),z=sinirla(ayar.zor??1,0,2);ayar.npc=n;ayar.zor=z;$('npcSay').textContent=n;$('npcKay').value=n;$('svYazi').textContent=n+' rakip · '+ZORLUK[z].ad;[...$('zorluk').children].forEach((b,q)=>b.setAttribute('aria-pressed',q===z));$('zorNot').textContent=ZORLUK[z].not+' En zor rakip Turbo her yarışta var.'};
@@ -1748,8 +1751,8 @@ addEventListener('keydown',e=>{if(e.key==='e'||e.key==='Enter'||e.key==='Shift')
 // ================= Duraklatma =================
 function durakAc(){if(D.durum==='menu'||D.durum==='bitti'||!$('durak').hidden)return;const on=ON.aktif&&!ON.bot;D.durak=!on;$('dBaslik').textContent=on?'Yarış sürüyor':'Duraklatıldı';
   $('dNot').textContent=on?'Online yarış durdurulamaz; rakibin sürmeye devam ediyor.':'';$('dYeniden').hidden=on;$('dCik').textContent=on?'Yarıştan çık':'Oyundan çık';
-  D.sol=D.sag=false;$('durak').hidden=false;if(!on&&actx&&actx.state==='running')actx.suspend()}
-function durakKapat(){$('durak').hidden=true;D.durak=false;son=performance.now();if(actx&&actx.state==='suspended'&&!sessiz)actx.resume()}
+  D.sol=D.sag=false;$('durak').hidden=false;sesGuncelle();if(!on&&actx&&actx.state==='running')setTimeout(()=>{if(D.durak)actx.suspend()},120)}
+function durakKapat(){$('durak').hidden=true;D.durak=false;son=performance.now();if(actx&&actx.state==='suspended'&&!sessiz)actx.resume();sesGuncelle()}
 $('durBtn').onclick=durakAc;$('dDevam').onclick=durakKapat;
 $('dYeniden').onclick=()=>{durakKapat();if(ON.bot)survivorBaslat();else yarisBaslat(PIST.no)};
 $('dCik').onclick=()=>{durakKapat();if(ON.oda)onlineCik();menuyeDon()};
