@@ -1,0 +1,10 @@
+{
+  "name": "minik-araba-sunucu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clay Hero: Minik Araba online bağlantı servisi",
+  "main": "sunucu.js",
+  "scripts": { "start": "node sunucu.js", "test": "node test.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=18" }
+}
