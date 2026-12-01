@@ -1165,12 +1165,12 @@ requestAnimationFrame(dongu);
   function gonder(){const ad=adGir.value.trim();if(!ad){not.textContent=Y.adIste;return}
     not.textContent=Y.yukleniyor;gonderBtn.disabled=true;
     iste('',{kimlik,ad,skor:sonSkor}).then(({kod,v})=>{gonderBtn.disabled=false;
-      if(kod===200){const k=v&&v.liste&&v.liste.find(x=>x.ben);yaz('kule_ad',k?k.ad:ad);satir.hidden=true;degBtn.hidden=false;ciz(ul,not,v)}
+      if(kod===200){const k=v&&v.liste&&v.liste.find(x=>x.ben);yaz('kule_ad',k?k.ad:ad);if(!oku('yaris_ad'))yaz('yaris_ad',k?k.ad:ad);satir.hidden=true;degBtn.hidden=false;ciz(ul,not,v)}
       else{not.textContent=kod===429?Y.hizli:v&&v.hata==='ad'?Y.adHata:Y.yok}}).catch(()=>{gonderBtn.disabled=false;not.textContent=Y.yok})}
   gonderBtn.onclick=gonder;adGir.onkeydown=e=>{if(e.key==='Enter')gonder()};
   degBtn.onclick=()=>{satir.hidden=false;degBtn.hidden=true;adGir.focus()};
   function sonGoster(panel,skor){sonSkor=Math.max(1,Math.min(999,skor|0));panel.insertBefore(kutu,panel.querySelector('.dugme,.ikili'));kutu.hidden=false;ul.textContent='';
-    const ad=oku('kule_ad');adGir.value=ad||'';
+    const ad=oku('kule_ad')||oku('yaris_ad');adGir.value=ad||'';   // ad bir kez yazılır: Minik Araba'daki profil adı burada da geçerlidir
     if(ad){satir.hidden=true;degBtn.hidden=false;gonder()}else{satir.hidden=false;degBtn.hidden=true;not.textContent=Y.adIste;iste('?k='+kimlik+'&n=10').then(({v})=>{if(v&&v.liste&&v.liste.length){ciz(ul,not,v);not.textContent=Y.adIste}}).catch(()=>{})}}
   const eskiBitti=window.bitti,eskiZafer=window.zaferGoster;
   if(typeof eskiBitti==='function')window.bitti=function(){eskiBitti.apply(this,arguments);try{sonGoster(document.querySelector('#sonOv .panel'),S.dalga)}catch(_){}};
