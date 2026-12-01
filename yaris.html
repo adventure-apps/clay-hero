@@ -1195,10 +1195,11 @@ const rozetMat={};function rozetMalzeme(k){if(!rozetMat[k.guc])rozetMat[k.guc]=n
     g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.ellipse(48,40,26,14,-.5,0,7);g.fill();g.font='62px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(k.ikon,64,70)}),false),transparent:true,depthWrite:false,fog:true});return rozetMat[k.guc]}
 // arabaya oturan kahraman: kostümün kırmızısı kahramanın rengine boyanır, görselin üst yarısı (gövde ve baş) kullanılır
 const kahMat={};
+/* kostüm boyama: baş bölgesinde yalnızca saf kırmızı (maske) boyanır; esmer ten ve kahverengi saç kırmızıya yakın olduğu için eskiden yeşile dönüyordu */
 function kahSprite(ki){const k=KAHRAMANLAR[ki],t=k&&GOR['kh_'+k.kost];if(!t||!t.image)return null;
   if(!kahMat[ki]){const im=t.image,w=im.width,h=Math.round(im.height*.6),c=tuval(w,h,g=>g.drawImage(im,0,0,w,h,0,0,w,h));
-    if(k.ton){const g=c.getContext('2d'),id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),df=mx-mn;if(mx<.12||df<mx*.42)continue;
-        let hh=mx===r?((gg-b)/df)%6:mx===gg?(b-r)/df+2:(r-gg)/df+4;hh*=60;if(hh<0)hh+=360;if(hh>16&&hh<340)continue;
+    if(k.ton){const g=c.getContext('2d'),id=g.getImageData(0,0,w,h),d=id.data,kafaS=Math.round(h*.56)*w*4;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),df=mx-mn,kafa=i<kafaS;if(mx<.12||df<mx*(kafa?.6:.42))continue;
+        let hh=mx===r?((gg-b)/df)%6:mx===gg?(b-r)/df+2:(r-gg)/df+4;hh*=60;if(hh<0)hh+=360;if(hh>(kafa?8:16)&&hh<(kafa?346:340))continue;
         const H=(k.ton+(hh>180?hh-360:hh)*.6+360)%360,S=df/mx,V=Math.min(1,mx*(k.par||1)),C=V*S,X=C*(1-Math.abs(H/60%2-1)),m=V-C,q=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][Math.floor(H/60)%6];d[i]=(q[0]+m)*255;d[i+1]=(q[1]+m)*255;d[i+2]=(q[2]+m)*255}
       g.putImageData(id,0,0)}
     kahMat[ki]={m:new THREE.SpriteMaterial({map:doku(c,false),alphaTest:.4,fog:true}),oran:w/h}}
