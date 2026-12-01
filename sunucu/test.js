@@ -32,4 +32,12 @@ r = sk.gonder('kule', { kimlik: K(1), ad: 'Ateş2', skor: 7 }, 'ip1'); assert.eq
 r = sk.gonder('kule', { kimlik: K(3), ad: 'Cem', skor: 20 }, 'ip3', Date.now() + 5); assert.equal(r.sira, 2);                          // eşitlikte önce yapan önde
 for (let i = 0; i < 8; i++) r = sk.gonder('kule', { kimlik: K(9), ad: 'Hız', skor: 1 }, 'ipH'); assert.equal(sk.gonder('kule', { kimlik: K(9), ad: 'Hız', skor: 1 }, 'ipH').hata, 'cok_hizli');
 assert.equal(sk.liste('kule', '', 2).liste.length, 2); assert.equal(sk.liste('yok'), null);
+// --- süre tablosu (küçük iyi) ve çevre ---
+const sy = new Skorlar(''), Y = 'yaris_istanbul';
+assert.equal(sy.gonder(Y, { kimlik: K(1), ad: 'A', skor: 60 }, 'a').hata, 'skor'); assert.equal(sy.gonder(Y, { kimlik: K(1), ad: 'A', skor: '170' }, 'a').hata, 'skor');
+for (let i = 1; i <= 12; i++) sy.gonder(Y, { kimlik: K(i), ad: 'O' + i, skor: 150 + i * 2.555 }, 'ip' + i);
+r = sy.gonder(Y, { kimlik: K(6), ad: 'O6', skor: 190 }, 'ip6'); assert.equal(r.sira, 6); assert.equal(r.eniyi, 165.33);              // daha kötü süre en iyiyi bozmaz; iki ondalık
+assert.deepEqual(r.cevre.map(x => x.sira), [2, 3, 4, 5, 6, 7, 8, 9, 10]); assert.equal(r.cevre[4].ben, true); assert.equal(r.liste[0].ad, 'O1');
+r = sy.gonder(Y, { kimlik: K(6), ad: 'O6', skor: 151 }, 'ip6'); assert.equal(r.sira, 1); assert.deepEqual(r.cevre.map(x => x.sira), [1, 2, 3, 4, 5]);
+r = sy.liste(Y, K(12)); assert.equal(r.sira, 12); assert.deepEqual(r.cevre.map(x => x.sira), [8, 9, 10, 11, 12]); assert.deepEqual(sy.liste(Y, 'yokyokyokyokyok1').cevre, []);
 console.log('testler geçti');

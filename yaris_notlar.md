@@ -1,14 +1,26 @@
 # Minik Araba: uygulama sürümü için notlar
 
-## Arcade: bölümler, geri sayım ve araba açma (1 Ara 2026, YÜRÜRLÜKTE)
+## Modlar ve arabalar (1 Ara 2026, YÜRÜRLÜKTE)
 
-- Arcade 11 bölümdür; hepsi şimdilik İstanbul pistinde. Her bölüm geri sayımlı bir süreye karşı oynanır; süre bölümden bölüme kısalır: 185, 182, 179, 176, 173, 170, 167, 165, 163, 161, 160 sn (`BOLUM_SURE`; ilk hali 220 → 172 idi, Erman "geçmek biraz zor olmalı" deyince sıkılaştırıldı). Süre dolarsa bölüm kaybedilir.
-- Oyun yalnız ilk araba (Klasik) açık başlar. Geçilen her bölüm sıradaki arabayı Arcade'de açar: önce 7 araba, sonra 5 kahraman arabası (N. bölüm, listedeki N+1. arabayı açar). İlerleme `yaris_kayit` içinde `bolum` alanında tutulur.
-- Survivor ve Online'da bütün arabalar açıktır. Menüde her araba seçilebilir; Arcade'de kilitli olanlar küçük kilitle gösterilir ve o arabayla Arcade başlatılamaz.
-- Renkler şimdilik hep açık.
-- Yıldız: bitirme 1, can kaybetmeden 1, 10 sn ya da daha fazla süre kala bitirme 1.
-- Ölçü (bot, hatasız tur): Klasik 163, Alev 165, Canavar 167, Takla 166, Süper 160, Hiper 155, Gölge 160 sn. İlk bölümde Klasik'le yaklaşık 22 sn hata payı var; son bölüm (160 sn) pratikte Hiper ister ve 5 sn pay bırakır. Süreler oynanarak ayarlanmalı.
-- Aşağıdaki eski şehir tabanlı kilit kuralı (`KILIT_AKTIF`) kullanılmıyor; yeni şehirler eklenince bölümler şehirlere dağıtılabilir.
+- **Arcade:** yalnız 7 araba (kahraman arabaları yok). 7 bölüm, hepsi şimdilik İstanbul pistinde, geri sayımlı süreye karşı: 185, 181, 177, 173, 169, 165, 160 sn (`BOLUM_SURE`). Süre dolarsa bölüm kaybedilir. Oyun yalnız Klasik açık başlar; ilk altı bölümün her biri sıradaki arabayı açar, yedinci bölüm finaldir. İlerleme `yaris_kayit` içinde `bolum` alanında.
+- Ana menüdeki araba listesi Arcade garajıdır: kilitli arabaya bakılabilir (kartta "KİLİTLİ" yazar ve hangi bölümde açılacağı görünür) ama seçilemez.
+- **Online:** yalnız 5 kahraman arabası (ateş edenler); araba Online ekranında seçilir (`ayar.onKah`).
+- **Survivor:** 12 arabanın hepsi açık; araba Survivor ekranında seçilir (`ayar.svSira`).
+- Online ve Survivor arabası yarış boyunca geçici takılır (`aracGecici`); menüye dönünce Arcade arabası geri gelir (`aracGeriAl`).
+- Renkler şimdilik hep açık. Yıldız: bitirme 1, can kaybetmeden 1, 10 sn ya da daha fazla süre kala bitirme 1.
+- Ölçü (bot, hatasız tur): Klasik 163, Alev 165, Canavar 167, Takla 166, Süper 160, Hiper 155, Gölge 160 sn. Süreler oynanarak ayarlanmalı.
+- Süre geçmişi: önce 11 bölüm 220 → 172 sn; Erman "geçmek biraz zor olmalı" deyince 185 → 160; kahramanlar Arcade'den çıkınca 7 bölüme indi.
+
+## Profil ve en iyiler tablosu (1 Ara 2026)
+
+- Oyuncu adı ana menüde bir kez yazılır (`yaris_ad`); başka hiçbir yerde yeniden sorulmaz. Kule Bekçileri'nin skor tablosu da aynı adı kullanır.
+- Ana menüde 📊 düğmesi profil sayfasını açar: ad, Arcade bölümü, açık araba sayısı, en iyi süre ve İstanbul pistinin en iyiler tablosu. Ana menüde skor gösterilmez.
+- En iyiler tablosu: Arcade'de bitirilen her yarışın süresi droplet'teki servise gönderilir (`/skor/yaris_istanbul`, cihaz başına en iyi süre). Yarış sonunda oyuncunun sırası, kendi derecesi ve üstündeki ve altındaki dörder derece adlarıyla gösterilir. Ad yazılmamışsa süre gönderilmez.
+- Skoru oyun bildirir; sunucu yalnız biçimi ve sınırları (120-1800 sn) denetler, hile mümkündür. Yeni pist eklenince `sunucu/skor.js` içindeki `OYUNLAR` listesine yeni tablo eklenir.
+
+## Yayın öncesi kontrol (ders, 1 Ara 2026)
+
+Tek satırlık kodun sonuna `//` açıklaması eklemek aynı satırdaki sonraki kodu yorum yapar. Bu hata üç kez yaşandı; sonuncusunda `let ARC=null;` yorumda kaldı ve yayındaki sürümde Arcade ile Online başlamadı. Açıklama her zaman kendi satırına yazılır. Yayın öncesi kontrol artık yalnız yüklemeyi değil, Arcade ve Survivor yarışının gerçekten başladığını da sınar.
 
 ## Eski kural: şehir tabanlı araba ve renk kilitleri (KAPALI, kullanılmıyor)
 
@@ -72,7 +84,7 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 
 ## Oyun modları
 
-- **Arcade:** 11 bölüm, geri sayımlı süreye karşı; geçilen her bölüm sıradaki arabayı açar (kurallar en üstte).
+- **Arcade:** 7 bölüm, geri sayımlı süreye karşı; geçilen her bölüm sıradaki arabayı açar (kurallar en üstte).
 - **Survivor:** 1–19 hayalet bot rakiple (en çok 20 araba) eleme yarışı. Rakip sayısı ve zorluk (Kolay, Normal, Zor) Survivor ekranında seçilir. En zor bot Turbo her yarışta vardır; Normal'de kadronun ilk beşi, Zor'da ilk onu nitro kullanır, Kolay'da hiçbiri. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Her eleme kapısında bir araba elenir ve bitişe tam üç araba kalır. Oyuncu elenmez: sonuncuysa hemen önündeki bot elenir. Yarış, üçüncü araba Galata kapısına girince biter; sonuç ekranında ilk üç madalyalarıyla yazar. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
 - **Online:** arkadaşlarla 2–8 kişi. Arcade'de açılan arabalar burada da kullanılır.
 
