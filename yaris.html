@@ -466,7 +466,7 @@ const ARABA_ET=[
   [['🏁 Düzde 148','i'],['🔥 Nitroda 200','i'],['⏱ Nitro 4,6 sn','i'],['🛡 Nitrosunun yarısı emilir','i'],['⛰ Yokuşta zayıf','k'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']],
   [['🏁 En hızlı: 154','i'],['🔥 Nitroda 203','i'],['🚀 En çabuk hızlanan','i'],['💥 Rampadan inince burnunu vurur','k'],['⬇ Kaldırım ve sakız en çok onu yavaşlatır','k'],['⚠ Sis ve şimşek uzun sürer','k']],
   [['🏁 Düzde 148','i'],['⛽ Çift nitro: 2 × 3,7 sn','i'],['🔥 Nitroda 196','i'],['🚀 Çabuk hızlanır','i'],['🧲 Virajda savrulmaz','i'],['🛡 Şimşek az, yedek tüp emilmez','i'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']]];
-const KAH_ET=[null,[['🥯 Rakibin nitrosunu emer','i'],['🧲 Tüpleri uzaktan toplar','i'],['⏳ 16 sn','n']],[['🌫 Rakibin ekranını 4,5 sn sisler','i'],['⏳ 13 sn','n']],[['⤴ Engellerin ve arabaların üstünden zıplar','i'],['×2: daha yükseğe zıplar, 1,6 sn’de dolar','i'],['⏳ 4 sn','n']],
+const KAH_ET=[null,[['🥯 Rakibin nitrosunu emer','i'],['🧲 Tüpleri uzaktan toplar','i'],['⏳ 16 sn','n']],[['🌫 Rakibin ekranını 4,5 sn sisler','i'],['⏳ 13 sn','n']],[['⤴ Engellerin ve arabaların üstünden zıplar','i'],['💨 Zıplarken %10 hızlanır','i'],['×2: daha yükseğe zıplar, 1,6 sn’de dolar','i'],['⏳ 4 sn','n']],
   [['🎨 Rakibin önüne yavaşlatan boya döker','i'],['⏳ 11 sn','n']],[['⚡ Rakibi 1,3 sn durdurur','i'],['×2: yakındaki herkesi çarpar','i'],['⏳ 14,5 sn','n']]];
 const acikSayi=()=>testModu||!KILIT_AKTIF?99:1+PISTLER.filter((_,i)=>kayit[i]).length,kilitYazi=i=>SEHIRLER[i-1]+(i-1<PISTLER.length?' bitince açılır':' şehri gelince açılır');
 // Kahramanlı arabalar (Kule Bekçileri'ndeki beş kahraman): tek tip kumandalı araba, rengi kahramana göre; her kahramanın bir gücü var
@@ -1282,7 +1282,7 @@ function bilgi(t,sure=1.2){$('bilgi').textContent=t;$('bilgi').hidden=false;D.bi
 function yarisBaslat(no){
   if(!PIST||PIST.no!==no||PIST.gorunus!==ayar.gorunus){pistKur(no);PIST.gorunus=ayar.gorunus}
   arabaYap();sesHazirla();if(actx&&actx.state==='suspended')actx.resume();
-  Object.assign(D,{durum:'geri',b:0,s:4,d:0,dv:0,a:0,v:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,koruma:0,dusT:0,sallanti:0,ezilme:0,geriT:3.6,bilgiT:0,can:3,takla:0,sonS:0,sonDurum:'',nitro:1,yedek:1,nitroBas:false,nitroAkt:false,gucT:0,sisT:0,arizaT:0,guc2:false,bagisik:null});if(PIST.rozetler)PIST.rozetler.forEach(r=>r.al=0);balcikTemizle(true);
+  Object.assign(D,{durum:'geri',b:0,s:4,d:0,dv:0,a:0,v:0,vy:0,egimY:0,hava:false,boost:0,sure:0,simit:0,cpi:0,dusme:0,koruma:0,dusT:0,sallanti:0,ezilme:0,geriT:3.6,bilgiT:0,can:3,takla:0,sonS:0,sonAda:0,sonDurum:'',nitro:1,yedek:1,nitroBas:false,nitroAkt:false,gucT:0,sisT:0,arizaT:0,guc2:false,bagisik:null});if(PIST.rozetler)PIST.rozetler.forEach(r=>r.al=0);balcikTemizle(true);
   D.y=D.sonY=yolY(D.s);canCiz();izTemizle();
   PIST.simitler.forEach(c=>{c.alindi=false;c.m.visible=true;c.m.scale.setScalar(1)});
   PIST.kuslar.forEach(k=>{k.ucT=-1;k.m.visible=true;k.m.position.copy(k.p0)});PIST.canavarlar.forEach(m=>{m.vurulan=false;m.sp.visible=true;if(m.model){m.kacti=false;m.kacT=0;m.d=m.d0??(m.d0=m.d)}});
@@ -1291,9 +1291,12 @@ function yarisBaslat(no){
 }
 function yenidenDog(){
   // kazadan sonra olduğun yerden devam: çarpmada engelin hemen ilerisinden, suya düşmede atlamanın hemen öncesindeki düz yoldan
-  const P=PIST,duzMu=q=>{q=sinirla(Math.round(q),0,P.n);return !(P.kanal[q]||P.bosluk[q]||P.rampa[q]||P.kopru[q]||P.merk[q])};let s=PIST.cp[D.cpi];
-  {const aday=Math.min(P.bitis-6,D.s+2);if(D.sonDurum==='yan'&&duzMu(aday)&&duzMu(aday+6)&&!D.b)s=aday;else if(D.sonS>s&&D.sonS<=D.s+2)s=D.sonS}
-  Object.assign(D,{durum:'yaris',s,d:0,dv:0,a:0,v:VH,vy:0,hava:false,boost:0,koruma:1.3,takla:0,b:0});D.y=D.sonY=yolY(s);kameraYerlestir(true);
+  const P=PIST,duzMu=q=>{q=sinirla(Math.round(q),0,P.n);return !(P.kanal[q]||P.bosluk[q]||P.rampa[q]||P.kopru[q]||P.merk[q])};let s=PIST.cp[D.cpi],adaD=0;
+  {const aday=Math.min(P.bitis-6,D.s+2);if(D.sonDurum==='yan'&&duzMu(aday)&&duzMu(aday+6)&&!D.b)s=aday;else if(D.sonS>s&&D.sonS<=D.s+2)s=D.sonS;
+   // suya düşme: en son basılan iskele ya da adanın başından, ortalanmış olarak devam (özelliğin başına geri atmaz)
+   if(D.sonDurum!=='yan'&&D.sonAda>s&&D.sonAda<=D.s+2&&D.s-D.sonAda<110){const q=sinirla(Math.round(D.sonAda),1,P.n-1),ust=j=>!P.bosluk[j]&&(P.kanal[j]||P.merk[j]||P.rampa[j]);let a=q,b=q;while(a>1&&q-a<70&&ust(a-1))a--;while(b<P.n-1&&b-q<70&&ust(b+1))b++;
+    if(b-a>=14){s=Math.min(Math.round((a+b)/2),q);adaD=P.merk[s]||0}}}
+  Object.assign(D,{durum:'yaris',s,d:adaD,dv:0,a:0,v:VH,vy:0,hava:false,boost:0,koruma:1.3,takla:0,b:0});D.y=D.sonY=yolY(s);kameraYerlestir(true);
 }
 function bitir(){
   D.durum='bitti';cal('zafer',.8);
@@ -1377,7 +1380,8 @@ function surus(dt){
    const ky=D.nitroAkt?D.nitroKay||'nitro':null;if(ky){D[ky]=Math.max(0,D[ky]-dt/NS);if(!D.yavT)D.boost=Math.max(D.boost,.1);if(D[ky]<=0)D.nitroAkt=false}
    if(ky!=='nitro'&&!(ky&&!dbl))D.nitro=Math.min(1,D.nitro+dt/(20.6*(arabaOz().dolum||1)));if(dbl&&ky!=='yedek')D.yedek=Math.min(1,(D.yedek??1)+dt/40)}   // iki tüp aynı anda dolar, yedek daha yavaş
   const oz_=arabaOz(),hk_=D.b?1:p.hizK[idx(D.s)],vmax=D.boost>0?(D.nitroAkt?oz_.nitroH:36*Math.max(1,oz_.hiz))*hk_:hk_<.98?VH*Math.min(oz_.hiz,hk_*oz_.yokus*oz_.hiz):VH*oz_.hiz*hk_;
-  if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*.9)D.v=VH*Math.max(1,p.hizK[idx(D.s)]);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
+  if(!D.hava)D.ninjaZ=false;
+  if((D.hava||p.rampa[idx(D.s)]||p.rampa[idx(D.s+3)])&&D.v>VH*.9)D.v=VH*Math.max(1,p.hizK[idx(D.s)])*(D.ninjaZ?1.1:1);   // rampada ve havada nitro hızı sayılmaz: atlama mesafesi hep aynı kalır
   const vmax0=vmax;{const ce=D.arizaT>0?.04:1;if(ce<1){D.v=Math.min(D.v,vmax0*ce+ (D.v-vmax0*ce)*Math.exp(-6*dt));if(D.arizaT>0&&Math.random()<.5){const f=cerceve(D.s,C2,D.b);parca(new THREE.Vector3(f.P.x+f.N.x*D.d,D.y+.8,f.P.z+f.N.z*D.d),'#ffe45c',new THREE.Vector3((Math.random()-.5)*5,3,(Math.random()-.5)*5),.3,.25,.1,1)}}}
   if(D.arizaT>0){}
   else if(D.v<vmax)D.v=Math.min(vmax,D.v+(D.v<12?22:13)*(oz_.ivme||1)*dt);else D.v=Math.max(vmax,D.v-9*dt);
@@ -1390,7 +1394,7 @@ function surus(dt){
     // yol, yerçekiminin izin verdiğinden hızlı düşüyorsa araba havalanır (tepeler, rampa ucu)
     const vyYol=(ry-D.y)/dt;
     if(bos||vyYol<D.vy-G*dt*1.15){{const ip=idx(D.s-D.v*dt);if(bos&&p.rampa[ip]){let j=ip;while(j<i&&!p.firE[j])j++;D.vy=D.v*(p.firE[j]||AT.egim);D.y=Math.max(D.y,p.sy[i-1]+(p.firH[j]||AT.hk))}}D.hava=true;D.hyV=(Math.random()-.5)*.8;if(p.rampa[idx(D.s-D.v*dt)]&&arabaOz().ucus){D.vy*=arabaOz().ucus;D.burunBek=true}D.vy-=G*dt;D.y+=D.vy*dt;}
-    else{D.vy=(ry-D.y)/dt;D.y=ry;D.sonY=ry;if(!D.b&&!p.kanal[i]&&!p.rampa[i]&&!p.kopru[i]&&!p.merk[i]&&!p.rampa[Math.min(p.n,i+10)]&&!p.kanal[Math.min(p.n,i+10)])D.sonS=D.s}
+    else{D.vy=(ry-D.y)/dt;D.y=ry;D.sonY=ry;if(!D.b&&!p.kanal[i]&&!p.rampa[i]&&!p.kopru[i]&&!p.merk[i]&&!p.rampa[Math.min(p.n,i+10)]&&!p.kanal[Math.min(p.n,i+10)])D.sonS=D.s;else if(!D.b&&(p.kanal[i]||p.merk[i]||p.rampa[i]))D.sonAda=D.s}
   }else{
     D.hyV=(D.hyV||0)+(u*2.6-(D.hyV||0)*.4)*dt;D.hy=sinirla((D.hy||0)+D.hyV*dt,-.75,.75);   // havada araba yana döner; direksiyonla düzeltilir
     D.vy-=G*dt;D.y+=D.vy*dt;
@@ -1784,7 +1788,7 @@ const EF={t:0,sure:1};
 function efGoster(ikon,yazi,sure,renk){const eb=$('efBant');$('efIkon').textContent=ikon;$('efYazi').textContent=yazi;eb.style.setProperty('--renk',renk);EF.t=EF.sure=Math.max(.8,sure);eb.hidden=true;void eb.offsetWidth;eb.hidden=false}
 function onlineHedef(){let en=null;for(const [peer,r] of ON.rakipler){if(!r.R.var||!r.m||!r.m.visible)continue;const f=r.R.s-D.s;if(f>0&&f<160&&(!en||f<en.f))en={peer,r,f}}return en}
 function gucKullan(oto){const k=kahOz();if(!k||D.durum!=='yaris'||D.gucT>0)return;
-  if(k.guc==='zipla'){if(D.hava)return;{const x2=D.guc2;D.vy=x2?13.5:10.5;D.guc2=false;D.gucT=x2?k.sure*.4:k.sure}D.hava=true;D.y+=.06;D.hyV=0;cal('pop',.5);bilgi('Hop!',.5);return}
+  if(k.guc==='zipla'){if(D.hava)return;{const x2=D.guc2;D.vy=x2?13.5:10.5;D.guc2=false;D.gucT=x2?k.sure*.4:k.sure}D.hava=true;D.ninjaZ=true;D.y+=.06;D.hyV=0;cal('pop',.5);bilgi('Hop!',.5);return}
   if(!ON.aktif||!ON.oda)return;
   const h=onlineHedef();if(!h||(oto&&h.f>75)){if(!oto){bilgi('Önünde rakip yok',1);D.gucT=1}return}
   mermiAt(araba.position,h.peer,k.guc);
