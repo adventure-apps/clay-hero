@@ -106,6 +106,6 @@ Clay Hero'nun asıl ikonu kalitesinde (elle çizilmiş gibi hamur sahne) bir iko
 
 - Claude görünümünde hazır oda servisi kullanılır. Dışarıda (GitHub Pages, uygulama) oyun kendi bağlantı servisimize bağlanır: `sunucu/` klasörü (Node.js + WebSocket, önünde Caddy ile SSL).
 - Kurulum ve işletim: `sunucu/README.md`. Droplet'te tek komutla kurulur.
-- Oyundaki adres `yaris.html` içindeki `SUNUCU` sabitidir (`wss://ALAN/ws`). Boşsa dışarıda online kapalı kalır.
+- Oyundaki adres `yaris.html` içindeki `SUNUCU` sabitidir (`wss://ALAN/ws`). Boşsa dışarıda online kapalı kalır. Şu anki sunucu: DigitalOcean droplet `Ad-Venture-Games` (159.65.112.171), adres `wss://159-65-112-171.sslip.io/ws`; kalıcı bir alt alan adına geçilmesi önerilir.
 - Servis yalnızca izinli adreslerden (GitHub Pages, adventuredigital.com) bağlantı kabul eder; uygulama farklı bir adresten yayınlanırsa `IZINLI` listesine eklenmeli.
 - Servis oyuncu hesabı tutmaz; benzersiz profil adı için ileride hesap/veritabanı eklenmeli.
