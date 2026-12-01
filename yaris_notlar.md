@@ -1,6 +1,16 @@
 # Minik Araba: uygulama sürümü için notlar
 
-## Araba ve renk kilitleri (şu an KAPALI)
+## Arcade: bölümler, geri sayım ve araba açma (1 Ara 2026, YÜRÜRLÜKTE)
+
+- Arcade 11 bölümdür; hepsi şimdilik İstanbul pistinde. Her bölüm geri sayımlı bir süreye karşı oynanır; süre bölümden bölüme kısalır: 220, 214, 208, 202, 197, 192, 188, 184, 180, 176, 172 sn (`BOLUM_SURE`). Süre dolarsa bölüm kaybedilir.
+- Oyun yalnız ilk araba (Klasik) açık başlar. Geçilen her bölüm sıradaki arabayı Arcade'de açar: önce 7 araba, sonra 5 kahraman arabası (N. bölüm, listedeki N+1. arabayı açar). İlerleme `yaris_kayit` içinde `bolum` alanında tutulur.
+- Survivor ve Online'da bütün arabalar açıktır. Menüde her araba seçilebilir; Arcade'de kilitli olanlar küçük kilitle gösterilir ve o arabayla Arcade başlatılamaz.
+- Renkler şimdilik hep açık.
+- Yıldız: bitirme 1, can kaybetmeden 1, 10 sn ya da daha fazla süre kala bitirme 1.
+- Ölçü: bot bu pisti 163-167 sn'de bitiriyor; son bölümün 172 sn sınırı az hata payı bırakır. Süreler oynanarak ayarlanmalı.
+- Aşağıdaki eski şehir tabanlı kilit kuralı (`KILIT_AKTIF`) kullanılmıyor; yeni şehirler eklenince bölümler şehirlere dağıtılabilir.
+
+## Eski kural: şehir tabanlı araba ve renk kilitleri (KAPALI, kullanılmıyor)
 
 Test sürerken bütün arabalar ve renkler açık. Uygulama sürümünde `yaris.html` içindeki
 `const KILIT_AKTIF=false;` satırı `true` yapılır; kurallar kodda hazırdır.
@@ -62,7 +72,7 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 
 ## Oyun modları
 
-- **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
+- **Arcade:** 11 bölüm, geri sayımlı süreye karşı; geçilen her bölüm sıradaki arabayı açar (kurallar en üstte).
 - **Survivor:** 1–19 hayalet bot rakiple (en çok 20 araba) eleme yarışı. Rakip sayısı ve zorluk (Kolay, Normal, Zor) Survivor ekranında seçilir. En zor bot Turbo her yarışta vardır; Normal'de kadronun ilk beşi, Zor'da ilk onu nitro kullanır, Kolay'da hiçbiri. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Her eleme kapısında bir araba elenir ve bitişe tam üç araba kalır. Oyuncu elenmez: sonuncuysa hemen önündeki bot elenir. Yarış, üçüncü araba Galata kapısına girince biter; sonuç ekranında ilk üç madalyalarıyla yazar. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
 - **Online:** arkadaşlarla 2–8 kişi. Arcade'de açılan arabalar burada da kullanılır.
 
