@@ -1184,7 +1184,7 @@ let kayitTemizle=()=>{};
     if(kayit===true)kaydet();
     if(S){S.calisiyor=false;S.durdu=false;S.surukle=null}
     ['basOv','sonOv','durOv','zaferOv','kahOv','ayarOv'].forEach(i=>{document.getElementById(i).hidden=true});
-    durBtn.hidden=true;if(muzik)muzik.pause();evGoster(false);rekor();devamGoster();M.hidden=false;
+    durBtn.hidden=true;menuMuzik();evGoster(false);rekor();devamGoster();M.hidden=false;
   }
   function ayarGuncelle(){
     document.getElementById('aSesAc').setAttribute('aria-pressed',!sessiz);
@@ -1210,6 +1210,13 @@ let kayitTemizle=()=>{};
   document.getElementById('aDilEn').onclick=()=>dilYap('en');
   document.getElementById('aDilTr').onclick=()=>dilYap('tr');
   document.getElementById('aTamam').onclick=()=>{A.hidden=true};
+  // Menü sesleri (1 Ara 2026, Erman): düğmelerde ince tık, menü ekranlarında kısık müzik (oyunda eski ses düzeyi)
+  function tik(){if(sessiz||!actx)return;try{const z=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.setValueAtTime(1150,z);o.frequency.exponentialRampToValueAtTime(620,z+.05);
+    g.gain.setValueAtTime(.0001,z);g.gain.exponentialRampToValueAtTime(.16,z+.006);g.gain.exponentialRampToValueAtTime(.0001,z+.08);o.connect(g);g.connect(actx.destination);o.start(z);o.stop(z+.09)}catch(_){}}
+  const menude=()=>!(S&&S.calisiyor);
+  function menuMuzik(){if(!muzik||!menude())return;if(sessiz){muzik.pause();return}muzik.volume=.12;if(muzik.paused)muzik.play().catch(()=>{})}
+  document.addEventListener('pointerdown',()=>{if(menude()){if(!muzik)sesHazirla();sesAc();menuMuzik()}},true);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))tik();setTimeout(()=>{if(!muzik)return;if(menude())menuMuzik();else muzik.volume=.3},0)},true);
   rekor();devamGoster();
 })();
 </script>
