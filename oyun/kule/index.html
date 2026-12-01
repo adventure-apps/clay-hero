@@ -167,12 +167,12 @@ const SEHIRLER=[
 const HT={
   // ton: kırmızı kostümün boyanacağı renk tonu (derece); ninja orijinal kırmızı kalır
   simit: {ad:'Simit Seller',  kost:'k', sehir:0,renk:'#43a047',koyu:'#1b5e20',ton:125,dmg:26.4,hiz:1.6, mermi:'simit',  hasarP:4,hizP:2,rol:'BOMB',menzil:160,menzilP:2,menzilArt:.03,acik:'Short range, simit bomb: area damage and knock-back'},
-  sis:   {ad:'Fog Master',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'SLOW',menzil:195,menzilP:3,acik:'Leaves fog on the road: enemies inside slow down by 65%'},
-  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'SINGLE TARGET',menzil:260,menzilP:5,acik:'Long range, fastest throw, pierces armor'},
-  boya:  {ad:'Painter',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:7,hiz:2.3,seviyeKat:1.7, mermi:'dalga',  hasarP:1,hizP:1,rol:'PIERCE',menzil:205,menzilP:4,/* 29 Kas gecesi: atış aralığı 1,7 → 2,3 sn (Erman: herkese vurduğu için fazla güçlü) */acik:'Low damage, paints everyone it passes: painted enemies take +25% damage'},
-  simsek:{ad:'Lightning',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'CHAIN',menzil:195,menzilP:2,acik:'Lightning chains to 3+ enemies'},
+  sis:   {ad:'Fog Master',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'SLOW',menzil:176,menzilP:3,acik:'Leaves fog on the road: enemies inside slow down by 65%'},
+  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'SINGLE TARGET',menzil:234,menzilP:5,acik:'Long range, fastest throw, pierces armor'},
+  boya:  {ad:'Painter',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:8.05,hiz:2.3,seviyeKat:1.7, mermi:'dalga',  hasarP:1,hizP:1,rol:'PIERCE',menzil:185,menzilP:4,/* 29 Kas gecesi: atış aralığı 1,7 → 2,3 sn (Erman: herkese vurduğu için fazla güçlü) */acik:'Low damage, paints everyone it passes: painted enemies take +25% damage'},
+  simsek:{ad:'Lightning',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'CHAIN',menzil:176,menzilP:2,acik:'Lightning chains to 3+ enemies'},
   // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas). Görünüşe göre değişmez, kendi çizimleri var (sabit).
-  alev:  {ad:'Fire Wizard',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'FIRE',menzil:150,menzilP:2,acik:'Throws fireballs far: damages a small area'},
+  alev:  {ad:'Fire Wizard',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'FIRE',menzil:180,menzilP:2,acik:'Throws fireballs far: damages a small area'},
   akil:  {ad:'Mind Wizard',kost:'akil',sabit:true,nadir:true,sehir:3,renk:'#8e5bd6',koyu:'#3e1f6e',ton:null,dmg:5,hiz:4.5,mermi:'akilgirdap',hasarP:2,hizP:1,rol:'MIND CONTROL',menzil:9999,menzilP:5,acik:'Charms an enemy: it attacks its friends'},
 };
 const TURLER=Object.keys(HT);
@@ -191,7 +191,7 @@ function boyaDegis(img,ton,parlak=1){
   for(let i=0;i<p.length;i+=4){
     if(p[i+3]<10)continue;const r=p[i]/255,gg=p[i+1]/255,b=p[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),dd=mx-mn;
     if(mx!==r||dd<.001)continue;let h=60*(((gg-b)/dd)%6);if(h<0)h+=360;const s=dd/mx;
-    if(!((h<=14||h>=340)&&s>=.45&&mx>=.16))continue;
+    if(!(((h<=8||h>=340)&&s>=.5&&mx>=.16)||(h<=14&&s>=.45&&mx>=.8)))continue;   // 1 Ara: koyu ten ve kahverengi saç (ton 9-16) boyanmasın; kostümün parlak yerleri (ton 14'e kadar, parlaklık ≥ .8) boyanır
     const v=Math.min(1,mx*parlak),ss=s*(parlak>1?.9:1),C=v*ss,X=C*(1-Math.abs(hp%2-1)),m=v-C;
     const[R,G,B]=hp<1?[C,X,0]:hp<2?[X,C,0]:hp<3?[0,C,X]:hp<4?[0,X,C]:hp<5?[X,0,C]:[C,0,X];
     p[i]=(R+m)*255;p[i+1]=(G+m)*255;p[i+2]=(B+m)*255;
@@ -802,10 +802,18 @@ function resim(img,x,y,w,h,ters=false,aci=0){
 }
 function boyut(img,h){return img?[h*img.width/img.height,h]:[h,h]}
 
+// Hız (1 Ara 2026): arka plan her karede 720x1280'den ekran çözünürlüğüne ölçeklenerek çiziliyordu (ölçüm: karenin yarısından fazlası).
+// Ekran çözünürlüğünde bir kez hazırlanır, sonra birebir kopyalanır; görüntü aynı.
+let arkaTam=null,arkaTamKaynak=null;
+function arkaTamAl(){
+  if(arkaTamKaynak!==arka||arkaTam.width!==cv.width||arkaTam.height!==cv.height){
+    if(!arkaTam)arkaTam=document.createElement('canvas');arkaTam.width=cv.width;arkaTam.height=cv.height;
+    const g=arkaTam.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(arka,0,0,cv.width,cv.height);arkaTamKaynak=arka}
+  return arkaTam}
 function ciz(){
   ctx.save();
   if(S&&S.sarsinti>0){const m=S.sarsinti*8;ctx.translate((Math.random()-.5)*m,(Math.random()-.5)*m)}
-  if(arka)ctx.drawImage(arka,0,0,W,H);else{ctx.fillStyle='#4a3329';ctx.fillRect(0,0,W,H)}
+  if(arka)ctx.drawImage(arkaTamAl(),0,0,W,H);else{ctx.fillStyle='#4a3329';ctx.fillRect(0,0,W,H)}
   if(!S){ctx.restore();return}
 
   // bırakılabilir kareler
