@@ -109,3 +109,8 @@ Clay Hero'nun asıl ikonu kalitesinde (elle çizilmiş gibi hamur sahne) bir iko
 - Oyundaki adres `yaris.html` içindeki `SUNUCU` sabitidir (`wss://ALAN/ws`). Boşsa dışarıda online kapalı kalır. Şu anki sunucu: DigitalOcean droplet `Ad-Venture-Games` (159.65.112.171), adres `wss://159-65-112-171.sslip.io/ws`; kalıcı bir alt alan adına geçilmesi önerilir.
 - Servis yalnızca izinli adreslerden (GitHub Pages, adventuredigital.com) bağlantı kabul eder; uygulama farklı bir adresten yayınlanırsa `IZINLI` listesine eklenmeli.
 - Servis oyuncu hesabı tutmaz; benzersiz profil adı için ileride hesap/veritabanı eklenmeli.
+
+## Model boyutları
+
+- Modeller (`oyun/yaris/model/*.json`) Aralık 2026'da küçültüldü: üçgen sayısı sadeleştirildi (evler 120 bin → 42 bin, Galata 200 bin → 70 bin, araba 150 bin → 75 bin), 2048 dokular 1024'e, küçük eşyaların yardımcı dokuları 512'ye indirildi. Toplam 100,8 MB → 44,6 MB.
+- Yeni model eklenince aynı işlem uygulanmalı (gltf-transform: weld + simplify, sharp ile doku küçültme). Geometri sıkıştırması (quantize/meshopt) kullanılmadı, çünkü oyun araba gövdesinin köşe verisini doğrudan işliyor.
