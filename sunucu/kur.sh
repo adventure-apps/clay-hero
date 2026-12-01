@@ -7,6 +7,9 @@ ALAN="${1:-}"
 DEPO="https://raw.githubusercontent.com/adventure-apps/clay-hero/main/sunucu"
 DIZIN=/opt/minik-araba
 
+if [ -z "$ALAN" ] && [ -f /etc/caddy/Caddyfile ]; then
+  ALAN=$(awk '/^[a-z0-9].*\{[[:space:]]*$/ {print $1; exit}' /etc/caddy/Caddyfile)
+fi
 if [ -z "$ALAN" ]; then
   IP=$(curl -4 -fsS https://ifconfig.me || curl -4 -fsS https://api.ipify.org)
   ALAN="$(echo "$IP" | tr . -).sslip.io"
@@ -56,9 +59,16 @@ MemoryMax=300M
 WantedBy=multi-user.target
 UNIT
 
+# Her oyunun yönlendirmesi ayrı dosyada durur (aynı makinede Novo Poker de çalışır); ana dosya hepsini içe alır.
+mkdir -p /etc/caddy/oyunlar
+cat > /etc/caddy/oyunlar/minik-araba.caddy <<CADDY
+handle {
+	reverse_proxy 127.0.0.1:8787
+}
+CADDY
 cat > /etc/caddy/Caddyfile <<CADDY
 $ALAN {
-	reverse_proxy 127.0.0.1:8787
+	import /etc/caddy/oyunlar/*.caddy
 }
 CADDY
 

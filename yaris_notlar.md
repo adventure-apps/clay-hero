@@ -47,11 +47,11 @@ Tek tip kumandalı araba, rengi kahramana göre; hızı Klasik ile aynı. Güçl
 
 | Kahraman | Renk | Güç | Bekleme |
 |---|---|---|---|
-| Simitçi | yeşil | Nitro tüplerini uzaktan toplar; öndeki rakibin nitrosunu emer | 20 sn |
-| Sis Ustası | mavi | Öndeki rakibin ekranını 4,5 sn sisler (yavaşlatmaz; botları biraz yavaşlatır) | 16 sn |
+| Simitçi | yeşil | Nitro tüplerini uzaktan toplar; öndeki rakibin nitrosunu emer | 16 sn |
+| Sis Ustası | mavi | Öndeki rakibin ekranını 4,5 sn sisler (yavaşlatmaz; botları biraz yavaşlatır) | 13 sn |
 | Ninja | kırmızı | Araba zıplar (engel ya da araba önüne çıkınca) | 4 sn |
-| Ressam | mor | Öndeki rakibin önüne pembe boya döker | 14 sn |
-| Şimşek | sarı | Öndeki rakibi çarpar: araba 1,3 sn durur, direksiyon kilitlenir | 18 sn |
+| Ressam | mor | Öndeki rakibin önüne pembe boya döker | 11 sn |
+| Şimşek | sarı | Öndeki rakibi çarpar: araba 1,3 sn durur, direksiyon kilitlenir | 14,5 sn |
 
 Pistteki kahraman simgeleri (yalnızca online): kendi simgeni alırsan bir sonraki gücün iki katı olur;
 başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son alınan simge geçerlidir: bağışıklık alınca iki kat güç gider, kendi simgeni alınca bağışıklık gider.
