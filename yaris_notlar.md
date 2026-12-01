@@ -58,13 +58,13 @@ başka kahramanın simgesini alırsan o güce bağışık olursun. Yalnızca son
 
 ## Online
 
-Şu an claude.ai sayfasının kendi bağlantısıyla çalışır. Yarış 8 arabalıktır: en çok 4 gerçek oyuncu, kalan yerler botlarla dolar; botları oyunu açan cihaz yürütür ve diğerlerine yayınlar. Uygulamada ayrı bir gerçek zamanlı servis gerekir.
+Şu an claude.ai sayfasının kendi bağlantısıyla çalışır. Yarış 8 arabalıktır: en çok 8 gerçek oyuncu (Aralık 2026'da 4'ten 8'e çıktı), kalan yerler botlarla dolar; botları oyunu açan cihaz yürütür ve diğerlerine yayınlar. Uygulamada ayrı bir gerçek zamanlı servis gerekir.
 
 ## Oyun modları
 
 - **Arcade:** bölümlü senaryo. Bölüm geçilince sıradaki şehir, araba ve renk açılır (kilit kuralları yukarıda).
 - **Survivor:** 1–19 hayalet bot rakiple (en çok 20 araba) eleme yarışı. Rakip sayısı ve zorluk (Kolay, Normal, Zor) Survivor ekranında seçilir. En zor bot Turbo her yarışta vardır; Normal'de kadronun ilk beşi, Zor'da ilk onu nitro kullanır, Kolay'da hiçbiri. **Bütün arabalar ve kahramanlar açıktır** (kilitlerden etkilenmez). Her eleme kapısında bir araba elenir ve bitişe tam üç araba kalır. Oyuncu elenmez: sonuncuysa hemen önündeki bot elenir. Yarış, üçüncü araba Galata kapısına girince biter; sonuç ekranında ilk üç madalyalarıyla yazar. Üç bot üç ayrı kişilikte gelir (rekabetçi, ortalama, sakar; rastgele dağıtılır), kahramanları ve güçleri vardır.
-- **Online:** arkadaşlarla 2–4 kişi. Arcade'de açılan arabalar burada da kullanılır.
+- **Online:** arkadaşlarla 2–8 kişi. Arcade'de açılan arabalar burada da kullanılır.
 
 Şimşek'in iki kat gücü zincirlenir: hedefin yakınındaki bütün arabalar çarpılır.
 
