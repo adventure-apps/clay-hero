@@ -22,7 +22,7 @@ Güncellemek için aynı komut yeniden çalıştırılır.
 
 ## Skor tabloları
 
-Servis ayrıca skor tablosu tutar (şimdilik Kule Bekçileri: en iyi dalga).
+Servis ayrıca skor tabloları tutar: `kule` (Kule Bekçileri, en iyi dalga; büyük iyi) ve `yaris_istanbul` (Minik Araba İstanbul pisti, en iyi bitiş süresi; küçük iyi). Yanıtta oyuncunun sırası ve çevresi (üstünde ve altında dörder kayıt) da gelir. Yeni tablo `skor.js` içindeki `OYUNLAR` listesine eklenir.
 
 - `GET /skor/kule?k=<kimlik>&n=20` → ilk n kayıt ve o kimliğin sırası
 - `POST /skor/kule` `{kimlik, ad, skor}` → oyuncunun en iyi skoru güncellenir

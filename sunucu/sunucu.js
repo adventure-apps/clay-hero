@@ -13,7 +13,7 @@ const skorlar = new Skorlar(process.env.VERI || '');   // VERI: skor dosyaların
 
 // Skor uçları: GET /skor/<oyun>?k=<kimlik>&n=20  ve  POST /skor/<oyun>  {kimlik, ad, skor}. Yalnız izinli adreslerden.
 function skorIste(req, res, url) {
-  const m = /^\/skor\/([a-z]{2,12})$/.exec(url.pathname); if (!m) return false;
+  const m = /^\/skor\/([a-z][a-z0-9_]{1,23})$/.exec(url.pathname); if (!m) return false;
   const origin = req.headers.origin || '', izinli = IZINLI.includes(origin);
   const bas = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', vary: 'Origin' };
   if (izinli) { bas['access-control-allow-origin'] = origin; bas['access-control-allow-methods'] = 'GET, POST, OPTIONS'; bas['access-control-allow-headers'] = 'content-type'; bas['access-control-max-age'] = '600'; }
