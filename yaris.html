@@ -466,7 +466,7 @@ const ARABA_ET=[
   [['🏁 Düzde 148','i'],['🔥 Nitroda 200','i'],['⏱ Nitro 4,6 sn','i'],['🛡 Nitrosunun yarısı emilir','i'],['⛰ Yokuşta zayıf','k'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']],
   [['🏁 En hızlı: 154','i'],['🔥 Nitroda 203','i'],['🚀 En çabuk hızlanan','i'],['💥 Rampadan inince burnunu vurur','k'],['⬇ Kaldırım ve sakız en çok onu yavaşlatır','k'],['⚠ Sis ve şimşek uzun sürer','k']],
   [['🏁 Düzde 148','i'],['⛽ Çift nitro: 2 × 3,7 sn','i'],['🔥 Nitroda 196','i'],['🚀 Çabuk hızlanır','i'],['🧲 Virajda savrulmaz','i'],['🛡 Şimşek az, yedek tüp emilmez','i'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']]];
-const KAH_ET=[null,[['🥯 Rakibin nitrosunu emer','i'],['🧲 Tüpleri uzaktan toplar','i'],['⏳ 16 sn','n']],[['🌫 Rakibin ekranını 4,5 sn sisler','i'],['⏳ 13 sn','n']],[['⤴ Engellerin ve arabaların üstünden zıplar','i'],['💨 Zıplarken %10 hızlanır','i'],['×2: daha yükseğe zıplar, 1,6 sn’de dolar','i'],['⏳ 4 sn','n']],
+const KAH_ET=[null,[['🥯 Rakibin nitrosunu emer','i'],['🧲 Tüpleri uzaktan toplar','i'],['⏳ 16 sn','n']],[['🌫 Rakibin ekranını 6,5 sn sisler','i'],['⏳ 13 sn','n']],[['⤴ Engellerin ve arabaların üstünden zıplar','i'],['💨 Zıplarken %10 hızlanır','i'],['×2: daha yükseğe zıplar, 1,6 sn’de dolar','i'],['⏳ 4 sn','n']],
   [['🎨 Rakibin önüne yavaşlatan boya döker','i'],['⏳ 11 sn','n']],[['⚡ Rakibi 1,3 sn durdurur','i'],['×2: yakındaki herkesi çarpar','i'],['⏳ 14,5 sn','n']]];
 const acikSayi=()=>testModu||!KILIT_AKTIF?99:1+PISTLER.filter((_,i)=>kayit[i]).length,kilitYazi=i=>SEHIRLER[i-1]+(i-1<PISTLER.length?' bitince açılır':' şehri gelince açılır');
 // Kahramanlı arabalar (Kule Bekçileri'ndeki beş kahraman): tek tip kumandalı araba, rengi kahramana göre; her kahramanın bir gücü var
@@ -1725,7 +1725,7 @@ function botlarKur(adet,tur,izgara0){const kadro=[BOT_KADRO[0],...BOT_KADRO.slic
   return kadro.map((ks,q)=>{const iz=izgara0+q,s0=Math.max(1,9-2*Math.floor(iz/4));return{ks,peer:'bot'+q,isMe:false,kind:'viewer',guest:false,
     presence:{ad:ks.ad,...(()=>{const r=Math.floor(Math.random()*(ARABALAR.length+KAHRAMANLAR.length-1));return r<ARABALAR.length?{tip:r,renk:Math.floor(Math.random()*RENKLER.length),kah:0}:{tip:0,renk:0,kah:r-ARABALAR.length+1}})(),oyn:tur,dur:'bekle',s:s0,d:0,y:0,b:0,v:0},beceri:ks.beceri+Math.random()*.012+(ON_ZOR().fark),nitroVar:BOT_KADRO.indexOf(ks)<ON_ZOR().nitro,v:0,s:s0,d:[-3,-1,1,3][iz%4],hedefD:0,hataT:5+Math.random()*8,hata:0,nitroT:9+Math.random()*12,nitro:0,gucT:6+Math.random()*8,gucN:0,sisT:0,arizaT:0,faz:Math.random()*6,aktif:true}})}
 // bir oyuncunun gücü bota geldi
-function botVur(g){const b=ON.botlar&&ON.botlar.find(q=>q.peer===g.h&&q.aktif);if(!b)return;const kat=g.x2?2:1;if(g.tip==='sis')b.sisT=4.5*kat;else if(g.tip==='simsek'){for(const q of (g.x2?ON.botlar.filter(q=>q.aktif&&Math.abs(q.s-b.s)<55):[b])){q.arizaT=1.3;q.nitro=0}}else if(g.tip==='em'){b.nitro=0;b.nitroT=Math.max(b.nitroT,10)}}
+function botVur(g){const b=ON.botlar&&ON.botlar.find(q=>q.peer===g.h&&q.aktif);if(!b)return;const kat=g.x2?2:1;if(g.tip==='sis')b.sisT=6.5*kat;else if(g.tip==='simsek'){for(const q of (g.x2?ON.botlar.filter(q=>q.aktif&&Math.abs(q.s-b.s)<55):[b])){q.arizaT=1.3;q.nitro=0}}else if(g.tip==='em'){b.nitro=0;b.nitroT=Math.max(b.nitroT,10)}}
 // yarıştaki rakipler: gerçek oyuncular + (online'da) oyunu açanın yürüttüğü botlar. Online yarış botlarla 8 arabaya tamamlanır
 function yarisPeers(){if(!ON.oda)return[];const ps=ON.oda.peers(),ger=digerleri(ps);if(ON.bot)return ger;
   if(ON.ev)return ON.botlar?[...ger,...ON.botlar.filter(b=>b.aktif).map(b=>({peer:b.peer,isMe:false,kind:'viewer',presence:b.presence}))]:ger;
@@ -1747,7 +1747,7 @@ function botKare(dt){if(!ON.botlar||!PIST||!ON.oda||(D.durum!=='yaris'&&D.durum!
     b.gucT-=dt;const kh=KAHRAMANLAR[b.presence.kah];if(kh&&kh.guc!=='zipla'&&b.gucT<=0&&b.s>120){const adaylar=[{peer:benPeer,s:D.s,d:D.d,ben:true},...ON.botlar.filter(q=>q!==b&&q.aktif&&!q.presence.bitti).map(q=>({peer:q.peer,s:q.s,d:q.d,bot:q})),...(ON.bot?[]:[...ON.rakipler].filter(([pe,r])=>!pe.startsWith('bot')&&r.R.var).map(([pe,r])=>({peer:pe,s:r.R.s,d:r.R.d})))].filter(q=>q.s>b.s&&q.s-b.s<75).sort((x,y)=>x.s-y.s),h=adaylar[0];
       if(h&&(!h.ben||D.durum==='yaris')){b.gucT=kh.sure*1.25;const g={n:++b.gucN,tip:kh.guc,h:h.peer,s:+(h.s+18).toFixed(1),d:+h.d.toFixed(1),b:0,bk:1};
         if(kh.guc==='balcik'){balcikKoy(g.s,g.d,0);const y=P.yavaslar[P.yavaslar.length-1];if(y)y.bot=b.peer}
-        if(h.bot){if(kh.guc==='sis')h.bot.sisT=4.5;else if(kh.guc==='simsek')h.bot.arizaT=1.3;else if(kh.guc==='em')h.bot.nitro=0}
+        if(h.bot){if(kh.guc==='sis')h.bot.sisT=6.5;else if(kh.guc==='simsek')h.bot.arizaT=1.3;else if(kh.guc==='em')h.bot.nitro=0}
         b.presence={...b.presence,guc:h.bot&&kh.guc!=='balcik'?{...g,sadeceGorsel:1}:g}}else b.gucT=1}
     if(b.s>=P.bitis){b.s=P.bitis;b.presence={...b.presence,bitti:+ON.botSaat.toFixed(2),dur:'bitti'};continue}
     b.presence={...b.presence,s:+b.s.toFixed(2),d:+b.d.toFixed(2),y:+botY(b.s).toFixed(2),b:0,v:+b.v.toFixed(1),dur:'yaris',ef:b.sisT>0?'s':b.arizaT>0?'a':0}}
@@ -1804,7 +1804,7 @@ function gucAl(g,kimden){if(!ON.oda||D.durum==='menu'||g.sadeceGorsel)return;con
   if(!ben||(g.h!==ben.peer&&!zincir)||D.durum!=='yaris')return;const kat=g.x2&&g.tip!=='simsek'?2:1;
   if(D.bagisik===g.tip){bilgi('Bağışıksın: '+kimden+' etkilemedi',1.1);return}
   const dr=(arabaOz().direnc||{})[g.tip]??1;
-  if(g.tip==='sis'){D.sisT=4.5*kat*dr;efGoster('🌫',kimden+' seni sise soktu',D.sisT,'#8fb4e8')}
+  if(g.tip==='sis'){D.sisT=6.5*kat*dr;efGoster('🌫',kimden+' seni sise soktu',D.sisT,'#8fb4e8')}
   else if(g.tip==='simsek'){D.arizaT=1.3*kat*dr;D.boost=0;D.nitroAkt=false;D.sallanti=.6;cal('carpma',.6);efGoster('⚡',kimden+' çarptı: arıza!',D.arizaT,'#ffd23a');const fl=$('simsekFlas');fl.classList.remove('cak');void fl.offsetWidth;fl.classList.add('cak')}
   else if(g.tip==='em'){D.nitro=dr<1?D.nitro*(1-dr):0;if(D.nitroKay!=='yedek'){D.nitroAkt=false;D.boost=0}efGoster('🥯',kimden+(dr<1?' nitronun yarısını emdi':' nitronu emdi'),2.2,'#5fe07a');$('nitro').classList.remove('emildi');void $('nitro').offsetWidth;$('nitro').classList.add('emildi')}}
 $('guc').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();gucKullan()});
