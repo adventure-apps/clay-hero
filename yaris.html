@@ -248,6 +248,13 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 #arabaNot{font-size:12px!important;color:#ffe37a!important;margin:7px 0 0!important;line-height:1.3!important;min-height:31px}
 #arabalar{display:flex!important;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:-4px}
 .aracSec{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#aoKart{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:4px}
+#aoIc{--nr:#6a55d8;border-radius:22px;border:4px solid var(--nr);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 30%),linear-gradient(180deg,#2a2060,#1b1444);box-shadow:0 6px 0 rgba(0,0,0,.38);padding:6px 10px 10px;overflow:hidden}
+#aoTuval{width:100%;max-width:230px;height:auto;aspect-ratio:440/230;display:block;margin:-2px auto -4px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.28))}
+#aoAd{font:700 24px var(--yazi);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);line-height:1.1}
+#aoGuc{font-size:13px;color:#ffe37a;margin:5px 0 0;line-height:1.3;min-height:34px}
+#aoEt{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}
+#aoEt span{font:700 11px var(--yazi);padding:3px 8px;border-radius:10px;background:rgba(47,184,106,.28);color:#d9ffe4;border:1.5px solid #5fe07a;white-space:nowrap}
 .aracSec button{width:34px;height:34px;padding:0;border-radius:50%;font:700 14px var(--yazi);color:#fff;background:rgba(20,14,56,.55);border:3px solid rgba(255,255,255,.3);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .aracSec button.kahB{border-color:var(--renk)}
 .aracSec button[aria-pressed="true"]{background:#6a55d8;border-color:#fff}
@@ -360,7 +367,18 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
       <button class="mod turuncu" id="survivorBtn"><i>🏁</i><b>Survivor</b><small id="svYazi">3 rakiple eleme</small></button>
       <button class="mod yesil" id="onlineBtn"><i>👥</i><b>Online</b><small>8 araba</small></button>
     </div>
-    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 1.12 22:12</small>
+    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 15:45</small>
+  </div>
+</div>
+<div class="ov" id="aracOv" hidden>
+  <div class="panel">
+    <h2>Arabanı seç</h2>
+    <p style="font-size:13px;color:#cdb594;margin:0">Online yarışta kahraman arabaları yarışır. Her birinin ayrı bir gücü var.</p>
+    <div id="aoKart"><button type="button" class="kOk" id="aoOnce" aria-label="Önceki araba">◀</button>
+      <div id="aoIc"><canvas id="aoTuval" width="440" height="230" role="img" aria-label="Seçilen araba"></canvas><div id="aoAd"></div><p id="aoGuc"></p><div id="aoEt"></div></div>
+      <button type="button" class="kOk" id="aoSonra" aria-label="Sonraki araba">▶</button></div>
+    <div class="aracSec" id="aoSira" role="group" aria-label="Kahraman arabası"></div>
+    <div class="dugmeler"><button class="dugme yesil" id="aoIleri">İlerle ▶</button><button class="dugme ikincil" id="aoGeri">Geri</button></div>
   </div>
 </div>
 <div class="ov" id="profilOv" hidden>
@@ -403,9 +421,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
     <div id="oKur">
       <input class="oAlan" id="oAd" maxlength="14" hidden aria-hidden="true" tabindex="-1">
       <p id="oOyuncu" style="font:700 16px var(--yazi);color:#fff;margin:0"></p>
-      <div class="etiket" style="margin-top:6px">Kahraman araban</div>
-      <div class="aracSec" id="oArac" role="group" aria-label="Kahraman arabası"></div>
-      <p id="oKahYazi" style="font-size:12px;color:#ffe37a;margin:0 0 6px;min-height:30px"></p>
+      <p id="oKahYazi" style="font:700 14px var(--yazi);color:#ffe37a;margin:0 0 6px"></p>
       <div class="etiket">Bekleyen oyunlar</div>
       <div id="oListe"></div>
       <div class="etiket" style="margin-top:10px">Yeni oyun aç</div>
@@ -1179,7 +1195,7 @@ function renkUygula(m,idx){if(!idx||(typeof idx!=='object'&&!RENK_TON[idx])||(ty
     o.material=renkMat[an]})}
 // menüde seçilen arabanın önizlemesi: araba bir kez ayrı sahnede çizilip küçük tuvale aktarılır
 let onRT=null;
-function arabaOnizle(bak){const cv=$('arabaOn');if(!cv||!araba)return;const w=cv.width,h=cv.height,asil=araba;if(bak!=null)araba=arabaKur(bak,Math.min(bak,RENKLER.length-1)===0?0:Math.min(bak,RENKLER.length-1)%RENKLER.length);
+function arabaOnizle(bak,tuvalId,kah){const cv=$(tuvalId||'arabaOn');if(!cv||!araba)return;const w=cv.width,h=cv.height,asil=araba;if(kah){araba=arabaKur(0,0,kah);bak=0}else if(bak!=null)araba=arabaKur(bak,Math.min(bak,RENKLER.length-1)===0?0:Math.min(bak,RENKLER.length-1)%RENKLER.length);
   if(!onRT){onRT=new THREE.WebGLRenderTarget(w,h);onRT.texture.colorSpace=THREE.SRGBColorSpace}
   const sc=new THREE.Scene(),kam=new THREE.PerspectiveCamera(32,w/h,.1,50),gun=new THREE.DirectionalLight('#ffffff',2);sc.add(new THREE.HemisphereLight('#ffffff','#888888',1.5));gun.position.set(3,6,4);sc.add(gun);
   const p0=araba.position.clone(),q0=araba.quaternion.clone();araba.position.set(0,0,0);araba.quaternion.identity();araba.rotation.y=Math.PI*.82;sc.add(araba);
@@ -1764,11 +1780,21 @@ async function onlineCik(sessiz){clearTimeout(ON.zaman);clearTimeout(ON.basZ);cl
   $('hCan').hidden=false;$('hRakip').hidden=true;$('sTekrar').textContent='Tekrar yarış';$('sTekrar').disabled=false;$('sSimit').style.whiteSpace='';$('sSimit').style.fontSize='';$('oKur').hidden=false;$('oBekle').hidden=true;$('oIptal').hidden=true;$('oGeri').hidden=false;
   if(ON.room&&ON.ev)ON.room.presence({oda:null}).catch(()=>{});ON.ev=false;if(oda){try{await oda.leave()}catch(_){}}arabaYap();if(!sessiz)onlineListe()}
 $('oBaslat').onclick=evBaslat;
-$('onlineBtn').onclick=()=>{aracSecici($('oArac'),$('oKahYazi'),KAHRAMANLAR.slice(1).map((_,j)=>ARABALAR.length+j),onSira,i=>{ayar.onKah=i-ARABALAR.length+1});onlineAc()};
+// Online'a basan herkes (oyunu kuran da, katılan da) önce arabasını seçer, sonra oyun listesine ilerler
+function aracEkranCiz(){const kah=sinirla(ayar.onKah|0||1,1,KAHRAMANLAR.length-1),k=KAHRAMANLAR[kah];$('aoIc').style.setProperty('--nr',k.renk);$('aoAd').textContent=k.ad;$('aoGuc').textContent=k.not;
+  const et=$('aoEt');et.textContent='';for(const [yz] of KAH_ET[kah]||[]){const sp=document.createElement('span');sp.textContent=yz;et.appendChild(sp)}
+  [...$('aoSira').children].forEach((b,j)=>b.setAttribute('aria-pressed',j+1===kah));try{arabaOnizle(null,'aoTuval',kah)}catch(_){}}
+function aracEkranAc(){if(!ON.ad){profilCiz(true);$('pYazi').hidden=true;$('pAd').placeholder='Önce adını yaz ve kaydet';return}
+  const sr=$('aoSira');if(!sr.children.length)KAHRAMANLAR.slice(1).forEach((k,j)=>{const b=document.createElement('button');b.type='button';b.className='kahB';b.style.setProperty('--renk',k.renk);b.textContent=k.ikon;b.setAttribute('aria-label',k.ad+' arabası');b.onclick=()=>{ayar.onKah=j+1;kaydet();aracEkranCiz()};sr.appendChild(b)});
+  $('menu').hidden=true;$('online').hidden=true;$('aracOv').hidden=false;aracEkranCiz()}
+{const kay=y=>{const n=KAHRAMANLAR.length-1;ayar.onKah=(sinirla(ayar.onKah|0||1,1,n)-1+y+n)%n+1;kaydet();aracEkranCiz()};$('aoOnce').onclick=()=>kay(-1);$('aoSonra').onclick=()=>kay(1);
+ $('aoGeri').onclick=()=>{$('aracOv').hidden=true;$('menu').hidden=false};
+ $('aoIleri').onclick=()=>{$('aracOv').hidden=true;const k=KAHRAMANLAR[sinirla(ayar.onKah|0||1,1,KAHRAMANLAR.length-1)];$('oKahYazi').textContent=k.ikon+' Araban: '+k.ad;onlineAc()}}
+$('onlineBtn').onclick=aracEkranAc;
 $('oAcik').onclick=()=>{if(adAl())odaGir(yeniId(),'',true)};
 $('oOzel').onclick=()=>{if(!adAl())return;const sf=$('oSifre').value.trim();if(sf.length<3){oMesaj('Şifre en az 3 karakter olsun.');$('oSifre').focus();return}odaGir(yeniId(),sf,true)};
 $('oIptal').onclick=()=>{onlineCik();oMesaj('')};
-$('oGeri').onclick=()=>{onlineCik().then(()=>{aracGeriAl();menuCiz()});$('online').hidden=true;$('menu').hidden=false};
+$('oGeri').onclick=()=>{onlineCik().then(()=>{aracGeriAl();menuCiz()});$('online').hidden=true;aracEkranAc()};
 
 // ================= Survivor: üç hayalet bot rakiple eleme yarışı =================
 // Botlar online rakip gibi görünür (aynı çizim, sıra, sonuç ve güç kodu): sahte bir "oda" üstünden konuşurlar.
