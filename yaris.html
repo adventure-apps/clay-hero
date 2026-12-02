@@ -282,6 +282,7 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 /* ---- güç etkileri: sis (kayan bulut katmanları), şimşek (çakma), boya (kenar sıçraması), bildirim bandı ---- */
 #sisPerde{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,rgba(226,232,242,.62),rgba(214,222,236,.98) 38%)}
 #sisPerde.acik{opacity:1}
+#sisPerde.acik.hafif{opacity:.6}
 #sisPerde i{position:absolute;inset:-20% -60%;background:radial-gradient(ellipse 22% 16% at 20% 30%,rgba(255,255,255,1),transparent 70%),radial-gradient(ellipse 26% 18% at 62% 22%,rgba(244,247,252,.96),transparent 70%),radial-gradient(ellipse 24% 20% at 40% 72%,rgba(255,255,255,.9),transparent 70%),radial-gradient(ellipse 28% 18% at 84% 64%,rgba(238,243,250,.96),transparent 70%);animation:sisKay 7s linear infinite}
 #sisPerde i+i{animation-duration:11s;animation-direction:reverse;opacity:.9}
 @keyframes sisKay{from{translate:-18% 0}to{translate:18% 0}}
@@ -378,7 +379,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
       <button class="mod turuncu" id="survivorBtn"><i>🏁</i><b>Survivor</b><small id="svYazi">3 rakiple eleme</small></button>
       <button class="mod yesil" id="onlineBtn"><i>👥</i><b>Online</b><small>8 araba</small></button>
     </div>
-    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 18:51</small>
+    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 18:57</small>
   </div>
 </div>
 <div class="ov" id="aracOv" hidden>
@@ -515,7 +516,7 @@ const ARABA_OZ=[
   {hiz:1.05,yokus:.9,nitroH:42.6,nitroS:4.6,sek:.4,ivme:1.2,alcak:5,sakiz:7.5,direnc:{em:.5,sis:.7},not:''},
   {hiz:1.09,yokus:1,nitroH:43.2,nitroS:4.4,sek:.44,ivme:1.8,ucus:1.13,burun:.7,alcak:6.5,sakiz:5.5,direnc:{sis:1.25,simsek:1.25},not:''},
   {hiz:1.05,yokus:1,nitroH:41.6,nitroS:3.7,sek:.44,ivme:1.4,sakiz:6.5,savr:.35,dolum:1,duble:1,alcak:5.5,direnc:{simsek:.6},not:''},
-  // Bonbon: düzde yavaş, nitroda en hızlı; sis farları sayesinde sis yarı süre etkiler
+  // Bonbon: düzde yavaş, nitroda en hızlı; sis farları sayesinde sis yarı süre ve yarı yoğunlukta etkiler
   {hiz:.94,yokus:1,nitroH:44.4,nitroS:4.4,sek:.46,ivme:1.1,direnc:{sis:.5},not:''},
   // Arazi (ATV): tümseklerde en az seken ve ezilen; düz yolda hızlanır, virajda yavaşlar ve savrulur; sakız ile boyaya yarı bağışık, şimşek yarı süre
   {hiz:.985,yokus:1.08,nitroH:40.6,nitroS:4.4,sek:.2,ezme:.35,savr:1.5,virajH:.9,duz:.035,sakiz:20,direnc:{simsek:.5},not:''}];
@@ -532,7 +533,7 @@ const ARABA_ET=[
   [['🏁 Düzde 148','i'],['🔥 Nitroda 200','i'],['⏱ Nitro 4,6 sn','i'],['🛡 Nitrosunun yarısı emilir','i'],['⛰ Yokuşta zayıf','k'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']],
   [['🏁 En hızlı: 154','i'],['🔥 Nitroda 203','i'],['🚀 En çabuk hızlanan','i'],['💥 Rampadan inince burnunu vurur','k'],['⬇ Kaldırım ve sakız en çok onu yavaşlatır','k'],['⚠ Sis ve şimşek uzun sürer','k']],
   [['🏁 Düzde 148','i'],['⛽ Çift nitro: 2 × 3,7 sn','i'],['🔥 Nitroda 196','i'],['🚀 Çabuk hızlanır','i'],['🧲 Virajda savrulmaz','i'],['🛡 Şimşek az, yedek tüp emilmez','i'],['⬇ Kaldırım ve sakız çok yavaşlatır','k']],
-  [['🔥 Nitroda en hızlı: 209','i'],['🌫 Sis farı: sis yarı süre etkiler','i'],['⏱ Nitro 4,4 sn','n'],['🐢 Düzde yavaş: 133','k']],
+  [['🔥 Nitroda en hızlı: 209','i'],['🌫 Sis farı: sis yarı süre ve hafif','i'],['⏱ Nitro 4,4 sn','n'],['🐢 Düzde yavaş: 133','k']],
   [['🏔 Tümsekte sekmez, ezilmez','i'],['🛣 Uzun düzde hızlanır: 144','i'],['🩷 Sakız ve boya yarı etkiler','i'],['🛡 Şimşek yarı süre','i'],['↩ Virajda yavaşlar ve savrulur','k']]];
 const KAH_ET=[null,[['🥯 Rakibin nitrosunu emer','i'],['🧲 Tüpleri uzaktan toplar','i'],['⏳ 16 sn','n']],[['🌫 Rakibin ekranını 6,5 sn sisler','i'],['⏳ 13 sn','n']],[['⤴ Engellerin ve arabaların üstünden zıplar','i'],['💨 Zıplarken %10 hızlanır','i'],['×2: daha yükseğe zıplar, 1,6 sn’de dolar','i'],['⏳ 4 sn','n']],
   [['🎨 Rakibin önüne yavaşlatan boya döker','i'],['⏳ 11 sn','n']],[['⚡ Rakibi 1,3 sn durdurur','i'],['×2: yakındaki herkesi çarpar','i'],['⏳ 14,5 sn','n']]];
@@ -1474,7 +1475,7 @@ function guncelle(dt){if(PIST&&PIST.rozetler)rozetGuncelle(dt);
     c.m.scale.setScalar(c.sc)}
   parcaGuncelle(dt);
   arabaYerlestir(dt);kameraYerlestir(false,dt);
-  motorAyarla(D.v,D.boost);{const nb=$('nitro');{nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.style.setProperty('--yedek',Math.round((D.yedek??1)*100)+'%')}nb.classList.toggle('duble',!!arabaOz().duble);nb.classList.toggle('bos',(D.nitro??1)<.8&&!(arabaOz().duble&&(D.yedek??1)>=.8)&&!D.nitroAkt);{const sp=$('sisPerde');sp.classList.toggle('acik',D.sisT>0&&D.durum==='yaris');sp.classList.toggle('ariza',D.arizaT>0&&D.durum==='yaris');$('boyaPerde').classList.toggle('acik',(D.boyaT||0)>0&&D.durum==='yaris');
+  motorAyarla(D.v,D.boost);{const nb=$('nitro');{nb.style.setProperty('--dolu',Math.round((D.nitro??1)*100)+'%');nb.style.setProperty('--yedek',Math.round((D.yedek??1)*100)+'%')}nb.classList.toggle('duble',!!arabaOz().duble);nb.classList.toggle('bos',(D.nitro??1)<.8&&!(arabaOz().duble&&(D.yedek??1)>=.8)&&!D.nitroAkt);{const sp=$('sisPerde');sp.classList.toggle('acik',D.sisT>0&&D.durum==='yaris');sp.classList.toggle('hafif',!!D.sisHafif);sp.classList.toggle('ariza',D.arizaT>0&&D.durum==='yaris');$('boyaPerde').classList.toggle('acik',(D.boyaT||0)>0&&D.durum==='yaris');
    const eb=$('efBant');if(EF.t>0){EF.t-=1/60;eb.style.setProperty('--kalan',Math.round(sinirla(EF.t/EF.sure,0,1)*100)+'%');if(EF.t<=0||D.durum==='menu')eb.hidden=true}}
   {const hb=$('hBag'),by=D.bagisik&&ON.aktif?'🛡 '+D.bagisikAd:'';hb.hidden=!by;if(hb.textContent!==by)hb.textContent=by}
   nb.classList.toggle('akt',!!D.nitroAkt);{const hz=String(Math.round((D.durum==='yaris'||D.durum==='geri'?D.v:0)*4.7)).padStart(3,'0');if($('hizS').textContent!==hz)$('hizS').textContent=hz}{const k=kahOz(),gb=$('guc');gb.hidden=!k||D.durum==='menu'||D.durum==='bitti';if(k){gb.style.setProperty('--renk',k.renk);gb.style.setProperty('--bek',Math.round(sinirla((D.gucT||0)/k.sure,0,1)*100)+'%');gb.classList.toggle('bekle',(D.gucT||0)>0);gb.classList.toggle('x2',!!D.guc2);if(gb.firstChild.textContent!==k.ikon)gb.firstChild.textContent=k.ikon}}$('nitroYazi').hidden=!(D.durum==='yaris'&&nitroIpucu<3&&(D.nitro??1)>=.8&&!D.nitroAkt&&D.sure>2)}
@@ -1889,7 +1890,7 @@ function botlarKur(adet,tur,izgara0){const kadro=[BOT_KADRO[0],...BOT_KADRO.slic
   return kadro.map((ks,q)=>{const iz=izgara0+q,s0=Math.max(1,9-2*Math.floor(iz/4));return{ks,peer:'bot'+q,isMe:false,kind:'viewer',guest:false,
     presence:{ad:ks.ad,...(ON.svKur?{tip:Math.floor(Math.random()*ARABALAR.length),renk:Math.floor(Math.random()*RENKLER.length),kah:0}:{tip:0,renk:0,kah:1+Math.floor(Math.random()*(KAHRAMANLAR.length-1))}),oyn:tur,dur:'bekle',s:s0,d:0,y:0,b:0,v:0},beceri:ks.beceri+Math.random()*.012+(ON_ZOR().fark),nitroVar:BOT_KADRO.indexOf(ks)<ON_ZOR().nitro,v:0,s:s0,d:[-3,-1,1,3][iz%4],hedefD:0,hataT:5+Math.random()*8,hata:0,nitroT:9+Math.random()*12,nitro:0,gucT:6+Math.random()*8,gucN:0,sisT:0,arizaT:0,faz:Math.random()*6,aktif:true}})}
 // bir oyuncunun gücü bota geldi
-function botVur(g){const b=ON.botlar&&ON.botlar.find(q=>q.peer===g.h&&q.aktif);if(!b)return;const kat=g.x2?2:1;if(g.tip==='sis')b.sisT=6.5*kat;else if(g.tip==='simsek'){for(const q of (g.x2?ON.botlar.filter(q=>q.aktif&&Math.abs(q.s-b.s)<55):[b])){q.arizaT=1.3;q.nitro=0}}else if(g.tip==='em'){b.nitro=0;b.nitroT=Math.max(b.nitroT,10)}}
+function botVur(g){const b=ON.botlar&&ON.botlar.find(q=>q.peer===g.h&&q.aktif);if(!b)return;const kat=g.x2?2:1;if(g.tip==='sis')b.sisT=(b.presence.tip===7&&!b.presence.kah?.5:1)*6.5*kat;else if(g.tip==='simsek'){for(const q of (g.x2?ON.botlar.filter(q=>q.aktif&&Math.abs(q.s-b.s)<55):[b])){q.arizaT=1.3;q.nitro=0}}else if(g.tip==='em'){b.nitro=0;b.nitroT=Math.max(b.nitroT,10)}}
 // yarıştaki rakipler: gerçek oyuncular + (online'da) oyunu açanın yürüttüğü botlar. Online yarış botlarla 8 arabaya tamamlanır
 function yarisPeers(){if(!ON.oda)return[];const ps=ON.oda.peers(),ger=digerleri(ps);if(ON.bot)return ger;
   if(ON.ev)return ON.botlar?[...ger,...ON.botlar.filter(b=>b.aktif).map(b=>({peer:b.peer,isMe:false,kind:'viewer',presence:b.presence}))]:ger;
@@ -1911,7 +1912,7 @@ function botKare(dt){if(!ON.botlar||!PIST||!ON.oda||(D.durum!=='yaris'&&D.durum!
     b.gucT-=dt;const kh=KAHRAMANLAR[b.presence.kah];if(kh&&kh.guc!=='zipla'&&b.gucT<=0&&b.s>120){const adaylar=[{peer:benPeer,s:D.s,d:D.d,ben:true},...ON.botlar.filter(q=>q!==b&&q.aktif&&!q.presence.bitti).map(q=>({peer:q.peer,s:q.s,d:q.d,bot:q})),...(ON.bot?[]:[...ON.rakipler].filter(([pe,r])=>!pe.startsWith('bot')&&r.R.var).map(([pe,r])=>({peer:pe,s:r.R.s,d:r.R.d})))].filter(q=>q.s>b.s&&q.s-b.s<75).sort((x,y)=>x.s-y.s),h=adaylar[0];
       if(h&&(!h.ben||D.durum==='yaris')){b.gucT=kh.sure*1.25;const g={n:++b.gucN,tip:kh.guc,h:h.peer,s:+(h.s+18).toFixed(1),d:+h.d.toFixed(1),b:0,bk:1};
         if(kh.guc==='balcik'){balcikKoy(g.s,g.d,0);const y=P.yavaslar[P.yavaslar.length-1];if(y)y.bot=b.peer}
-        if(h.bot){if(kh.guc==='sis')h.bot.sisT=6.5;else if(kh.guc==='simsek')h.bot.arizaT=1.3;else if(kh.guc==='em')h.bot.nitro=0}
+        if(h.bot){if(kh.guc==='sis')h.bot.sisT=(h.bot.presence.tip===7&&!h.bot.presence.kah?.5:1)*6.5;else if(kh.guc==='simsek')h.bot.arizaT=1.3;else if(kh.guc==='em')h.bot.nitro=0}
         b.presence={...b.presence,guc:h.bot&&kh.guc!=='balcik'?{...g,sadeceGorsel:1}:g}}else b.gucT=1}
     if(b.s>=P.bitis){b.s=P.bitis;b.presence={...b.presence,bitti:+(ON.bot?ON.botSaat:onlineSaat()).toFixed(2),dur:'bitti'};continue}
     b.presence={...b.presence,s:+b.s.toFixed(2),d:+b.d.toFixed(2),y:+botY(b.s).toFixed(2),b:0,v:+b.v.toFixed(1),dur:'yaris',ef:b.sisT>0?'s':b.arizaT>0?'a':0}}
@@ -1974,7 +1975,7 @@ function gucAl(g,kimden){if(!ON.oda||D.durum==='menu'||g.sadeceGorsel)return;con
   if(!ben||(g.h!==ben.peer&&!zincir)||D.durum!=='yaris')return;const kat=g.x2&&g.tip!=='simsek'?2:1;
   if(D.bagisik===g.tip){bilgi('Bağışıksın: '+kimden+' etkilemedi',1.1);return}
   const dr=(arabaOz().direnc||{})[g.tip]??1;
-  if(g.tip==='sis'){D.sisT=6.5*kat*dr;efGoster('🌫',kimden+' seni sise soktu',D.sisT,'#8fb4e8')}
+  if(g.tip==='sis'){if(dr<=0){bilgi('Sis farları: sis etkilemedi!',1.2);return}D.sisT=6.5*kat*dr;D.sisHafif=dr<1;efGoster('🌫',kimden+(dr<1?' sis attı: sis farların açık':' seni sise soktu'),D.sisT,'#8fb4e8')}
   else if(g.tip==='simsek'){D.arizaT=1.3*kat*dr;D.boost=0;D.nitroAkt=false;D.sallanti=.6;cal('carpma',.6);efGoster('⚡',kimden+' çarptı: arıza!',D.arizaT,'#ffd23a');const fl=$('simsekFlas');fl.classList.remove('cak');void fl.offsetWidth;fl.classList.add('cak')}
   else if(g.tip==='em'){D.nitro=dr<1?D.nitro*(1-dr):0;if(D.nitroKay!=='yedek'){D.nitroAkt=false;D.boost=0}efGoster('🥯',kimden+(dr<1?' nitronun yarısını emdi':' nitronu emdi'),2.2,'#5fe07a');$('nitro').classList.remove('emildi');void $('nitro').offsetWidth;$('nitro').classList.add('emildi')}}
 $('guc').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();gucKullan()});
