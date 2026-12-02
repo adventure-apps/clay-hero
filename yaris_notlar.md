@@ -5,7 +5,7 @@
 - **Arcade:** yalnız 7 araba (kahraman arabaları yok). 7 bölüm, hepsi şimdilik İstanbul pistinde, geri sayımlı süreye karşı: 185, 181, 177, 173, 169, 165, 160 sn (`BOLUM_SURE`). Süre dolarsa bölüm kaybedilir. Oyun yalnız Klasik açık başlar; ilk altı bölümün her biri sıradaki arabayı açar, yedinci bölüm finaldir. İlerleme `yaris_kayit` içinde `bolum` alanında.
 - Ana menüdeki araba listesi Arcade garajıdır: kilitli arabaya bakılabilir (kartta "KİLİTLİ" yazar ve hangi bölümde açılacağı görünür) ama seçilemez.
 - **Online:** yalnız 5 kahraman arabası (ateş edenler). Online'a basan herkes (oyunu kuran da, katılan da) önce "Arabanı seç" ekranını görür: önizleme, güç ve "İlerle"; sonra oyun listesine geçer (`ayar.onKah`).
-- **Survivor:** 12 arabanın hepsi açık; araba Survivor ekranında seçilir (`ayar.svSira`).
+- **Survivor:** 7 araba görünür ama yalnız Arcade'de açılmış olanlar seçilir; kahraman arabaları yok. Survivor'a basınca aynı "Arabanı seç" ekranı açılır (`ayar.svSira`).
 - Online ve Survivor arabası yarış boyunca geçici takılır (`aracGecici`); menüye dönünce Arcade arabası geri gelir (`aracGeriAl`).
 - Renkler şimdilik hep açık. Yıldız: bitirme 1, can kaybetmeden 1, 10 sn ya da daha fazla süre kala bitirme 1.
 - Ölçü (bot, hatasız tur): Klasik 163, Alev 165, Canavar 167, Takla 166, Süper 160, Hiper 155, Gölge 160 sn. Süreler oynanarak ayarlanmalı.
