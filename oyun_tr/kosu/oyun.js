@@ -55,6 +55,7 @@
   // deneme oyuncusu 20 denemede 0 kazandı, çarpmaların çoğu havadayken gelen sıradandı). Yükseklik sabit, havada kalınan yol sabit.
   // 29 Kas 2026 (Erman: "sıçramayı %15 güçlendir, erken düşüyor" · "kaymayı %5 uzat"): 620 → 713 / 620 → 651. 3. seviyede sıralar en az 720 aralıklı: iniş yine sıradan önce.
   var ZIPLA_YOL = 713, ZIPLA_YUK = 237, KAY_YOL = 651;
+  var KAHRAMAN_OLCEK = 0.8;   // kahramanın ekrandaki boyu (2 Ara 2026: 1 → 0.8); çarpışma şeride ve yola bağlı, boydan etkilenmez
   var KOSE_BOY = 900, KOSE_K = Math.PI / 2 / (KOSE_BOY * 2 / Math.PI), KOSE_PENCERE = 950;   // köşe: çeyrek dönüş; kaydırma bu mesafeden itibaren dönüş sayılır
 
   var D = { ekran: "kapak", oyun: null, seviye: 0, vuru: [] };
@@ -334,11 +335,11 @@
     var kx = G / 2 + o.sx * SERIT, ky = TABAN - o.zy * 0.75, kos = o.zy <= 5 && !(o.kay > 0),
       faz = Math.floor(o.s / 150) % 4,   // adım yola bağlı: sol adım, uçuş, sağ adım (ayna), uçuş (ayna)
       ad = o.zy > 5 ? "_zip" : o.kay > 0 ? "_kay" : (faz % 2 ? "_k2" : "_k1"), ayna = kos && faz >= 2;
-    if (kos && faz % 2) ky -= 14;
-    if (!boslukta(o, o.s)) golge(kx, TABAN + 6, 70 - Math.min(35, o.zy / 8), 0.35);
+    if (kos && faz % 2) ky -= 11;
+    if (!boslukta(o, o.s)) golge(kx, TABAN + 6, 56 - Math.min(28, o.zy / 10), 0.35);
     if (!(o.dokunulmaz > 0 && poz % 2)) {
       c.save(); c.translate(kx, ky); c.rotate((o.serit - o.sx) * 0.22 + o.egim * 0.2); if (ayna) c.scale(-1, 1);
-      resim(R[K + ad], 0, ad === "_kay" ? 10 : 0, ad === "_kay" ? 190 : ad === "_zip" ? 270 : 290); c.restore();
+      resim(R[K + ad], 0, ad === "_kay" ? 8 : 0, (ad === "_kay" ? 190 : ad === "_zip" ? 270 : 290) * KAHRAMAN_OLCEK); c.restore();   // 2 Ara 2026: kahraman %20 küçük (Ünsal: "çok büyük")
     }
   }
   function hizCizgileri(o) { // hız arttıkça kenarlardan ufka uzanan ince çizgiler
