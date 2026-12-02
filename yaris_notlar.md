@@ -2,10 +2,15 @@
 
 ## Modlar ve arabalar (1 Ara 2026, YÜRÜRLÜKTE)
 
-- **Arcade:** yalnız 7 araba (kahraman arabaları yok). 7 bölüm, hepsi şimdilik İstanbul pistinde, geri sayımlı süreye karşı: 185, 181, 177, 173, 169, 165, 160 sn (`BOLUM_SURE`). Süre dolarsa bölüm kaybedilir. Oyun yalnız Klasik açık başlar; ilk altı bölümün her biri sıradaki arabayı açar, yedinci bölüm finaldir. İlerleme `yaris_kayit` içinde `bolum` alanında.
+- **Arcade:** yalnız 9 araba (kahraman arabaları yok). 9 bölüm, hepsi şimdilik İstanbul pistinde, geri sayımlı süreye karşı: 185, 181, 177, 173, 169, 165, 163, 161, 160 sn (`BOLUM_SURE`). Süre dolarsa bölüm kaybedilir. Oyun yalnız Klasik açık başlar; ilk sekiz bölümün her biri sıradaki arabayı açar (Alev, Canavar, Takla, Süper, Hiper, Gölge, Bonbon, Arazi), dokuzuncu bölüm finaldir.
+- **Bonbon (8. araba, 2 Ara 2026):** pembe, yuvarlak hatlı küçük araba (Erman'ın gönderdiği oyuncak araba görselinden esinlenildi; marka, logo ve yazı kullanılmadı). Düzde en yavaş araba (hız 0,94 → 133), nitroda en hızlı (44,4 → 209). Sis farları: sis yarı süre etkiler (`direnc.sis` 0,5). Renk seçilmezse pembe; başka renk seçilirse o renge boyanır. Bot hatasız turu 168 sn.
+- **Arazi (9. araba, 2 Ara 2026):** ATV; yeşil çamurluklar, iri tırtıklı lastikler, kasklı hamur sürücü (Erman'ın gönderdiği oyuncak ATV görselinden esinlenildi; marka, logo ve yazı kullanılmadı). Tümsekte en az seken ve ezilen araba (`sek` 0,2, `ezme` 0,35). Hız ortalama (0,985); uzun düzde %3,5'e kadar hızlanır (`duz`), virajda %10 yavaşlar (`virajH`) ve daha çok savrulur (`savr` 1,5). Sakız ve Ressam boyasında en düşük hız 20 (Klasik 10): yarı etkilenir. Şimşek arızası yarı süre (0,65 sn). Bot hatasız turu 162 sn. Renk seçilmezse yeşil.
+- Yeni araba özellikleri (kodda `ARABA_OZ`): `ezme` iniş ezilmesi çarpanı, `virajH` virajlı bölümde azami hız çarpanı, `duz` viraj yokken zamanla eklenen azami hız payı. İlerleme `yaris_kayit` içinde `bolum` alanında.
+- Bölüm geçilince sonuç ekranında "YENİ ARABA AÇILDI" kartı çıkar; "Sonraki bölüm" önce "Arabanı seç" ekranını açar ve yeni açılan araba seçili gelir (oyuncu isterse eskisine döner).
 - Ana menüdeki araba listesi Arcade garajıdır: kilitli arabaya bakılabilir (kartta "KİLİTLİ" yazar ve hangi bölümde açılacağı görünür) ama seçilemez.
 - **Online:** yalnız 5 kahraman arabası (ateş edenler). Online'a basan herkes (oyunu kuran da, katılan da) önce "Arabanı seç" ekranını görür: önizleme, güç ve "İlerle"; sonra oyun listesine geçer (`ayar.onKah`).
 - **Survivor:** 7 araba görünür ama yalnız Arcade'de açılmış olanlar seçilir; kahraman arabaları yok. Survivor'a basınca aynı "Arabanı seç" ekranı açılır (`ayar.svSira`).
+- Botlar: Survivor'da yalnız normal arabalarla (güç yok), Online'da yalnız kahraman arabalarıyla gelir.
 - Online ve Survivor arabası yarış boyunca geçici takılır (`aracGecici`); menüye dönünce Arcade arabası geri gelir (`aracGeriAl`).
 - Renkler şimdilik hep açık. Yıldız: bitirme 1, can kaybetmeden 1, 10 sn ya da daha fazla süre kala bitirme 1.
 - Ölçü (bot, hatasız tur): Klasik 163, Alev 165, Canavar 167, Takla 166, Süper 160, Hiper 155, Gölge 160 sn. Süreler oynanarak ayarlanmalı.
