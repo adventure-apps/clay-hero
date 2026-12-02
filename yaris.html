@@ -378,7 +378,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
       <button class="mod turuncu" id="survivorBtn"><i>🏁</i><b>Survivor</b><small id="svYazi">3 rakiple eleme</small></button>
       <button class="mod yesil" id="onlineBtn"><i>👥</i><b>Online</b><small>8 araba</small></button>
     </div>
-    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 18:44</small>
+    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 18:51</small>
   </div>
 </div>
 <div class="ov" id="aracOv" hidden>
@@ -1658,7 +1658,9 @@ let menuBak=null;   // menüde bakılan kilitli araba (seçilemez, yalnızca gö
 function aracSecici(kap,yazi,siralar,oku,yaz){const NA=ARABALAR.length;kap.textContent='';
   const ciz=()=>{[...kap.children].forEach((b,j)=>b.setAttribute('aria-pressed',siralar[j]===oku()));const i=oku(),kh=i>=NA?KAHRAMANLAR[i-NA+1]:null;yazi.textContent=kh?kh.ad+': '+kh.not.replace(/^Güç: /,''):ARABALAR[i]+': '+(ARABA_ET[i]||[]).slice(0,2).map(x=>x[0].replace(/^\S+ /,'')).join(', ')};
   siralar.forEach(i=>{const kh=i>=NA?KAHRAMANLAR[i-NA+1]:null,b=document.createElement('button');b.type='button';b.textContent=kh?kh.ikon:String(i+1);if(kh){b.className='kahB';b.style.setProperty('--renk',kh.renk)}b.setAttribute('aria-label',kh?kh.ad+' arabası':ARABALAR[i]);b.onclick=()=>{yaz(i);kaydet();ciz()};kap.appendChild(b)});ciz()}
-const onSira=()=>ARABALAR.length-1+sinirla(ayar.onKah|0||1,1,KAHRAMANLAR.length-1),svSira=()=>{const i=ayar.svSira==null?(arcSec?arcSec.araba:ayar.araba|0):ayar.svSira|0;return i>=0&&i<Math.min(ARABALAR.length,arcadeAcik())?i:0};
+// ONLINE_HEPSI: test sürecinde Online'da 9 araba + 5 kahraman arabasının hepsi seçilebilir (Erman, 2 Ara 2026). false yapılınca yalnız kahraman arabaları kalır.
+const ONLINE_HEPSI=true;
+const onSira=()=>ONLINE_HEPSI&&ayar.onSira!=null?sinirla(ayar.onSira|0,0,ARABALAR.length+KAHRAMANLAR.length-2):ARABALAR.length-1+sinirla(ayar.onKah|0||1,1,KAHRAMANLAR.length-1),svSira=()=>{const i=ayar.svSira==null?(arcSec?arcSec.araba:ayar.araba|0):ayar.svSira|0;return i>=0&&i<Math.min(ARABALAR.length,arcadeAcik())?i:0};
 const siraTak=i=>{const NA=ARABALAR.length;aracGecici(i<NA?i:0,i<NA?0:i-NA+1)};
 function menuCiz(){
   const g=$('gorunus');if(!g.children.length)GORUNUSLER.forEach(ad=>{const b=document.createElement('button');b.type='button';b.dataset.g=ad;b.setAttribute('aria-label','Görünüş '+ad.replace(/_/g,' '));
@@ -1829,10 +1831,10 @@ $('oBaslat').onclick=evBaslat;
 // Sıra numarası: 0-6 araba, 7-11 kahraman. AO.bak: bakılan araba (kilitliyse seçilemez).
 let svPanelAc=()=>{};
 const AO={mod:'on',bak:null};
-const aoSiralar=()=>AO.mod!=='on'?[...Array(ARABALAR.length).keys()]:KAHRAMANLAR.slice(1).map((_,q)=>ARABALAR.length+q);
+const aoSiralar=()=>AO.mod!=='on'?[...Array(ARABALAR.length).keys()]:ONLINE_HEPSI?[...Array(ARABALAR.length+KAHRAMANLAR.length-1).keys()]:KAHRAMANLAR.slice(1).map((_,q)=>ARABALAR.length+q);
 const aoKilitli=i=>AO.mod!=='on'&&i>=arcadeAcik();
 const aoOku=()=>AO.bak!=null?AO.bak:AO.mod==='sv'?svSira():AO.mod==='arc'?(ayar.araba|0):onSira();
-function aoYaz(i){AO.bak=i;if(!aoKilitli(i)){if(AO.mod==='sv')ayar.svSira=i;else if(AO.mod==='arc'){ayar.araba=i;ayar.kah=0}else ayar.onKah=i-ARABALAR.length+1;kaydet()}aracEkranCiz()}
+function aoYaz(i){AO.bak=i;if(!aoKilitli(i)){if(AO.mod==='sv')ayar.svSira=i;else if(AO.mod==='arc'){ayar.araba=i;ayar.kah=0}else{ayar.onSira=i;if(i>=ARABALAR.length)ayar.onKah=i-ARABALAR.length+1}kaydet()}aracEkranCiz()}
 function aracEkranCiz(){const NA=ARABALAR.length,i=aoOku(),kah=i>=NA?i-NA+1:0,k=kah?KAHRAMANLAR[kah]:null,sr=aoSiralar();
   $('aoIc').style.setProperty('--nr',k?k.renk:'#6a55d8');$('aoAd').textContent=k?k.ad:ARABALAR[i];$('aoGuc').textContent=k?k.not:(ARABA_OZ[i]||{}).not||'';
   const et=$('aoEt');et.textContent='';for(const [yz] of ((k?KAH_ET[kah]:ARABA_ET[i])||[]).slice(0,4)){const sp=document.createElement('span');sp.textContent=yz;et.appendChild(sp)}
@@ -1840,7 +1842,7 @@ function aracEkranCiz(){const NA=ARABALAR.length,i=aoOku(),kah=i>=NA?i-NA+1:0,k=
   [...$('aoSira').children].forEach((b,q)=>{b.setAttribute('aria-pressed',sr[q]===i);b.classList.toggle('kilitli',aoKilitli(sr[q]))});try{arabaOnizle(k?null:i,'aoTuval',kah)}catch(_){}}
 function aracEkranAc(mod,bolum,yeni){AO.mod=mod==='sv'||mod==='arc'?mod:'on';AO.bak=null;AO.bolum=bolum|0;if(AO.mod==='arc'){$('sonuc').hidden=true;if(yeni!=null&&yeni<arcadeAcik()){ayar.araba=yeni;ayar.kah=0;kaydet()}}if(AO.mod==='on'&&!ON.ad){profilCiz(true);$('pYazi').hidden=true;$('pAd').placeholder='Önce adını yaz ve kaydet';return}
   const NA=ARABALAR.length,kap=$('aoSira');kap.textContent='';aoSiralar().forEach(i=>{const k=i>=NA?KAHRAMANLAR[i-NA+1]:null,b=document.createElement('button');b.type='button';b.textContent=k?k.ikon:String(i+1);if(k){b.className='kahB';b.style.setProperty('--renk',k.renk)}b.setAttribute('aria-label',k?k.ad+' arabası':ARABALAR[i]);b.onclick=()=>aoYaz(i);kap.appendChild(b)});
-  $('aoNot').textContent=AO.mod==='arc'?'Bölüm '+AO.bolum+' için arabanı seç. Süre: '+BOLUM_SURE[AO.bolum-1]+' sn.':AO.mod==='sv'?'Survivor\'da Arcade\'de açtığın arabalarla yarışırsın.':'Online yarışta kahraman arabaları yarışır. Her birinin ayrı bir gücü var.';
+  $('aoNot').textContent=AO.mod==='arc'?'Bölüm '+AO.bolum+' için arabanı seç. Süre: '+BOLUM_SURE[AO.bolum-1]+' sn.':AO.mod==='sv'?'Survivor\'da Arcade\'de açtığın arabalarla yarışırsın.':ONLINE_HEPSI?'Test için Online\'da bütün arabalar açık. Kahraman arabalarının ayrı birer gücü var.':'Online yarışta kahraman arabaları yarışır. Her birinin ayrı bir gücü var.';
   $('menu').hidden=true;$('online').hidden=true;$('svPanel').hidden=true;$('aracOv').hidden=false;aracEkranCiz()}
 {const kay=y=>{const sr=aoSiralar(),q=Math.max(0,sr.indexOf(aoOku()));aoYaz(sr[(q+y+sr.length)%sr.length])};$('aoOnce').onclick=()=>kay(-1);$('aoSonra').onclick=()=>kay(1);
  $('aoGeri').onclick=()=>{$('aracOv').hidden=true;if(AO.mod==='arc')$('sonuc').hidden=false;else $('menu').hidden=false};
