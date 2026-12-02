@@ -394,12 +394,17 @@
   }
 
   // giriş filmi (28 Kas 2026): yalnız ilk seviyede START'tan sonra oynar; Skip ile atlanır; açılamazsa ya da oynatılamazsa doğrudan oyun başlar
-  var film = $("film"), filmde = false;
-  function filmBitti() { if (!filmde) return; filmde = false; film.pause(); film.style.display = "none"; $("gec").style.display = "none"; baslat(); }
+  // 2 Ara 2026: film uygulamaya gömülü değil, ilk açılışta arka planda iner. Daha inmemişken START'a basılınca anlatım boş ekranda
+  // başlıyor, START'a tekrar tekrar basılıyordu. Artık: film yüklenirken START bir daha filmi baştan yüklemez, kapak kapanır;
+  // film FILM_BEKLE sn içinde oynamaya başlamazsa oyun filmsiz başlar.
+  var film = $("film"), filmde = false, filmSayac = 0, FILM_BEKLE = 8000;
+  function filmBitti() { if (!filmde) return; filmde = false; clearTimeout(filmSayac); film.pause(); film.style.display = "none"; $("gec").style.display = "none"; baslat(); }
+  film.addEventListener("playing", function () { clearTimeout(filmSayac); });
   film.addEventListener("ended", filmBitti); film.addEventListener("error", filmBitti); $("gec").addEventListener("click", filmBitti);
   $("basla").addEventListener("click", function () {
+    if (filmde) return;   // film yükleniyor: ikinci dokunuş filmi baştan yüklemesin
     if (D.seviye > 0) { baslat(); return; }
-    filmde = true; film.src = "../../filmler/" + CH.gorunus + "/kosu_giris.mp4"; film.style.display = "block"; $("gec").style.display = "block";
+    filmde = true; $("kapak").classList.remove("acik"); filmSayac = setTimeout(filmBitti, FILM_BEKLE); film.src = "../../filmler/" + CH.gorunus + "/kosu_giris.mp4"; film.style.display = "block"; $("gec").style.display = "block";
     var p = film.play(); if (p && p.catch) p.catch(function () { filmBitti(); });
   });
   $("tekrar").addEventListener("click", baslat);

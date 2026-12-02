@@ -19,6 +19,7 @@
     trV = v; v.__trSessiz = 1; v.muted = true; return trA;
   }
   function trBaslat(v) { var a = trHazir(v); if (!a) return; try { if (Math.abs(a.currentTime - v.currentTime) > .3) a.currentTime = v.currentTime; } catch (e) {} a.playbackRate = v.playbackRate || 1; a.muted = sesKapali; var p = eskiCal.call(a); if (p && p.catch) p.catch(function () {}); }
+  function trKilitAc() { if (!trA || !trA.paused) return; try { var p = eskiCal.call(trA); if (p && p.catch) p.catch(function () {}); trA.pause(); } catch (e) {} }
   if (TRD) {
     document.addEventListener("pause", function (e) { if (e.target === trV && trA) trA.pause(); }, true);
     document.addEventListener("ended", function (e) { if (e.target === trV && trA) trA.pause(); }, true);
@@ -38,7 +39,9 @@
   var eskiCal = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     if (sesler.indexOf(this) < 0) { sesler.push(this); if (sesler.length > 60) sesler.shift(); }
-    if (this.tagName === "VIDEO" && trHazir(this)) { this.muted = true; var r = eskiCal.apply(this, arguments); trBaslat(this); return r; }   // dokunuşun içinde başlasın (iOS)
+    // 2 Ara 2026: anlatım artık film görüntüsü gerçekten oynayınca ("playing" -> trBaslat) başlar. Film daha inmemişken (uygulamada ilk açılış)
+    // anlatım boş ekranda çalıyordu. Burada yalnız dokunuşun içinde ses öğesinin iOS kilidi açılır (çal + hemen durdur); uygulamalarda kilit yok.
+    if (this.tagName === "VIDEO" && trHazir(this)) { this.muted = true; var r = eskiCal.apply(this, arguments); trKilitAc(); return r; }
     this.muted = sesKapali; return eskiCal.apply(this, arguments);
   };
   if (window.AudioNode && window.AudioDestinationNode) {
