@@ -378,7 +378,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
       <button class="mod turuncu" id="survivorBtn"><i>🏁</i><b>Survivor</b><small id="svYazi">3 rakiple eleme</small></button>
       <button class="mod yesil" id="onlineBtn"><i>👥</i><b>Online</b><small>8 araba</small></button>
     </div>
-    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 16:49</small>
+    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 18:35</small>
   </div>
 </div>
 <div class="ov" id="aracOv" hidden>
@@ -1389,6 +1389,7 @@ function bitir(){
   if(ARC&&!ON.aktif){const kalan=ARC.sure-D.sure,ilk=ARC.no>(kayit.bolum|0),yz=1+(D.can===3?1:0)+(kalan>=10?1:0);if(ilk){kayit.bolum=ARC.no;kaydet()}
     $('sBaslik').textContent='Bölüm '+ARC.no+' geçildi!';$('sYildiz').innerHTML=[0,1,2].map(i=>`<span class="${i<yz?'var':''}">★</span>`).join('');$('sYildiz').setAttribute('aria-label',yz+' yıldız');
     $('sSimit').textContent='Kalan süre: '+kalan.toFixed(1)+' sn · Kalan can: '+D.can;
+    ARC.yeni=ilk&&siraAd(ARC.no)?ARC.no:null;
     if(ilk&&siraAd(ARC.no)){const ya=ARC.no;$('sKilit').hidden=false;$('sKilitAd').textContent=siraAd(ya);$('sKilitOz').textContent=(ARABA_ET[ya]||[]).filter(x=>x[1]==='i').slice(0,3).map(x=>x[0]).join(' · ');try{arabaOnizle(ya,'sKilitTuval')}catch(_){}}
     $('sIpucu').textContent=(ilk&&siraAd(ARC.no)?siraAd(ARC.no)+' artık Arcade garajında. ':'')+(ARC.no<BOLUM_SURE.length?'Sonraki bölümde süre '+BOLUM_SURE[ARC.no]+' sn.':'Bütün bölümler tamam!');
     $('sSonraki').hidden=ARC.no>=BOLUM_SURE.length;$('sSonraki').textContent='Sonraki bölüm';$('sTekrar').textContent='Tekrar yarış';
@@ -1652,7 +1653,7 @@ function menuCiz(){
     b.innerHTML=`<b>Arcade</b><small>${bitti?'Bütün bölümler tamam':'Bölüm '+no+' / '+BOLUM_SURE.length}<br>⏱ ${BOLUM_SURE[no-1]} sn</small>`;
     b.onclick=()=>arcadeBaslat(no);p.appendChild(b)}
 }
-$('sTekrar').onclick=()=>ON.aktif?onlineTekrar():ARC?arcadeBaslat(ARC.no):yarisBaslat(PIST.no);$('sSonraki').onclick=()=>ARC?arcadeBaslat(ARC.no+1):yarisBaslat(PIST.no+1);$('sMenu').onclick=()=>{if(ON.oda)onlineCik();menuyeDon()};
+$('sTekrar').onclick=()=>ON.aktif?onlineTekrar():ARC?arcadeBaslat(ARC.no):yarisBaslat(PIST.no);$('sSonraki').onclick=()=>ARC?aracEkranAc('arc',ARC.no+1,ARC.yeni):yarisBaslat(PIST.no+1);$('sMenu').onclick=()=>{if(ON.oda)onlineCik();menuyeDon()};
 
 // ================= Online: iki kişilik yarış (zamana karşı, aynı pist) =================
 // Oyuncular sayfanın "room" bağlantısı üzerinden konuşur: lobide açık oyunlar görünür, her oyun kendi odasında oynanır.
@@ -1796,22 +1797,23 @@ $('oBaslat').onclick=evBaslat;
 // Sıra numarası: 0-6 araba, 7-11 kahraman. AO.bak: bakılan araba (kilitliyse seçilemez).
 let svPanelAc=()=>{};
 const AO={mod:'on',bak:null};
-const aoSiralar=()=>AO.mod==='sv'?[...Array(ARABALAR.length).keys()]:KAHRAMANLAR.slice(1).map((_,q)=>ARABALAR.length+q);
-const aoKilitli=i=>AO.mod==='sv'&&i>=arcadeAcik();
-const aoOku=()=>AO.bak!=null?AO.bak:AO.mod==='sv'?svSira():onSira();
-function aoYaz(i){AO.bak=i;if(!aoKilitli(i)){if(AO.mod==='sv')ayar.svSira=i;else ayar.onKah=i-ARABALAR.length+1;kaydet()}aracEkranCiz()}
+const aoSiralar=()=>AO.mod!=='on'?[...Array(ARABALAR.length).keys()]:KAHRAMANLAR.slice(1).map((_,q)=>ARABALAR.length+q);
+const aoKilitli=i=>AO.mod!=='on'&&i>=arcadeAcik();
+const aoOku=()=>AO.bak!=null?AO.bak:AO.mod==='sv'?svSira():AO.mod==='arc'?(ayar.araba|0):onSira();
+function aoYaz(i){AO.bak=i;if(!aoKilitli(i)){if(AO.mod==='sv')ayar.svSira=i;else if(AO.mod==='arc'){ayar.araba=i;ayar.kah=0}else ayar.onKah=i-ARABALAR.length+1;kaydet()}aracEkranCiz()}
 function aracEkranCiz(){const NA=ARABALAR.length,i=aoOku(),kah=i>=NA?i-NA+1:0,k=kah?KAHRAMANLAR[kah]:null,sr=aoSiralar();
   $('aoIc').style.setProperty('--nr',k?k.renk:'#6a55d8');$('aoAd').textContent=k?k.ad:ARABALAR[i];$('aoGuc').textContent=k?k.not:(ARABA_OZ[i]||{}).not||'';
   const et=$('aoEt');et.textContent='';for(const [yz] of ((k?KAH_ET[kah]:ARABA_ET[i])||[]).slice(0,4)){const sp=document.createElement('span');sp.textContent=yz;et.appendChild(sp)}
   const kl=aoKilitli(i);if(kl)$('aoGuc').textContent='🔒 Arcade\'de '+i+'. bölümü geçince açılır.';$('aoBant').hidden=!kl;$('aoIleri').disabled=kl;
   [...$('aoSira').children].forEach((b,q)=>{b.setAttribute('aria-pressed',sr[q]===i);b.classList.toggle('kilitli',aoKilitli(sr[q]))});try{arabaOnizle(k?null:i,'aoTuval',kah)}catch(_){}}
-function aracEkranAc(mod){AO.mod=mod==='sv'?'sv':'on';AO.bak=null;if(AO.mod==='on'&&!ON.ad){profilCiz(true);$('pYazi').hidden=true;$('pAd').placeholder='Önce adını yaz ve kaydet';return}
+function aracEkranAc(mod,bolum,yeni){AO.mod=mod==='sv'||mod==='arc'?mod:'on';AO.bak=null;AO.bolum=bolum|0;if(AO.mod==='arc'){$('sonuc').hidden=true;if(yeni!=null&&yeni<arcadeAcik()){ayar.araba=yeni;ayar.kah=0;kaydet()}}if(AO.mod==='on'&&!ON.ad){profilCiz(true);$('pYazi').hidden=true;$('pAd').placeholder='Önce adını yaz ve kaydet';return}
   const NA=ARABALAR.length,kap=$('aoSira');kap.textContent='';aoSiralar().forEach(i=>{const k=i>=NA?KAHRAMANLAR[i-NA+1]:null,b=document.createElement('button');b.type='button';b.textContent=k?k.ikon:String(i+1);if(k){b.className='kahB';b.style.setProperty('--renk',k.renk)}b.setAttribute('aria-label',k?k.ad+' arabası':ARABALAR[i]);b.onclick=()=>aoYaz(i);kap.appendChild(b)});
-  $('aoNot').textContent=AO.mod==='sv'?'Survivor\'da Arcade\'de açtığın arabalarla yarışırsın.':'Online yarışta kahraman arabaları yarışır. Her birinin ayrı bir gücü var.';
+  $('aoNot').textContent=AO.mod==='arc'?'Bölüm '+AO.bolum+' için arabanı seç. Süre: '+BOLUM_SURE[AO.bolum-1]+' sn.':AO.mod==='sv'?'Survivor\'da Arcade\'de açtığın arabalarla yarışırsın.':'Online yarışta kahraman arabaları yarışır. Her birinin ayrı bir gücü var.';
   $('menu').hidden=true;$('online').hidden=true;$('svPanel').hidden=true;$('aracOv').hidden=false;aracEkranCiz()}
 {const kay=y=>{const sr=aoSiralar(),q=Math.max(0,sr.indexOf(aoOku()));aoYaz(sr[(q+y+sr.length)%sr.length])};$('aoOnce').onclick=()=>kay(-1);$('aoSonra').onclick=()=>kay(1);
- $('aoGeri').onclick=()=>{$('aracOv').hidden=true;$('menu').hidden=false};
+ $('aoGeri').onclick=()=>{$('aracOv').hidden=true;if(AO.mod==='arc')$('sonuc').hidden=false;else $('menu').hidden=false};
  $('aoIleri').onclick=()=>{if(aoKilitli(aoOku()))return;$('aracOv').hidden=true;const NA=ARABALAR.length,i=aoOku(),k=i>=NA?KAHRAMANLAR[i-NA+1]:null,yz=(k?k.ikon+' ':'')+'Araban: '+(k?k.ad:ARABALAR[i]);
+   if(AO.mod==='arc'){arcadeBaslat(AO.bolum);return}
    if(AO.mod==='sv'){$('svAracAd').textContent=yz;svPanelAc()}else{$('oKahYazi').textContent=yz;onlineAc()}}}
 $('onlineBtn').onclick=()=>aracEkranAc('on');
 $('oAcik').onclick=()=>{if(adAl())odaGir(yeniId(),'',true)};
@@ -1848,9 +1850,10 @@ const BOT_KADRO=[
   {ad:'Sakar',   beceri:.928, hataA:4.5,hataS:1.7}];           // en kötü
 const ON_ZOR=()=>ON.bot||ON.svKur?ZORLUK[sinirla(ayar.zor??1,0,2)]:ZORLUK[1];   // online'da zorluk hep Normal
 const botAdiMi=a=>BOT_KADRO.some(b=>b.ad.toLocaleLowerCase('tr')===String(a).trim().toLocaleLowerCase('tr'));
+// Bot arabaları: Survivor'da yalnız normal arabalar (güçsüz), Online'da yalnız kahraman arabaları (güçlü)
 function botlarKur(adet,tur,izgara0){const kadro=[BOT_KADRO[0],...BOT_KADRO.slice(1).sort(()=>Math.random()-.5)].slice(0,adet).sort(()=>Math.random()-.5);   // en zor bot (Turbo) her yarışta vardır, diğerleri rastgele
   return kadro.map((ks,q)=>{const iz=izgara0+q,s0=Math.max(1,9-2*Math.floor(iz/4));return{ks,peer:'bot'+q,isMe:false,kind:'viewer',guest:false,
-    presence:{ad:ks.ad,...(()=>{const r=Math.floor(Math.random()*(ARABALAR.length+KAHRAMANLAR.length-1));return r<ARABALAR.length?{tip:r,renk:Math.floor(Math.random()*RENKLER.length),kah:0}:{tip:0,renk:0,kah:r-ARABALAR.length+1}})(),oyn:tur,dur:'bekle',s:s0,d:0,y:0,b:0,v:0},beceri:ks.beceri+Math.random()*.012+(ON_ZOR().fark),nitroVar:BOT_KADRO.indexOf(ks)<ON_ZOR().nitro,v:0,s:s0,d:[-3,-1,1,3][iz%4],hedefD:0,hataT:5+Math.random()*8,hata:0,nitroT:9+Math.random()*12,nitro:0,gucT:6+Math.random()*8,gucN:0,sisT:0,arizaT:0,faz:Math.random()*6,aktif:true}})}
+    presence:{ad:ks.ad,...(ON.svKur?{tip:Math.floor(Math.random()*ARABALAR.length),renk:Math.floor(Math.random()*RENKLER.length),kah:0}:{tip:0,renk:0,kah:1+Math.floor(Math.random()*(KAHRAMANLAR.length-1))}),oyn:tur,dur:'bekle',s:s0,d:0,y:0,b:0,v:0},beceri:ks.beceri+Math.random()*.012+(ON_ZOR().fark),nitroVar:BOT_KADRO.indexOf(ks)<ON_ZOR().nitro,v:0,s:s0,d:[-3,-1,1,3][iz%4],hedefD:0,hataT:5+Math.random()*8,hata:0,nitroT:9+Math.random()*12,nitro:0,gucT:6+Math.random()*8,gucN:0,sisT:0,arizaT:0,faz:Math.random()*6,aktif:true}})}
 // bir oyuncunun gücü bota geldi
 function botVur(g){const b=ON.botlar&&ON.botlar.find(q=>q.peer===g.h&&q.aktif);if(!b)return;const kat=g.x2?2:1;if(g.tip==='sis')b.sisT=6.5*kat;else if(g.tip==='simsek'){for(const q of (g.x2?ON.botlar.filter(q=>q.aktif&&Math.abs(q.s-b.s)<55):[b])){q.arizaT=1.3;q.nitro=0}}else if(g.tip==='em'){b.nitro=0;b.nitroT=Math.max(b.nitroT,10)}}
 // yarıştaki rakipler: gerçek oyuncular + (online'da) oyunu açanın yürüttüğü botlar. Online yarış botlarla 8 arabaya tamamlanır
