@@ -31,7 +31,32 @@
   var S = {};
   ["muzik", "e_pop", "e_ah", "e_zafer", "e_simit", "a_fbasla", "a_fkazan", "a_fkayip"].forEach(function (a) { var s = new Audio("ses/" + a + ".mp3"); s.preload = "auto"; S[a] = s; });
   S.muzik.loop = true; S.muzik.volume = 0.22;
-  function cal(a, v) { try { var s = S[a].cloneNode(); s.volume = v == null ? 1 : v; var p = s.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  // Hız (2 Ara 2026, Ünsal: "kuleyi yık oyununda sesi kapatınca kasmanın çok büyük çoğunluğu geçiyor"): her çarpışma ve hasar sesi
+  // yeni bir <audio> açıyordu; taş bloklara çarparken fizik döngüsünde saniyede onlarca kez. iOS'ta her yeni ses öğesi oyunu bir an kilitler.
+  // Efektler artık tek Web Audio bağlamından, çözülmüş tampondan çalar (Şehirler, Tırtıl, Kaçış ile aynı yol) ve aynı efekt
+  // SES_ARA sn'den sık çalmaz (çarpışma yağmurunda kulak farkı duymaz). Bağlam ilk dokunuşta açılır (iOS kuralı); tampon yoksa eski yol.
+  // Anlatımlar (a_f...) üst üste binmez: kopya açılmadan hazır öğe baştan çalar.
+  var actx = null, TAMPON = {}, SON_CALIS = {}, SES_ARA = 0.06;
+  function sesAc() {
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+      if (actx) ["e_pop", "e_ah", "e_zafer", "e_simit"].forEach(function (a) {
+        fetch("ses/" + a + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+          .then(function (b) { return new Promise(function (ok, no) { actx.decodeAudioData(b, ok, no); }); })
+          .then(function (t) { TAMPON[a] = t; }).catch(function () {});
+      });
+    }
+    try { if (actx && actx.state !== "running") actx.resume(); } catch (e) {}
+  }
+  document.addEventListener("pointerdown", sesAc, true); document.addEventListener("touchend", sesAc, true);
+  function cal(a, v) {
+    v = v == null ? 1 : v;
+    var n = performance.now() / 1000; if (a.charAt(0) === "e" && SON_CALIS[a] && n - SON_CALIS[a] < SES_ARA) return; SON_CALIS[a] = n;
+    if (actx && TAMPON[a] && actx.state === "running") {
+      try { var k = actx.createBufferSource(), g = actx.createGain(); k.buffer = TAMPON[a]; g.gain.value = v; k.connect(g); g.connect(actx.destination); k.start(); return; } catch (e) {}
+    }
+    try { var s = a.charAt(0) === "a" ? S[a] : S[a].cloneNode(); if (s === S[a]) s.currentTime = 0; s.volume = v; var p = s.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
   function muzik(ac) { try { if (ac) { var p = S.muzik.play(); if (p && p.catch) p.catch(function () {}); } else S.muzik.pause(); } catch (e) {} }
 
   // ---------- sahne ölçüleri (arka plandan ölçüldü) ----------

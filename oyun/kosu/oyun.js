@@ -33,7 +33,30 @@
   var S = {};
   ["muzik", "e_pop", "e_simit", "e_ah", "e_zafer", "a_kosu1", "a_kosu2", "p_kosu3", "a_kosu4"].forEach(function (a) { var s = new Audio("ses/" + a + ".mp3"); s.preload = "auto"; S[a] = s; });
   S.muzik.loop = true; S.muzik.volume = 0.22;
-  function cal(a, v) { try { var s = S[a].cloneNode(); s.volume = v == null ? 1 : v; var p = s.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  // Hız (2 Ara 2026, Ünsal: "papağan oyununda kasmalar var"): kısa efektler her seferinde yeni <audio> açıyordu (pirinç topu, kaydırma);
+  // iOS'ta her yeni ses öğesi oyunu bir an kilitler. Efektler artık tek Web Audio bağlamından, çözülmüş tampondan çalar
+  // (Kule Bekçileri ile aynı yol). Bağlam ilk dokunuşta açılır (iOS kuralı); tampon yoksa eski yol. Anlatımlar <audio> kalır.
+  var actx = null, TAMPON = {};
+  function sesAc() {
+    if (!actx) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+      if (actx) ["e_pop", "e_simit", "e_ah", "e_zafer"].forEach(function (a) {
+        fetch("ses/" + a + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+          .then(function (b) { return new Promise(function (ok, no) { actx.decodeAudioData(b, ok, no); }); })
+          .then(function (t) { TAMPON[a] = t; }).catch(function () {});
+      });
+    }
+    try { if (actx && actx.state !== "running") actx.resume(); } catch (e) {}
+  }
+  document.addEventListener("pointerdown", sesAc, true); document.addEventListener("touchend", sesAc, true);
+  function cal(a, v) {
+    v = v == null ? 1 : v;
+    if (actx && TAMPON[a] && actx.state === "running") {
+      try { var k = actx.createBufferSource(), g = actx.createGain(); k.buffer = TAMPON[a]; g.gain.value = v; k.connect(g); g.connect(actx.destination); k.start(); return; } catch (e) {}
+    }
+    // anlatımlar (a_kosu1, a_kosu2, p_kosu3, a_kosu4) üst üste binmez: kopya açılıp dosya yeniden yüklenmesin, hazır öğe baştan çalsın
+    try { var s = /^(a|p)_/.test(a) ? S[a] : S[a].cloneNode(); if (s === S[a]) s.currentTime = 0; s.volume = v; var p = s.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
   function muzik(ac) { try { if (ac) { var p = S.muzik.play(); if (p && p.catch) p.catch(function () {}); } else S.muzik.pause(); } catch (e) {} }
 
   // ---------- derinlik ----------
@@ -55,6 +78,7 @@
   // deneme oyuncusu 20 denemede 0 kazandı, çarpmaların çoğu havadayken gelen sıradandı). Yükseklik sabit, havada kalınan yol sabit.
   // 29 Kas 2026 (Erman: "sıçramayı %15 güçlendir, erken düşüyor" · "kaymayı %5 uzat"): 620 → 713 / 620 → 651. 3. seviyede sıralar en az 720 aralıklı: iniş yine sıradan önce.
   var ZIPLA_YOL = 713, ZIPLA_YUK = 237, KAY_YOL = 651;
+  var KAHRAMAN_OLCEK = 0.8;   // kahramanın ekrandaki boyu (2 Ara 2026: 1 → 0.8); çarpışma şeride ve yola bağlı, boydan etkilenmez
   var KOSE_BOY = 900, KOSE_K = Math.PI / 2 / (KOSE_BOY * 2 / Math.PI), KOSE_PENCERE = 950;   // köşe: çeyrek dönüş; kaydırma bu mesafeden itibaren dönüş sayılır
 
   var D = { ekran: "kapak", oyun: null, seviye: 0, vuru: [] };
@@ -252,6 +276,43 @@
   var DIREK_ARA = 340, DIREK_BOY = 250;   // yol kenarı direkleri: aralık ve yükseklik (filmdeki fenerli ipler)
   var BOY = { bariyer: 135, kapi: 400, blok: 330, onigiri: 80, dron: 150 };
   var NEON = ["#39e6ff", "#ff5fd0", "#ffd23a", "#7dff8a"];
+  // Hız (2 Ara 2026): parıltılar (shadowBlur) ve ışık haleleri (radyal gradyan) her karede yeniden hesaplanıyordu; iOS'ta gölge
+  // bulanıklığı işlemcide yapılır ve pahalıdır. Hepsi bir kez, büyük ölçekte hazırlanır (ONB), sonra ölçeklenerek kopyalanır.
+  var ONB = 2, HAZIR = {};
+  function tuvalYap(g, y, ciz) { var t = document.createElement("canvas"); t.width = Math.ceil(g * ONB); t.height = Math.ceil(y * ONB); var x = t.getContext("2d"); x.scale(ONB, ONB); ciz(x); return t; }
+  function hale(alfa) { // merkezden kenara sönen sıcak ışık; 128x128 birim, yarıçap 64
+    var ad = "hale" + alfa; if (HAZIR[ad]) return HAZIR[ad];
+    return (HAZIR[ad] = tuvalYap(128, 128, function (x) { var r = x.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, "rgba(255,190,110," + alfa + ")"); r.addColorStop(1, "rgba(255,190,110,0)"); x.fillStyle = r; x.fillRect(0, 0, 128, 128); }));
+  }
+  var TABELA_PAY = 40;   // tabela görselinde parıltı payı (birim)
+  function tabelaGorsel(rn) { // b = 1 ölçeğinde neon tabela (120x190) + parıltı payı
+    var ad = "tabela" + rn; if (HAZIR[ad]) return HAZIR[ad];
+    var renk = NEON[rn], P = TABELA_PAY;
+    return (HAZIR[ad] = tuvalYap(120 + 2 * P, 190 + 2 * P, function (x) {
+      x.translate(P, P);
+      x.fillStyle = "#4b3a7c"; x.beginPath(); x.roundRect(0, 0, 120, 190, 18); x.fill();
+      x.shadowColor = renk; x.shadowBlur = 22 * ONB; x.strokeStyle = renk; x.lineWidth = 8; x.lineCap = "round";
+      x.beginPath(); x.roundRect(12, 12, 96, 166, 12); x.stroke();
+      x.beginPath(); x.moveTo(36, 50); x.quadraticCurveTo(95, 70, 42, 100); x.quadraticCurveTo(30, 130, 86, 142); x.stroke();
+    }));
+  }
+  var OK_PAY = 30;
+  function okGorsel(yon) { // t = 1 ölçeğinde köşe oku levhası (ob = 150) + parıltı payı; merkez (P + 93, P + 75)
+    var ad = "ok" + yon; if (HAZIR[ad]) return HAZIR[ad];
+    var ob = 150, P = OK_PAY;
+    return (HAZIR[ad] = tuvalYap(ob * 1.24 + 2 * P, ob + 2 * P, function (x) {
+      x.translate(P + ob * 0.62, P + ob * 0.5);
+      x.fillStyle = "#231640"; x.beginPath(); x.roundRect(-ob * 0.62, -ob * 0.5, ob * 1.24, ob, 16); x.fill();
+      x.shadowColor = "#ffd23a"; x.shadowBlur = 17 * ONB; x.fillStyle = "#ffd23a";
+      for (var n = -1; n <= 0; n++) { var ax = yon * (n * 0.34 + 0.02) * ob; x.beginPath(); x.moveTo(ax - yon * ob * 0.14, -ob * 0.32); x.lineTo(ax + yon * ob * 0.2, 0); x.lineTo(ax - yon * ob * 0.14, ob * 0.32); x.lineTo(ax + yon * ob * 0.02, 0); x.closePath(); x.fill(); }
+    }));
+  }
+  function karartma() { // kenar karartması: göz ortada kalsın (tam ekran radyal gradyan, bir kez)
+    if (HAZIR.kar) return HAZIR.kar;
+    var t = document.createElement("canvas"); t.width = G; t.height = Y; var x = t.getContext("2d");
+    var kar = x.createRadialGradient(G / 2, Y * 0.55, G * 0.3, G / 2, Y * 0.55, G * 0.62); kar.addColorStop(0, "rgba(20,10,40,0)"); kar.addColorStop(1, "rgba(20,10,40,.45)"); x.fillStyle = kar; x.fillRect(0, 0, G, Y);
+    return (HAZIR.kar = t);
+  }
 
   function arkaCiz(o) { // gökyüzü ve şehir: dönüş açısı kadar yana kayar; görsel aynalanarak yan yana dizilir, ek yeri görünmez
     var im = R.arka; if (!im.complete || !im.naturalWidth) { c.fillStyle = "#7a4fb0"; c.fillRect(-80, -80, G + 160, Y + 160); return; }
@@ -261,21 +322,52 @@
       if (((i % 2) + 2) % 2) { c.save(); c.translate(x + W, 0); c.scale(-1, 1); c.drawImage(im, 0, -80, W + 1, Y + 160); c.restore(); } else c.drawImage(im, x, -80, W + 1, Y + 160);
     }
   }
+  // Hız (2 Ara 2026): yol eskiden her 3 piksellik satırda 6-7 ayrı dikdörtgenle çiziliyordu (karede ~900 çizim). Doku yine satır satır;
+  // kenar yüzü, pembe kaldırım, açık kenar ve ufuk sisi her kesintisiz yol parçası için birer çokgen. Görüntü aynı (kenarlar artık düz).
+  var SIS = null, YS = { y: [], sol: [], sag: [], t: [] };
+  function serit(ys, i0, i1, ic, dis) { // ic/dis: satırın yol ortasından uzaklığa göre iç ve dış kenarı (fonksiyon: indeks -> x farkı); iki yan birden
+    for (var yan = -1; yan <= 1; yan += 2) {
+      c.beginPath(); var i, x0;
+      for (i = i0; i <= i1; i++) { x0 = yan < 0 ? ys.sol[i] : ys.sag[i]; c.lineTo(x0 + yan * dis(i), ys.y[i]); }
+      c.lineTo((yan < 0 ? ys.sol[i1] : ys.sag[i1]) + yan * dis(i1), ys.y[i1] + 3.6);
+      c.lineTo((yan < 0 ? ys.sol[i1] : ys.sag[i1]) + yan * ic(i1), ys.y[i1] + 3.6);
+      for (i = i1; i >= i0; i--) { x0 = yan < 0 ? ys.sol[i] : ys.sag[i]; c.lineTo(x0 + yan * ic(i), ys.y[i]); }
+      c.closePath(); c.fill();
+    }
+  }
+  function yolParca(ys, i0, i1) {
+    if (i1 < i0) return;
+    var T = ys.t;
+    c.fillStyle = "#e46aa2"; serit(ys, i0, i1, function () { return -0.75; }, function (i) { return 34 * T[i]; });   // filmdeki pembe kaldırım: üst yüz (yolun altına 0.75 taşar: arada çizgi kalmasın)
+    c.fillStyle = "#2a1c4a"; serit(ys, i0, i1, function (i) { return 34 * T[i]; }, function (i) { return 40 * T[i]; });   // kenar yüzü (çatının kalınlığı)
+    c.fillStyle = "#f59cc4"; serit(ys, i0, i1, function (i) { return 1 * T[i]; }, function (i) { return 6 * T[i]; });   // kaldırımın yola bakan açık kenarı
+    var j = i0; while (j <= i1 && ys.y[j] < UFUK + 200) j++;
+    if (j > i0) { // ufuk sisi: yalnız yolun uzak ucu şehrin rengine karışır
+      if (!SIS) { SIS = c.createLinearGradient(0, UFUK, 0, UFUK + 200); SIS.addColorStop(0, "rgba(150,95,200,.92)"); SIS.addColorStop(1, "rgba(150,95,200,0)"); }
+      c.fillStyle = SIS; c.beginPath(); var i, e = j - 1;
+      for (i = i0; i <= e; i++) c.lineTo(ys.sol[i] - 40 * T[i], ys.y[i]);
+      c.lineTo(ys.sol[e] - 40 * T[e], ys.y[e] + 3.6); c.lineTo(ys.sag[e] + 40 * T[e], ys.y[e] + 3.6);
+      for (i = e; i >= i0; i--) c.lineTo(ys.sag[i] + 40 * T[i], ys.y[i]);
+      c.closePath(); c.fill();
+    }
+  }
   function yolCiz(o) { // çatı yolu: doku satır satır, derinliğe göre daralır ve eğriliğe göre yana kayar; boşluklarda çizilmez
     var z = R.zemin; if (!z.complete || !z.naturalWidth) return;
-    var zh = z.naturalHeight, olc = 0.9, y, t, zz, v, sy, sh, cx, gen, onceBos = false;
+    var zh = z.naturalHeight, olc = 0.9, y, t, zz, v, sy, sh, cx, gen, onceBos = false, ys = YS, n = 0, bas = 0, duvar = [];
     for (y = UFUK + 3; y < Y + 90; y += 3) {
       t = (y - UFUK) / (TABAN - UFUK); zz = ZK * (1 / t - 1); cx = G / 2 + kayma(zz) * t; gen = YOL * t;
       var bos = !!boslukta(o, o.s + zz);
-      if (bos) { onceBos = true; continue; }
-      // kenar yüzü: yolun iki yanında koyu şerit (çatının kalınlığı)
-      c.fillStyle = "#2a1c4a"; c.fillRect(cx - gen - 40 * t, y, 2 * gen + 80 * t, 3.6);
+      if (bos) { if (!onceBos) { yolParca(ys, bas, n - 1); bas = n; } onceBos = true; continue; }
+      ys.y[n] = y; ys.sol[n] = cx - gen; ys.sag[n] = cx + gen; ys.t[n] = t; n++;
+      // koyu zemin (kenar yüzünün altı) + doku: dokunun kenarı koyu zemine otursun diye ikisi satırda
       v = ((zh - ((zz + o.s) * olc) % zh) % zh + zh) % zh; sy = Math.min(zh - 1, Math.floor(v)); sh = Math.max(1, Math.min(zh - sy, Math.ceil(3 * olc / (t * t) * (ZK / (TABAN - UFUK)))));
       c.drawImage(z, 0, sy, z.naturalWidth, sh, cx - gen, y, 2 * gen, 3.6);
-      c.fillStyle = "#e46aa2"; c.fillRect(cx - gen - 34 * t, y, 34 * t, 3.6); c.fillRect(cx + gen, y, 34 * t, 3.6);   // filmdeki pembe kaldırım: üst yüz
-      c.fillStyle = "#f59cc4"; c.fillRect(cx - gen - 6 * t, y, 5 * t, 3.6); c.fillRect(cx + gen + 1 * t, y, 5 * t, 3.6);   // kaldırımın yola bakan açık kenarı
-      if (y < UFUK + 200) { c.fillStyle = "rgba(150,95,200," + (0.92 * (1 - (y - UFUK) / 200)).toFixed(3) + ")"; c.fillRect(cx - gen - 40 * t, y, 2 * gen + 80 * t, 3.6); } // ufuk sisi: yalnız yolun uzak ucu şehrin rengine karışır
-      if (onceBos) { c.fillStyle = "#1b1233"; c.fillRect(cx - gen - 40 * t, y - 26 * t, 2 * gen + 80 * t, 26 * t + 1); c.fillStyle = "rgba(255,95,208,.75)"; c.fillRect(cx - gen, y - 2, 2 * gen, 4 * t + 1); onceBos = false; } // boşluğun ön duvarı ve kenar ışığı
+      if (onceBos) { duvar.push(cx - gen - 40 * t, y, 2 * gen + 80 * t, t, cx - gen, 2 * gen); onceBos = false; }
+    }
+    yolParca(ys, bas, n - 1);
+    for (var d = 0; d < duvar.length; d += 6) { // boşluğun ön duvarı ve kenar ışığı
+      c.fillStyle = "#1b1233"; c.fillRect(duvar[d], duvar[d + 1] - 26 * duvar[d + 3], duvar[d + 2], 26 * duvar[d + 3] + 1);
+      c.fillStyle = "rgba(255,95,208,.75)"; c.fillRect(duvar[d + 4], duvar[d + 1] - 2, duvar[d + 5], 4 * duvar[d + 3] + 1);
     }
   }
   function susCiz(o, q, z) { // yol kenarı: fener direği, neon tabela, köşe oku (kodla çizilir, hamur renkleri)
@@ -289,8 +381,7 @@
         c.strokeStyle = "#241838"; c.lineWidth = Math.max(1.5, 4 * t); c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(mx, my, x2, y2); c.stroke();
         [0.36, 0.7].forEach(function (u, k) {
           var lx = (1 - u) * (1 - u) * x1 + 2 * u * (1 - u) * mx + u * u * x2, ly = (1 - u) * (1 - u) * y1 + 2 * u * (1 - u) * my + u * u * y2, lb = t + (t2 - t) * u;
-          var hale = c.createRadialGradient(lx, ly + 26 * lb, 2, lx, ly + 26 * lb, 64 * lb); hale.addColorStop(0, "rgba(255,190,110,.55)"); hale.addColorStop(1, "rgba(255,190,110,0)");
-          c.fillStyle = hale; c.fillRect(lx - 64 * lb, ly - 38 * lb, 128 * lb, 128 * lb);
+          c.drawImage(hale(0.55), lx - 64 * lb, ly - 38 * lb, 128 * lb, 128 * lb);
           c.fillStyle = "#2a1c4a"; c.fillRect(lx - 1 * lb, ly, 2 * lb + 0.5, 6 * lb); c.fillRect(lx - 10 * lb, ly + 4 * lb, 20 * lb, 5 * lb); c.fillRect(lx - 10 * lb, ly + 46 * lb, 20 * lb, 5 * lb);
           c.fillStyle = (q.renk + k) % 2 ? "#ffe2a8" : "#f0603e"; c.beginPath(); c.ellipse(lx, ly + 27 * lb, 17 * lb, 20 * lb, 0, 0, 7); c.fill();
           c.fillStyle = "rgba(255,255,255,.32)"; c.beginPath(); c.ellipse(lx - 5 * lb, ly + 21 * lb, 5 * lb, 8 * lb, 0, 0, 7); c.fill();
@@ -302,24 +393,19 @@
     } else if (q.tur === "fener") {
       c.fillStyle = "#3a2a5e"; c.fillRect(x - 7 * b, y - 300 * b, 14 * b, 300 * b);
       c.fillRect(x - (q.yan > 0 ? 70 : 0) * b, y - 300 * b, 70 * b, 10 * b);
-      var fx = x - q.yan * 58 * b, fy = y - 250 * b, isik = c.createRadialGradient(fx, fy, 2, fx, fy, 70 * b);
-      isik.addColorStop(0, "rgba(255,190,110,.75)"); isik.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = isik; c.fillRect(fx - 70 * b, fy - 70 * b, 140 * b, 140 * b);
+      var fx = x - q.yan * 58 * b, fy = y - 250 * b;
+      c.drawImage(hale(0.75), fx - 70 * b, fy - 70 * b, 140 * b, 140 * b);
       c.fillStyle = q.renk % 2 ? "#ffe2a8" : "#e8443a"; c.beginPath(); c.ellipse(fx, fy, 24 * b, 32 * b, 0, 0, 7); c.fill();
       c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.ellipse(fx - 7 * b, fy - 9 * b, 7 * b, 12 * b, 0, 0, 7); c.fill();
       c.fillStyle = "#2a1c4a"; c.fillRect(fx - 12 * b, fy - 38 * b, 24 * b, 8 * b); c.fillRect(fx - 12 * b, fy + 30 * b, 24 * b, 8 * b);
     } else if (q.tur === "tabela") {
-      var renk = NEON[q.renk], g2 = 120 * b, h2 = 190 * b, tx = x - g2 / 2, ty = y - 330 * b;
+      var g2 = 120 * b, tx = x - g2 / 2, ty = y - 330 * b, P = TABELA_PAY * b;
       c.fillStyle = "#3a2a5e"; c.fillRect(x - 8 * b, y - 150 * b, 16 * b, 150 * b);
-      c.fillStyle = "#4b3a7c"; c.beginPath(); c.roundRect(tx, ty, g2, h2, 18 * b); c.fill();
-      c.shadowColor = renk; c.shadowBlur = 18 * t + 4; c.strokeStyle = renk; c.lineWidth = 7 * b + 1; c.lineCap = "round";
-      c.beginPath(); c.roundRect(tx + 12 * b, ty + 12 * b, g2 - 24 * b, h2 - 24 * b, 12 * b); c.stroke();
-      c.beginPath(); c.moveTo(tx + 36 * b, ty + 50 * b); c.quadraticCurveTo(tx + 95 * b, ty + 70 * b, tx + 42 * b, ty + 100 * b); c.quadraticCurveTo(tx + 30 * b, ty + 130 * b, tx + 86 * b, ty + 142 * b); c.stroke();
+      c.drawImage(tabelaGorsel(q.renk), tx - P, ty - P, g2 + 2 * P, 190 * b + 2 * P);
     } else { // köşe oku
       var ob = 150 * t, oy = y - 210 * t;
       c.fillStyle = "#3a2a5e"; c.fillRect(x - 7 * t, y - 150 * t, 14 * t, 150 * t);
-      c.fillStyle = "#231640"; c.beginPath(); c.roundRect(x - ob * 0.62, oy - ob * 0.5, ob * 1.24, ob, 16 * t); c.fill();
-      c.shadowColor = "#ffd23a"; c.shadowBlur = 14 * t + 3; c.fillStyle = "#ffd23a";
-      for (var n = -1; n <= 0; n++) { var ax = x + q.yon * (n * 0.34 + 0.02) * ob; c.beginPath(); c.moveTo(ax - q.yon * ob * 0.14, oy - ob * 0.32); c.lineTo(ax + q.yon * ob * 0.2, oy); c.lineTo(ax - q.yon * ob * 0.14, oy + ob * 0.32); c.lineTo(ax + q.yon * ob * 0.02, oy); c.closePath(); c.fill(); }
+      var P2 = OK_PAY * t; c.drawImage(okGorsel(q.yon > 0 ? 1 : -1), x - ob * 0.62 - P2, oy - ob * 0.5 - P2, ob * 1.24 + 2 * P2, ob + 2 * P2);
     }
     c.restore();
   }
@@ -334,11 +420,11 @@
     var kx = G / 2 + o.sx * SERIT, ky = TABAN - o.zy * 0.75, kos = o.zy <= 5 && !(o.kay > 0),
       faz = Math.floor(o.s / 150) % 4,   // adım yola bağlı: sol adım, uçuş, sağ adım (ayna), uçuş (ayna)
       ad = o.zy > 5 ? "_zip" : o.kay > 0 ? "_kay" : (faz % 2 ? "_k2" : "_k1"), ayna = kos && faz >= 2;
-    if (kos && faz % 2) ky -= 14;
-    if (!boslukta(o, o.s)) golge(kx, TABAN + 6, 70 - Math.min(35, o.zy / 8), 0.35);
+    if (kos && faz % 2) ky -= 11;
+    if (!boslukta(o, o.s)) golge(kx, TABAN + 6, 56 - Math.min(28, o.zy / 10), 0.35);
     if (!(o.dokunulmaz > 0 && poz % 2)) {
       c.save(); c.translate(kx, ky); c.rotate((o.serit - o.sx) * 0.22 + o.egim * 0.2); if (ayna) c.scale(-1, 1);
-      resim(R[K + ad], 0, ad === "_kay" ? 10 : 0, ad === "_kay" ? 190 : ad === "_zip" ? 270 : 290); c.restore();
+      resim(R[K + ad], 0, ad === "_kay" ? 8 : 0, (ad === "_kay" ? 190 : ad === "_zip" ? 270 : 290) * KAHRAMAN_OLCEK); c.restore();   // 2 Ara 2026: kahraman %20 küçük (Ünsal: "çok büyük")
     }
   }
   function hizCizgileri(o) { // hız arttıkça kenarlardan ufka uzanan ince çizgiler
@@ -377,7 +463,7 @@
     for (i = 0; i < o.parcalar.length; i++) { var p = o.parcalar[i]; c.globalAlpha = Math.max(0, p.sn / p.ilk); c.fillStyle = p.renk; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); } c.globalAlpha = 1;
     c.restore();
     // kenar karartması: göz ortada kalsın
-    var kar = c.createRadialGradient(G / 2, Y * 0.55, G * 0.3, G / 2, Y * 0.55, G * 0.62); kar.addColorStop(0, "rgba(20,10,40,0)"); kar.addColorStop(1, "rgba(20,10,40,.45)"); c.fillStyle = kar; c.fillRect(0, 0, G, Y);
+    c.drawImage(karartma(), 0, 0, G, Y);
     if (kzn) { var pk = Math.min(1, (2.6 - o.bitis) / 1.2); resim(R.papagan_ag, G / 2 + (o.sx * SERIT + 150) * pk, UFUK + 40 + (TABAN - 150 - UFUK - 40) * pk, 260); }
     // köşe uyarısı
     var k = aktifKose(o); if (k && o.durum === "oyna" && !(poz % 2 && k.s - o.s < 450)) yazi(k.yon > 0 ? "SWIPE RIGHT  ➜" : "⬅  SWIPE LEFT", G / 2, 330, 50, "#ffd23a");
@@ -393,12 +479,17 @@
   }
 
   // giriş filmi (28 Kas 2026): yalnız ilk seviyede START'tan sonra oynar; Skip ile atlanır; açılamazsa ya da oynatılamazsa doğrudan oyun başlar
-  var film = $("film"), filmde = false;
-  function filmBitti() { if (!filmde) return; filmde = false; film.pause(); film.style.display = "none"; $("gec").style.display = "none"; baslat(); }
+  // 2 Ara 2026: film uygulamaya gömülü değil, ilk açılışta arka planda iner. Daha inmemişken START'a basılınca anlatım boş ekranda
+  // başlıyor, START'a tekrar tekrar basılıyordu. Artık: film yüklenirken START bir daha filmi baştan yüklemez, kapak kapanır;
+  // film FILM_BEKLE sn içinde oynamaya başlamazsa oyun filmsiz başlar.
+  var film = $("film"), filmde = false, filmSayac = 0, FILM_BEKLE = 8000;
+  function filmBitti() { if (!filmde) return; filmde = false; clearTimeout(filmSayac); film.pause(); film.style.display = "none"; $("gec").style.display = "none"; baslat(); }
+  film.addEventListener("playing", function () { clearTimeout(filmSayac); });
   film.addEventListener("ended", filmBitti); film.addEventListener("error", filmBitti); $("gec").addEventListener("click", filmBitti);
   $("basla").addEventListener("click", function () {
+    if (filmde) return;   // film yükleniyor: ikinci dokunuş filmi baştan yüklemesin
     if (D.seviye > 0) { baslat(); return; }
-    filmde = true; film.src = "../../filmler/" + CH.gorunus + "/kosu_giris.mp4"; film.style.display = "block"; $("gec").style.display = "block";
+    filmde = true; $("kapak").classList.remove("acik"); filmSayac = setTimeout(filmBitti, FILM_BEKLE); film.src = "../../filmler/" + CH.gorunus + "/kosu_giris.mp4"; film.style.display = "block"; $("gec").style.display = "block";
     var p = film.play(); if (p && p.catch) p.catch(function () { filmBitti(); });
   });
   $("tekrar").addEventListener("click", baslat);
