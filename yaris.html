@@ -379,7 +379,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
       <button class="mod turuncu" id="survivorBtn"><i>🏁</i><b>Survivor</b><small id="svYazi">3 rakiple eleme</small></button>
       <button class="mod yesil" id="onlineBtn"><i>👥</i><b>Online</b><small>8 araba</small></button>
     </div>
-    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 2.12 19:12</small>
+    <small id="surum" style="flex:none;font:600 10px var(--yazi);color:#b9aeea;opacity:.8;text-align:center">sürüm 3.12 09:44</small>
   </div>
 </div>
 <div class="ov" id="aracOv" hidden>
@@ -521,7 +521,7 @@ const ARABA_OZ=[
   // Arazi (ATV): tümseklerde en az seken ve ezilen; düz yolda hızlanır, virajda yavaşlar ve savrulur; sakız ile boyaya yarı bağışık, şimşek yarı süre
   {hiz:.985,yokus:1.08,nitroH:40.6,nitroS:4.4,sek:.2,ezme:.35,savr:1.5,virajH:.9,duz:.035,sakiz:20,direnc:{simsek:.5},not:''},
   // Motor (motosiklet): en çabuk hızlanan ve nitroda en hızlı; ama kırılgan: sakız, şimşek ve sis yarı yarıya daha çok etkiler, nitrosu geç dolar
-  {hiz:1.02,yokus:1,nitroH:45.6,nitroS:4.2,sek:.5,ivme:2.3,sakiz:5,sakizK:2.4,dolum:1.45,tumsek:3.2,inisSavr:7,direnc:{simsek:1.5,sis:1.5},not:''}];
+  {hiz:1.02,yokus:1,nitroH:45.6,nitroS:4.2,sek:.5,ivme:1.96,sakiz:5,sakizK:2.4,dolum:1.45,tumsek:3.2,inisSavr:7,direnc:{simsek:1.5,sis:1.5},not:''}];
 // kilitler: senaryoda her bitirilen şehir bir araba ve bir renk açar; açılanlar online ve diğer yarışlarda da kullanılır
 let testModu=false;try{testModu=localStorage.getItem('yaris_test')==='1'}catch(_){}
 // KILIT_AKTIF: uygulama sürümünde true yapılır (kurallar yaris_notlar.md içinde). Şimdilik bütün arabalar ve renkler açık.
