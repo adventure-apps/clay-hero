@@ -76,10 +76,11 @@
   var SERI = BAG.get("seri") === "kotu" ? "kotu" : "iyi";
   // giriş filmi (yatay). Bitince ya da "Geç" denince oyun başlar; telefon yansa "dik tut" işareti çıkar.
   var film = $("film");
-  function filmBitti() { if (!window.__film) return; window.__film = false; film.pause(); film.style.display = "none"; $("gec").style.display = "none"; olcekle(); oyunBaslat(); }
+  // iOS WebKit: ölçeklenen (transform) #sahne, z-index'i yüksek sabit #film'in ÖNÜNE çiziliyordu; film sesi gelip görüntü görünmüyordu (3 Ara 2026, TestFlight). Film oynarken sahne gizlenir.
+  function filmBitti() { if (!window.__film) return; window.__film = false; film.pause(); film.style.display = "none"; $("sahne").style.visibility = ""; $("gec").style.display = "none"; olcekle(); oyunBaslat(); }
   film.addEventListener("ended", filmBitti); film.addEventListener("error", filmBitti); $("gec").addEventListener("click", filmBitti);
   $("basla").addEventListener("click", function () {
-    window.__film = true; film.src = "../../filmler/ortak/kacis_giris.mp4"; film.style.display = "block"; $("gec").style.display = "block"; olcekle();
+    window.__film = true; film.src = "../../filmler/ortak/kacis_giris.mp4"; film.style.display = "block"; $("sahne").style.visibility = "hidden"; $("gec").style.display = "block"; olcekle();
     var p = film.play(); if (p && p.catch) p.catch(function () { filmBitti(); });
   });
   $("tekrar").addEventListener("click", function () { oyunBaslat(); });
