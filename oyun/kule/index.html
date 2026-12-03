@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clay Hero: Tower Guardians</title>
+<title>Clay Hero: Tower Guards</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -65,6 +65,29 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
 .kahTab td:first-child{color:#ffd447;text-align:left}
 .kahKart{font-size:12.5px;line-height:1.35;color:#ffd9a0}
 .kahNot{font-size:12.5px;line-height:1.35;color:#cdb594;background:#0003;border-radius:12px;padding:7px 10px}
+/* 4 Ara (Erman: "kartlar ana tasarıma uygun olsun"): kahraman sayfası oyun içindeki hamur kartın büyüğü; kahramanın renginde hamur çerçeve, krem bilgi paneli, tek ekrana sığar */
+#kahSerit section{align-content:center}
+.mtg{width:100%;max-width:300px;box-sizing:border-box;border-radius:24px;padding:9px;display:grid;gap:6px;text-align:left;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 78%,#000));
+  box-shadow:inset 0 3px 0 #ffffff66,inset 0 -5px 0 #00000038,inset 0 0 0 4px color-mix(in srgb,var(--c) 70%,#fff),0 10px 0 -4px color-mix(in srgb,var(--k) 85%,#000),0 16px 26px #0009}
+.mtgUst{position:relative;border-radius:16px;overflow:hidden;line-height:0;box-shadow:0 0 0 2.5px var(--k),0 3px 0 2px #0003}
+#kahSerit canvas.mtgResim{display:block;width:100%;height:auto;border-radius:0;box-shadow:none}
+.mtgUst::after{content:'';position:absolute;inset:55% 0 0 0;background:linear-gradient(#0000,#0009)}
+.mtgRol{position:absolute;left:8px;top:8px;z-index:1;font-size:10px;font-weight:700;letter-spacing:.06em;line-height:1;padding:5px 9px;border-radius:99px;background:var(--k);color:#fff;box-shadow:inset 0 1.5px 0 #ffffff40,0 2px 0 #0005}
+.mtgYil{position:absolute;right:8px;top:7px;z-index:1;font-size:13px;line-height:1;padding:4px 8px;border-radius:99px;background:#f6e7cf;color:#c98a00;letter-spacing:1px;box-shadow:inset 0 -2px 0 #0002,0 2px 0 #0005}
+.mtgAd{position:absolute;left:8px;right:8px;bottom:6px;z-index:1;line-height:1.1;text-align:center;border-radius:13px;padding:4px 8px 3px;background:var(--k);color:#fff;box-shadow:inset 0 2px 0 #ffffff33,inset 0 -3px 0 #0004,0 3px 0 #0004}
+.mtgAd b{display:block;font-size:18px;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 2px 0 #0006}.mtgAd span{font-size:11.5px;color:color-mix(in srgb,var(--c) 35%,#fff);font-weight:700}
+.mtgIc{background:#f6e7cf;border-radius:16px;padding:8px;display:grid;gap:6px;box-shadow:inset 0 2px 0 #fff9,inset 0 -3px 0 #0000001f,0 0 0 2.5px var(--k)}
+.mtgSayi{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.mtgSayi div{background:#fffaf0;border-radius:12px;padding:5px 4px;text-align:center;line-height:1.15;box-shadow:inset 0 -3px 0 #0000001a,0 0 0 1.5px #00000014}
+.mtgSayi b{display:block;font-size:17px;color:var(--k);font-variant-numeric:tabular-nums}.mtgSayi i{font-style:normal;font-size:9.5px;letter-spacing:.07em;color:#6b5444;font-weight:700}
+#kahSerit .mtg p{margin:0;font-size:12.5px;line-height:1.3;color:#3a2a20}#kahSerit .mtg p b{color:var(--k)}
+.mtgSev{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.mtgSev div{border-radius:10px;padding:4px 2px;text-align:center;background:color-mix(in srgb,var(--c) 22%,#fffaf0);line-height:1.15;box-shadow:inset 0 -2px 0 #0000001a}
+.mtgSev i{display:block;font-style:normal;font-size:8.5px;color:#c98a00;letter-spacing:-.5px}.mtgSev b{font-size:12.5px;color:#2a1d18;font-variant-numeric:tabular-nums}
+.mtgHap{display:flex;gap:7px;align-items:baseline;border-radius:11px;padding:5px 9px;background:var(--k);box-shadow:inset 0 2px 0 #ffffff26,inset 0 -2px 0 #0004;font-size:12px;line-height:1.25;color:#fff6e2}
+.mtgHap b{color:#ffd447;white-space:nowrap}
+#kahSerit .mtg p.mtgSoz{font-style:italic;font-size:11.5px;color:#7a6250;text-align:center}
 #kahNokta{display:flex;justify-content:center;gap:6px}#kahNokta i{width:8px;height:8px;border-radius:50%;background:#ffffff33}#kahNokta i.a{background:var(--turuncu)}
 .kahAlt{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
 .kahOk{width:44px;height:44px;border-radius:50%;border:0;background:#2a1d18;color:var(--krem);font:700 22px var(--yazi);cursor:pointer;box-shadow:inset 0 -3px 0 #0006}
@@ -91,11 +114,10 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
     <button id="dur" aria-label="Pause" hidden>⏸</button>
     <div class="ov" id="basOv">
       <div class="panel">
-        <h1><small>CLAY HERO</small>Tower Guardians</h1>
-        <p>Clay monsters are marching on the walls of five cities and two faraway planets. Start with one hero. Every hero has a range, so where you place them matters. Stack the same heroes to power them up, and don't miss the rare power cards.</p>
-        <button class="dugme ikinci" id="kahBtn" type="button">Meet the heroes ›</button>
-        <div class="etiket">Choose your hero</div>
-        <div id="gorunus" role="group" aria-label="Hero look"></div>
+        <h1><small>CLAY HERO</small>Tower Guards</h1>
+        <p>Zorgo has opened his portal: clay monsters are marching on the walls of seven lands and two faraway planets. Start with one hero. Every hero has a range, so where you place them matters. Stack the same heroes to power them up, and don't miss the rare power cards.</p>
+        <button class="dugme" id="kayitBtn" type="button" hidden style="margin-bottom:8px">▶ Continue</button>
+        <button class="dugme ikinci" id="kahBtn" type="button">Hero cards ›</button>
         <button class="dugme" id="basla" disabled>Loading…</button>
       </div>
     </div>
@@ -107,17 +129,22 @@ button:focus-visible{outline:3px solid var(--krem);outline-offset:3px}
         <div class="kahAlt"><button class="kahOk" id="kahGeri" type="button" aria-label="Previous">‹</button><button class="dugme" id="kahKapat" type="button">Done</button><button class="kahOk" id="kahIleri" type="button" aria-label="Next">›</button></div>
       </div>
     </div>
+    <div class="ov" id="girisOv" hidden style="padding:0;background:#000">
+      <video id="girisVid" playsinline preload="metadata" src="../../oyun/varlik/kule_giris.mp4" poster="../../oyun/varlik/kule_giris.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:18px"></video>
+      <button class="dugme ikinci" id="girisGec" type="button" style="position:absolute;right:12px;bottom:12px;font-size:14px;padding:8px 14px">Skip ›</button>
+    </div>
     <div class="ov" id="durOv" hidden>
       <div class="panel">
         <h2 style="color:var(--turuncu);text-shadow:0 3px 0 #7a3c0c">Paused</h2>
         <div class="ikili"><button class="dugme" id="devamBtn">▶ Resume</button><button class="dugme ikinci" id="bastanBtn">↻ Restart</button></div>
+        <div class="ikili" style="margin-top:8px"><button class="dugme ikinci" id="kaydetBtn">💾 Save &amp; quit</button><button class="dugme ikinci" id="cikBtn">✕ Exit</button></div>
       </div>
     </div>
     <div class="ov" id="zaferOv" hidden>
       <div id="konfeti"></div>
       <div class="panel">
         <h1><small>CONGRATULATIONS!</small>You saved the world and two planets!</h1>
-        <p>Istanbul, London, Tokyo, Paris, Los Angeles, Candy Planet and Lava Planet are safe. Even Zorgo is beaten!</p>
+        <p>Istanbul, London, Tokyo, Paris, Los Angeles, Elf Forest, Rio, Candy Planet and Lava Planet are safe. Even Zorgo is beaten!</p>
         <p>Monsters beaten: <span class="sayi" id="zOlen"></span></p>
         <div class="ikili"><button class="dugme" id="sonsuzBtn">Keep going: endless mode ▶</button><button class="dugme ikinci" id="zTekrar">↻ Play again</button></div>
       </div>
@@ -158,30 +185,37 @@ const SEHIRLER=[
   {ad:'Tokyo',   arka:'arka_t.jpg',kule:'kule_tok.jpg',ufukYari:16,yur:['t_yur1','t_yur2'],uc:['t_uc1','t_uc2'],yuv:'t_yuv', boss:'ejder',   bossAd:'The Neon Dragon'},
   {ad:'Paris',   arka:'arka_p.jpg',kule:'kule_par.jpg',ufukYari:16,yur:['p_yur1','p_yur2'],uc:['p_uc1','p_uc2'],yuv:'p_yuv', boss:'ressam',  bossAd:'The Shadow Painter',bossZor:1.2},
   {ad:'Los Angeles',arka:'arka_a.jpg',kule:'kule_la.jpg',ufukYari:16,yur:['a_yur1','a_yur2'],uc:['a_uc1','a_uc2'],yuv:'a_yuv',boss:'yonetmen',bossAd:'The Director',bossZor:1.2},
-  // 6. ve 7. bölge: ana oyunun son iki durağı (Uzaylı Tırtıl, Gezegenden Kaçış). Erman, 29 Kas: "gittikçe zorlaşsın, o oyunlar son 2 şehir".
+  // 4 Ara (Erman: "2 yeni bölüm daha ekleyelim; yaratıkları Higgsfield'dan üretelim"): Elf Ormanı ve Rio, gezegenlerden önce
+  {ad:'Elf Forest',arka:'arka_orman.jpg',kule:'kule_orman.jpg',ufukYari:16,yur:['o_yur1','o_yur2'],uc:['o_uc1','o_uc2'],yuv:'o_yuv',boss:'orman_boss',bossAd:'The Forest Giant',bossZor:1.3},
+  {ad:'Rio',arka:'arka_rio.jpg',kule:'kule_rio.jpg',ufukYari:16,yur:['r_yur1','r_yur2'],uc:['r_uc1','r_uc2'],yuv:'r_yuv',boss:'rio_boss',bossAd:'The Carnival King',bossZor:1.3},
+  // 8. ve 9. bölge: ana oyunun son iki durağı (Uzaylı Tırtıl, Gezegenden Kaçış). Erman, 29 Kas: "gittikçe zorlaşsın, o oyunlar son 2 şehir".
   // Görseller o oyunların klasöründen ('/' içeren ad = oyun/<ad>.png). Arka dikey bir görsel: kirp ile ilgili dilim alınır (kaynak 720x1290).
   {ad:'Candy Planet',arka:'../kacis/varlik/arka.jpg',kule:'kule_seker.jpg',ufukYari:16,kirp:[0,470,720,402],zor:2,dusZor:2.5,yur:['tirtil/varlik/j_ayi','tirtil/varlik/top_mor'],uc:['tirtil/varlik/ufo','kacis/varlik/u_kanat'],yuv:'tirtil/varlik/j_yumurta',boss:'tirtil/varlik/bas',bossAd:'The Alien Caterpillar'},
   {ad:'Lava Planet', arka:'../kacis/varlik/arka.jpg',kule:'kule_lav.jpg',ufukYari:16,kirp:[0,888,720,402],zor:3.5,dusZor:2.5,yur:['kacis/varlik/u_goz','tirtil/varlik/top_mor'],uc:['kacis/varlik/u_kanat','tirtil/varlik/ufo'],yuv:'kacis/varlik/lav1',boss:'final/varlik/zorgo',bossAd:'Zorgo',tasBuyu:true},
 ];
-// Kahraman kartları: her biri bir şehrin kostümü ve o şehrin gücü
+// Kahraman kartları. 4 Ara (Erman): oyun başında görünüş seçimi kalktı; her kahraman Higgsfield'da üretilmiş kendi karakteri (yarısı kız, farklı kökenler).
+// yetenek/soz: kahraman kartındaki (Magic tarzı) yetenek adı ve alt yazı.
 const HT={
-  // ton: kırmızı kostümün boyanacağı renk tonu (derece); ninja orijinal kırmızı kalır
-  simit: {ad:'Simit Seller',  kost:'k', sehir:0,renk:'#43a047',koyu:'#1b5e20',ton:125,dmg:26.4,hiz:1.6, mermi:'simit',  hasarP:4,hizP:2,rol:'BOMB',menzil:160,menzilP:2,menzilArt:.03,acik:'Short range, simit bomb: area damage and knock-back'},
-  sis:   {ad:'Fog Master',kost:'kl',sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:212,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'SLOW',menzil:176,menzilP:3,acik:'Leaves fog on the road: enemies inside slow down by 65%'},
-  ninja: {ad:'Ninja',    kost:'kt',sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'SINGLE TARGET',menzil:234,menzilP:5,acik:'Long range, fastest throw, pierces armor'},
-  boya:  {ad:'Painter',   kost:'kp',sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:282,dmg:8.05,hiz:2.3,seviyeKat:1.7, mermi:'dalga',  hasarP:1,hizP:1,rol:'PIERCE',menzil:185,menzilP:4,/* 29 Kas gecesi: atış aralığı 1,7 → 2,3 sn (Erman: herkese vurduğu için fazla güçlü) */acik:'Low damage, paints everyone it passes: painted enemies take +25% damage'},
-  simsek:{ad:'Lightning',   kost:'ka',sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:47,parlak:1.4,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'CHAIN',menzil:176,menzilP:2,acik:'Lightning chains to 3+ enemies'},
-  // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas). Görünüşe göre değişmez, kendi çizimleri var (sabit).
-  alev:  {ad:'Fire Wizard',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'FIRE',menzil:180,menzilP:2,acik:'Throws fireballs far: damages a small area'},
-  akil:  {ad:'Mind Wizard',kost:'akil',sabit:true,nadir:true,sehir:3,renk:'#8e5bd6',koyu:'#3e1f6e',ton:null,dmg:5,hiz:4.5,mermi:'akilgirdap',hasarP:2,hizP:1,rol:'MIND CONTROL',menzil:9999,menzilP:5,acik:'Charms an enemy: it attacks its friends'},
+  simit: {ad:'Bagel Seller',  kost:'simit', sabit:true,sehir:0,renk:'#43a047',koyu:'#1b5e20',ton:null,dmg:26.4,hiz:1.6, mermi:'simit',  hasarP:4,hizP:2,rol:'BOMB',hasarKart:5,menzil:152,menzilP:2,menzilArt:.03,acik:'Short range, bagel bomb: area damage and knock-back',yetenek:'Bagel Bomb',soz:'Hot bagel, cold monster.'},
+  sis:   {ad:'Fog Master',kost:'sis',  sabit:true,sehir:1,renk:'#4f86d6',koyu:'#1f3f73',ton:null,dmg:4, hiz:.9, mermi:'sis1',   hasarP:1,hizP:4,rol:'SLOW',menzil:176,menzilP:3,acik:'Leaves fog on the road: enemies inside slow down by 65%',yetenek:'Fog Lantern',soz:'London fog never hurries anyone.'},
+  ninja: {ad:'Ninja',    kost:'ninja', sabit:true,sehir:2,renk:'#d9453b',koyu:'#6e1612',ton:null,dmg:7,hiz:.55,mermi:'shuriken',hasarP:2,hizP:5,rol:'SINGLE TARGET',menzil:234,menzilP:5,acik:'Long range, fastest throw, pierces armor',yetenek:'Shuriken Rain',soz:'You hear it before you see it: swish!'},
+  boya:  {ad:'Painter',   kost:'boya',  sabit:true,sehir:3,renk:'#a557c9',koyu:'#4b1d63',ton:null,dmg:8.05,/* 1 Ara (Erman): +%15 */hiz:2.3,seviyeKat:1.7, mermi:'dalga',  hasarP:1,hizP:1,rol:'PIERCE',menzil:184,menzilP:4,/* 29 Kas gecesi: atış aralığı 1,7 → 2,3 sn (Erman: herkese vurduğu için fazla güçlü) */acik:'Low damage, paints everyone it passes: painted enemies take +25% damage',yetenek:'Paint Wave',soz:'Every monster needs a little purple.'},
+  simsek:{ad:'Lightning',   kost:'simsek',sabit:true,sehir:4,renk:'#e9b82a',koyu:'#7a5606',ton:null,dmg:9,hiz:1.3,mermi:'simsek',hasarP:3,hizP:3,rol:'CHAIN',menzil:176,menzilP:2,acik:'Lightning chains to 3+ enemies',yetenek:'Chain Lightning',soz:'Zap one, zap them all.'},
+  // 4 Ara (Erman): üç yeni kahraman
+  elf:   {ad:'Elf Archer', kost:'elf',   sabit:true,sehir:5,renk:'#2e9c8a',koyu:'#0f4a40',ton:null,dmg:6,hiz:1.9,mermi:'alevok',hasarP:2,hizP:2,rol:'FIRE ZONE',menzil:212,menzilP:4,acik:'A flaming arrow sticks in the ground: enemies walking over it burn for 3 s',yetenek:'Flaming Arrow',soz:'The forest trusts fire to those who aim well.'},
+  kapo:  {ad:'Portal Fighter', kost:'kapo',  sabit:true,sehir:6,renk:'#27b7c9',koyu:'#0d5560',ton:null,dmg:13,hiz:3.1,/* 4 Ara (Erman): 2,6 → 3,1 sn, sürekli portal açıyor gibiydi */mermi:'portal_girdap',hasarP:3,hizP:1,rol:'TELEPORT',menzil:166,menzilP:2,acik:'Teleports into the biggest crowd and hits everyone around with one spin kick',yetenek:'Portal Kick',soz:'One step, and he is right in the middle of the crowd.'},
+  ozan:  {ad:'Bard',     kost:'ozan',  sabit:true,sehir:0,renk:'#e0559b',koyu:'#6e1c45',ton:null,dmg:5,hiz:3.2,mermi:'nota',hasarP:1,hizP:1,rol:'MUSIC',menzil:306,/* 4 Ara (Erman): menzil iki katı (153 → 306) */menzilP:2,acik:'The tune damages everyone in range, friends get +10% for 3 s',yetenek:'Song of Courage',soz:'A good tune lifts a tired arm again.'},
+  // nadir büyücüler: 3. bölgeden (Tokyo) itibaren kartta çıkabilir (Erman, 29 Kas).
+  alev:  {ad:'Fire Wizard',kost:'alev',sabit:true,nadir:true,sehir:2,renk:'#f06a1d',koyu:'#7a2a05',ton:null,dmg:9,hiz:1.5,mermi:'alevtopu',hasarP:2,hizP:3,rol:'FIRE',menzil:180,/* 1 Ara (Erman): 180 */menzilP:2,acik:'Throws fireballs far: damages a small area',yetenek:'Fireball',soz:'The flame on her hat never goes out.'},
+  akil:  {ad:'Mind Wizard',kost:'akil',sabit:true,nadir:true,sehir:3,renk:'#8e5bd6',koyu:'#3e1f6e',ton:null,dmg:5,hiz:4.5,mermi:'akilgirdap',hasarP:2,hizP:1,rol:'MIND CONTROL',menzil:9999,menzilP:5,acik:'Charms an enemy: it attacks its friends',yetenek:'Mind Swirl',soz:'The strongest monster makes the best helper.'},
 };
 const TURLER=Object.keys(HT);
 // boss üstündeki vuruş sayısı kahramanın renginde (açık tonu, koyu konturla okunur)
-const SAYI_RENK={simit:'#9be36d',sis:'#9cc4ff',ninja:'#ff8a80',boya:'#e1a6ff',simsek:'#ffe066',alev:'#ffb36b',akil:'#d2b4ff'};
+const SAYI_RENK={simit:'#9be36d',sis:'#9cc4ff',ninja:'#ff8a80',boya:'#e1a6ff',simsek:'#ffe066',alev:'#ffb36b',akil:'#d2b4ff',elf:'#8ff0dc',kapo:'#8fe9f5',ozan:'#ffb3d6'};
 const BUYU_BOLGE=2;   // nadir büyücüler bu bölgeden (0'dan sayılır: 2 = Tokyo, 3. bölge) itibaren kartta çıkar
 const BUYU_IHTIMAL=.015;   // çok nadir: oyun başına ~0,2 teklif; güç düşürülmedi, güç kartları kaldırıldı (Erman, 29 Kas)   // 29 Kas: .35'te ve sahadaki büyücü her teklife girdiği için Tokyo'da 3 büyücü oluyordu (Erman)
 const NADIR_SEVIYE=3;   // büyücüler tek seviye ama 3 yıldız gücünde doğar (Erman, 29 Kas: "3. oyundan sonra çıkacakları için 1. seviyeleri güçlü olmalı, tek seviye ama 3 yıldız")   // açıldıktan sonra her teklifte bir büyücünün aday olma ihtimali (nadir)TURLER.forEach(t=>HT[t].sayiRenk=SAYI_RENK[t]||'#fff1c9');
-const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(HT[t].seviyeKat??2.3,l-1)*(S?S.B.dmg[t]:1);   // seviye başına ×2,3; Ressam ×1,7 (29 Kas gecesi, Erman: 4-5 yıldızda ekrandaki herkesi öldürüyordu)
+const hasarHesap=(t,l)=>HT[t].dmg*Math.pow(HT[t].seviyeKat??2.3,l-1)*(S?S.B.dmg[t]*(S.ozanT>0?1+S.ozanGuc:1):1);   // seviye başına ×2,3; Ressam ×1,7 (29 Kas gecesi, Erman: 4-5 yıldızda ekrandaki herkesi öldürüyordu)
 
 // Kırmızı kostüm piksellerini başka bir tona boyar (ten, saç ve sarı detaylar korunur)
 function boyaDegis(img,ton,parlak=1){
@@ -218,22 +252,22 @@ IMG.alevtopu=(()=>{const c=document.createElement('canvas');c.width=c.height=64;
 IMG.akilgirdap=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
   let r=g.createRadialGradient(32,32,2,32,32,28);r.addColorStop(0,'#f1e2ff');r.addColorStop(.5,'#a875ee');r.addColorStop(1,'rgba(90,40,170,0)');g.fillStyle=r;g.beginPath();g.arc(32,32,28,0,7);g.fill();
   g.strokeStyle='#ffffff';g.lineWidth=3;g.lineCap='round';g.beginPath();for(let a=0;a<12;a+=.2){const rr=2+a*1.8;const x=32+Math.cos(a)*rr,y=32+Math.sin(a)*rr;if(!a)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();return c})();
-const ORTAK=['bariyer','shuriken','simit','sis1','dalga','simsek','yildiz','kalp','kivilcim'];
+const ORTAK=['bariyer','shuriken','simit','sis1','dalga','simsek','yildiz','kalp','kivilcim','alevok','nota','portal_kapo','ates1','ates2'];
 SEHIRLER.forEach(s=>ORTAK.push(...s.yur,...s.uc,s.yuv,s.boss));
 const SEHIR_N=SEHIRLER.length,TUR_DALGA=5*SEHIR_N;   // bir tur: her bölgede 5 dalga
 let gorunus=GORUNUSLER[0];
 try{const k=JSON.parse(localStorage.getItem('clayHero')||'{}')||{};const g=k.sac+'_'+k.renk+'_'+k.ten;if(GORUNUSLER.includes(g))gorunus=g}catch(_){}
 try{const g=localStorage.getItem('kule_gorunus');if(GORUNUSLER.includes(g))gorunus=g}catch(_){}
-function kahramanYukle(g){
-  return Promise.all(TURLER.flatMap(t=>['dur','at'].map(p=>yukle('h_'+HT[t].kost+'_'+p,HT[t].sabit?V+'b_'+HT[t].kost+'_'+p+'.png':R+'oyun/kahraman/'+g+'/'+HT[t].kost+'_'+p+'.png'))))
+function kahramanYukle(){
+  return Promise.all(TURLER.flatMap(t=>['dur','at'].map(p=>yukle('h_'+HT[t].kost+'_'+p,V+'b_'+HT[t].kost+'_'+p+'.png'))))
     .then(()=>TURLER.forEach(t=>{const d=HT[t];if(d.ton==null)return;['dur','at'].forEach(p=>{const k='h_'+d.kost+'_'+p;if(IMG[k])IMG[k]=boyaDegis(IMG[k],d.ton,d.parlak||1)})}));
 }
 
 // ---------- Ses ----------
 const SESLER={pop:'e_pop',ah:'e_ah',elektrik:'e_elektrik_v2',meteor:'e_meteor',simit:'e_simit',zafer:'e_zafer',ag:'e_ag_v2',
-  koy:'k_koy',seviye:'k_seviye',guc:'k_guc',terfi:'k_terfi',a_ninja:'a_ninja',a_sis:'a_sis',a_boya:'a_boya',a_alev:'a_alev',a_akil:'a_akil',a_simit:'a_simit'};   // 29 Kas: aksiyon başına ayrı kutlama, kahraman başına ayrı atış sesi (ElevenLabs, Erman)
+  koy:'k_koy',seviye:'k_seviye',guc:'k_guc',terfi:'k_terfi',a_ninja:'a_ninja',a_sis:'a_sis',a_boya:'a_boya',a_alev:'a_alev',a_akil:'a_akil',a_simit:'a_simit',a_simsek:'a_simsek',a_elf:'a_elf',a_kapo:'a_kapo',a_ozan:'a_ozan'};   // 4 Ara: 10 kahramanın atış sesi aynı tatlı tonda yeniden üretildi; Ozan'da kısa lavta ezgisi   // 29 Kas: aksiyon başına ayrı kutlama, kahraman başına ayrı atış sesi (ElevenLabs, Erman)
 // atış sesleri karmaşa olmasın: aynı anda tek atış sesi (.28 sn), her kahraman türü 1-2,2 sn'de bir
-const ATIS_SES={ninja:'a_ninja',simit:'a_simit',sis:'a_sis',boya:'a_boya',simsek:'elektrik',alev:'a_alev',akil:'a_akil'};
+const ATIS_SES={ninja:'a_ninja',simit:'a_simit',sis:'a_sis',boya:'a_boya',simsek:'a_simsek',alev:'a_alev',akil:'a_akil',elf:'a_elf',kapo:'a_kapo',ozan:'a_ozan'};
 let atisSon=0;const atisTur={};
 function atisSesi(t){const k=ATIS_SES[t];if(!k)return;const n=performance.now()/1000;if(n-atisSon<.28||n<(atisTur[t]||0))return;atisSon=n;atisTur[t]=n+1+Math.random()*1.2;cal(k,t==='simsek'?.26:.32,0)}
 const sesHavuz={},sesSon={};let sessiz=false,muzik=null;
@@ -303,8 +337,8 @@ const slots=[];for(let r=0;r<2;r++)for(let c=0;c<SUTUN;c++)slots.push(   // 29 K
   {x:GX+c*CELL+CELL/2,y:GY+r*CELL+CELL/2,u:null});
 // Zorgo'nun portalı: yolun ufuktaki ucunda döner, düşmanlar ondan çıkar (29 Kas gecesi, Erman). Hamur halkalar, çıkışta nabız atar.
 const PORTAL_CIKIS=.55,KRITIK_SURE=10,HASAR_KART_PCT=15,ILK_IKILI=2;
-const hasarKartPct=t=>t==='simit'?5:HASAR_KART_PCT;   // 1 Ara (Erman): Simitçi'nin güç kartı +%5, diğerleri +%15
-const GEZEGEN_BOLGE=5,GEZEGEN_KART=100;   // 29 Kas gecesi (Erman: "Candy planet'ta o kadar çok NPC geliyor ki sürekli kart açılıyor; o bölüm ve sonrası 100'de 1 kart")
+const hasarKartPct=t=>HT[t].hasarKart??HASAR_KART_PCT;   // 4 Ara (Erman): Simitçi'nin güç kartı +%5, diğerleri +%15
+const GEZEGEN_BOLGE=7,GEZEGEN_KART=100;   // 29 Kas gecesi (Erman: "Candy planet'ta o kadar çok NPC geliyor ki sürekli kart açılıyor; o bölüm ve sonrası 100'de 1 kart")
 function portalCiz(){
   // 29 Kas gecesi (Erman: "portal tasarımını daha iyi yapalım"): Higgsfield'da üretilmiş hamur parçalar — rünlü taş çerçeve + Zorgo kafatası,
   // içinde dönen mor girdap. Portal yolun ucunda dik durur (yassılmaz), alt kenarı yola oturur. Görsel yoksa eski çizim.
@@ -432,12 +466,15 @@ const NADIR={
 const sahada=t=>slots.some(s=>s.u&&s.u.t===t);
 const OZEL={
   ninja: {ad:'Multi Shuriken',acik:'+1 shuriken every throw'},
-  simit: {ad:'Giant Simit',   acik:'Blast area +40%'},
+  simit: {ad:'Giant Bagel',   acik:'Blast area +40%'},
   sis:   {ad:'Freezing Fog',  acik:'Stronger, longer slow'},
   boya:  {ad:'Wide Brush',    acik:'Bigger wave, paint lasts longer'},
   simsek:{ad:'Long Chain',    acik:'Lightning jumps to +2 enemies'},
   alev:  {ad:'Big Flame',     acik:'Fire area +35%'},
   akil:  {ad:'Long Charm',    acik:'Charm lasts 1.5 seconds longer'},
+  elf:   {ad:'Big Blaze',     acik:'Fire zone grows and burns 1 second longer'},
+  kapo:  {ad:'Wide Spin',     acik:'Spin kick area +30%'},
+  ozan:  {ad:'Lively Tune',   acik:'Friends get +5% more, for 1 second longer'},
 };
 function gucListesi(){
   const L=[];
@@ -531,7 +568,7 @@ function beyazAl(img){let b=beyazOnbellek.get(img);if(!b){b=beyaz(img);beyazOnbe
 function yeniOyun(){
   slots.forEach(s=>s.u=null);
   const bir=()=>Object.fromEntries(TURLER.map(t=>[t,1])),sifir=()=>Object.fromEntries(TURLER.map(t=>[t,0]));
-  S={alinanBuyu:new Set(),dalga:0,olen:0,sur:200,surMax:200,dus:[],mermi:[],efekt:[],simsek:[],sekme:[],sisler:[],kuyruk:[],uretT:0,araT:4,xp:0,xpGerek:5,teklif:[],surukle:null,
+  S={alinanBuyu:new Set(),dalga:0,olen:0,sur:200,surMax:200,dus:[],mermi:[],efekt:[],simsek:[],sekme:[],sisler:[],atesler:[],ozanT:0,ozanGuc:.1,kuyruk:[],uretT:0,araT:4,xp:0,xpGerek:5,teklif:[],surukle:null,
      calisiyor:true,afis:null,t:0,sarsinti:0,donma:0,
      B:{dmg:bir(),hiz:1,menzil:1,ek:sifir(),kritik:0,meteor:0,meteorT:METEOR_ARALIK,zaman:false,zamanT:15}};
   S.teklif=teklifYap(true);   // ilk seçim: 3 kahramandan biri, oyun tek kahramanla başlar
@@ -546,11 +583,11 @@ function teklifYap(ilk){
   const sahadaki=slots.filter(s=>s.u).length,hk0=az?2:ilk?3:sahadaki<3?3:(r=>r<.2?3:r<.85?2:1)(Math.random());
   const hk=bos>0?hk0:Math.min(hk0,birlesir.length,1);   // 29 Kas: kahraman ort. 2 (eski 1,55), güç ort. 1 (eski 1,45) — Erman: "biraz daha çok karakter, güçlenme biraz azalsın, aşırı değil"
   const buyuAcik=!ilk&&bos>0&&sehirNo(Math.max(1,S.dalga))>=BUYU_BOLGE&&Math.random()<BUYU_IHTIMAL;   // nadir büyücü: bölge açıldıysa ve şans tutarsa tek biri aday olur
-  const adaylar=TURLER.filter(t=>HT[t].nadir&&!S.alinanBuyu.has(t)),buyucu=buyuAcik&&adaylar.length?adaylar[Math.random()*adaylar.length|0]:null;   // her büyücüden oyun boyunca yalnız bir tane (Erman, 29 Kas: "kesinlikle 1 tane, cidden nadir")
+  const adaylar=TURLER.filter(t=>HT[t].nadir),/* 4 Ara (Erman): aynı büyücü yeniden gelebilir; iki 3 yıldız birleşip 4 yıldız olur */buyucu=buyuAcik&&adaylar.length?adaylar[Math.random()*adaylar.length|0]:null;   // her büyücüden oyun boyunca yalnız bir tane (Erman, 29 Kas: "kesinlikle 1 tane, cidden nadir")
   // 29 Kas gecesi (Erman: "ilk 2 kart hep aynı karakterler geliyor gibi, random olmalı"): eskiden ilk teklif yalnız Ninja/Ressam/Şimşek'ten seçiyordu.
   // Artık ilk teklifte bir kart ilk dalgayı tek başına tutabilen üçlüden, öteki beş kahramanın herhangi biri; ikinci teklif ilkinde çıkmayanları öne alır.
   const tum=TURLER.filter(t=>!HT[t].nadir||t===buyucu).sort(()=>Math.random()-.5);let tl;
-  if(ilk){const guclu=tum.filter(t=>t!=='sis'&&t!=='simit');const a=guclu[0];tl=[a,...tum.filter(t=>t!==a)];S.ilkTeklif=[a,tl[1]]}
+  if(ilk){const guclu=tum.filter(t=>t!=='sis'&&t!=='simit'&&t!=='ozan');const a=guclu[0];tl=[a,...tum.filter(t=>t!==a)];S.ilkTeklif=[a,tl[1]]}
   else if(S.teklifSay===2&&S.ilkTeklif){tl=[...tum.filter(t=>!S.ilkTeklif.includes(t)),...tum.filter(t=>S.ilkTeklif.includes(t))]}
   else tl=tum;
   const out=[],haric=[];
@@ -560,7 +597,7 @@ function teklifYap(ilk){
   const htl=bos>0?tl:tl.filter(t=>birlesir.includes(t));
   for(let i=0;i<hk&&i<htl.length;i++)out.push({tur:'kahraman',t:htl[i]});
   let dene=0;while(!az&&out.length<3&&dene++<12){const g=gucSec(haric);if(!g){if(bos>0)out.push({tur:'kahraman',t:tl[out.length]});else break;continue}haric.push(g.id);out.push({tur:'guc',g})}
-  if(!out.length)out.push({tur:'guc',g:{id:'onar',nad:'sira',ikon:'kalp',ad:'Sur Onarımı',acik:'Sur +30',uygula:()=>{S.sur=Math.min(S.surMax,S.sur+30)}}});   // hiçbir kart uygun değilse yine de seçilecek bir şey olsun
+  if(!out.length)out.push({tur:'guc',g:{id:'onar',nad:'sira',ikon:'kalp',ad:'Wall Repair',acik:'Wall +30',uygula:()=>{S.sur=Math.min(S.surMax,S.sur+30)}}});   // hiçbir kart uygun değilse yine de seçilecek bir şey olsun
   out.sort(()=>Math.random()-.5);
   const x0=180-(out.length-1)*59;return out.map((o,i)=>({...o,x:x0+i*118,y:262,cik:-i*.18}));
 }
@@ -666,9 +703,9 @@ const menzilHesap=(t,l)=>(HT[t].menzil-MENZIL_KAYMA)*(1+(HT[t].menzilArt??.06)*(
 // portalın ağzında vuruyordu → 285 / 225 (sis 220 → 215), sonra Erman: "biraz daha" → 260 / 205 / sis 195. Portaldan yeni çıkan (yolun ilk %8'i) hedef alınmaz.
 const menzilde=(sx,sy,e,m)=>derinlik(e.y)>=.08&&Math.hypot(e.cx-sx,e.cy-(sy-26))<=m;
 function onHedef(s){const m=menzilHesap(s.u.t,s.u.l);let b=null;
-  if(s.u.t==='akil'){const pt=S.dus.filter(o=>o.k==='boss'&&o.canli);for(const e of S.dus)if(e.canli&&e.k!=='boss'&&!(e.buyu>0)&&!pt.some(o=>Math.hypot(o.x-e.x,o.y-e.y)<o.boy*boyOlcek(o.y)*.6)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.can>b.can))b=e;return b}   // patron büyülenmez; en güçlü düşman seçilir
-  const hepBuyulu=!S.dus.some(o=>o.canli&&!(o.buyu>0)&&o.y>UFUK-2);   // 1 Ara (Erman): sahada büyülenmemiş düşman kalmadıysa büyülü olan da vurulur (tek düşmanda oyun kilitleniyordu)
-  for(const e of S.dus)if(e.canli&&(hepBuyulu||!(e.buyu>0))&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.y>b.y))b=e;return b}
+  if(s.u.t==='akil'){if(S.dus.filter(o=>o.canli&&!(o.buyu>0)&&o.cik==null).length<2)return null;   // 4 Ara (Erman): tek kalan düşman büyülenince saldıracak kimse yoktu, ufka yürüyüp hedef alınamıyor, sonra yeniden büyüleniyordu: oyun dalgada takılıyordu
+    const pt=S.dus.filter(o=>o.k==='boss'&&o.canli);for(const e of S.dus)if(e.canli&&e.k!=='boss'&&!(e.buyu>0)&&!pt.some(o=>Math.hypot(o.x-e.x,o.y-e.y)<o.boy*boyOlcek(o.y)*.6)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.can>b.can))b=e;return b}   // patron büyülenmez; en güçlü düşman seçilir
+  for(const e of S.dus)if(e.canli&&!(e.buyu>0)&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)&&(!b||e.y>b.y))b=e;return b}
 
 function ates(s){
   const u=s.u,h=onHedef(s);if(!h)return false;
@@ -688,6 +725,15 @@ function ates(s){
     S.mermi.push({k:'takip',img:'alevtopu',kaynak:'alev',x:ox,y:oy,h,hiz:330,d,boy:20,don:0,dhiz:6,alan:(22+u.l*4)*(1+.35*ek)});
   }else if(u.t==='akil'){       // akıl kontrolü: düşmanı çembere alır, büyü süresince arkadaşlarına saldırır
     S.mermi.push({k:'takip',img:'akilgirdap',kaynak:'akil',x:ox,y:oy,h,hiz:300,d,boy:22,don:0,dhiz:8,buyu:3+u.l+1.5*ek});
+  }else if(u.t==='elf'){        // yanan ok: saplandığı yerde ateş alanı bırakır, üstünden geçenler yanar (Erman, 4 Ara)
+    S.mermi.push({k:'takip',img:'alevok',kaynak:'elf',x:ox,y:oy,h,hiz:380,d,boy:9,yonlu:true,ates:{r:(24+u.l*3)*(1+.3*ek),t:3+ek,dps:d*.6}});
+  }else if(u.t==='kapo'){       // menzildeki en kalabalık noktaya ışınlanır, çevresindeki herkese tek dönüş vuruşu (Erman, 4 Ara)
+    const m=menzilHesap(u.t,u.l),r=(30+u.l*3)*(1+.3*ek),ad=S.dus.filter(e=>e.canli&&e.cik==null&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m));let b=h,bn=-1;
+    for(const e of ad){const n=S.dus.filter(o=>o.canli&&o.cik==null&&Math.hypot(o.cx-e.cx,(o.cy-e.cy)*1.4)<r+o.r).length;if(n>bn){bn=n;b=e}}
+    u.isin={x:b.x,y:b.y,t:1,r,d};
+  }else if(u.t==='ozan'){       // ezgi: menzildeki herkese hasar, arkadaşlar kısa süre güçlü ve hızlı (Erman, 4 Ara)
+    const m=menzilHesap(u.t,u.l);for(const e of S.dus)if(e.canli&&e.cik==null&&e.y>UFUK-2&&menzilde(s.x,s.y,e,m)){yarala(e,d,false,'ozan');S.efekt.push({tip:'img',img:'nota',x:e.cx,y:e.cy-12,t:.5,max:.5,s:13})}
+    S.ozanT=3+ek;S.ozanGuc=.1+.05*ek;S.efekt.push({tip:'halka',x:s.x,y:s.y-60,r:m*.8,t:.6,max:.6,renk:'255,140,200'});for(let i=0;i<5;i++)S.efekt.push({tip:'img',img:'nota',x:s.x+(Math.random()-.5)*60,y:s.y-40-Math.random()*40,t:.7,max:.7,s:11});
   }else if(u.t==='boya'){       // deler geçer, boyanan düşman fazla hasar alır
     const a=Math.atan2(h.cy-oy,h.cx-ox);
     S.mermi.push({k:'cizgi',img:'dalga',x:ox,y:oy,vx:Math.cos(a)*230,vy:Math.sin(a)*230,a,omur:2.4,d:d*(1+.25*ek),r:(20+u.l*3+ek*6)*.64,boy:(40+u.l*4)*(1+.2*ek)*.384,vurulan:new Set()});   // 29 Kas: dalga görseli %20 küçük (.6 → .48, Erman); gece: etki alanı ve görsel %20 daha küçük (r ×.8 → ×.64, boy .48 → .384); vuruş alanı r aynı
@@ -718,6 +764,9 @@ function guncelle(dt){
   if(S.B.zaman){S.B.zamanT-=dt;if(S.B.zamanT<=0){S.B.zamanT=15;S.donma=2;cal('elektrik',.5)}}
   if(S.donma>0)S.donma-=dt;
   for(const p of S.sisler)p.t-=dt;S.sisler=S.sisler.filter(p=>p.t>0);
+  if(S.ozanT>0)S.ozanT-=dt;
+  for(const a of S.atesler){a.t-=dt;a.tik-=dt;if(a.tik<=0){a.tik=.5;for(const e of S.dus)if(e.canli&&e.cik==null&&Math.hypot(e.x-a.x,(e.y-a.y)*1.6)<a.r)yarala(e,a.dps*.5,false,'elf')}}
+  S.atesler=S.atesler.filter(a=>a.t>0);
 
   const yeni=[];
   for(const e of S.dus){
@@ -732,7 +781,7 @@ function guncelle(dt){
     if(e.buyu>0){e.buyu-=dt;e.buyuT-=dt;   // büyülü: durur, en yakın düşmana saldırır (Erman, 29 Kas: "çembere alsın, arkadaşlarına saldırsın")
       if(e.buyuT<=0){let h=null,hd=90;for(const o of S.dus)if(o!==e&&o.canli&&!(o.buyu>0)){const dd=Math.hypot(o.cx-e.cx,o.cy-e.cy);if(dd<hd){hd=dd;h=o}}
         if(h){e.buyuT=.5;yarala(h,e.buyuD,false,'akil');S.efekt.push({tip:'img',img:'akilgirdap',x:h.cx,y:h.cy,t:.25,max:.25,s:16});e.u+=Math.sign(h.u-e.u)*.04}
-        else{e.buyuT=.15;if(S.dus.some(o=>o!==e&&o.canli&&!(o.buyu>0)))e.y=Math.max(UFUK,e.y-12*dt)}}}   // saldıracak başka düşman yoksa geri yürümez, olduğu yerde donar
+        else{e.buyu=0}}}   // saldıracak kimse kalmadı: büyü bozulur (eskiden ufka geri yürüyordu ve kimse vuramıyordu)
     else if(S.donma<=0){
       if(e.y<DUR){const v=e.hiz*yk*(.55+.45*s)*dt;e.y=Math.min(DUR,e.y+v);if(e.k==='yuv')e.don+=v/(e.boy*s*.5)}
       else{e.atak=(e.atak||0)-dt;if(e.atak<=0){e.atak=.8;S.sur-=e.dmg;cal('ah',.4,.5);S.sarsinti=Math.max(S.sarsinti,.12);
@@ -752,8 +801,12 @@ function guncelle(dt){
 
   for(const s of slots)if(s.u&&!(S.surukle&&S.surukle.from===s)){
     const u=s.u;if(u.tas>0){u.tas-=dt;u.atT=0;continue}if(u.atT>0)u.atT-=dt;if(u.parla>0)u.parla-=dt;if(u.mg>0)u.mg-=dt;
-    if(u.u2){const v=u.u2;if(v.atT>0)v.atT-=dt;v.cd-=dt;if(v.cd<=0){if(ates({x:s.x,y:s.y,u:v}))v.cd=HT[v.t].hiz/S.B.hiz;else v.cd=.1}}
-    u.cd-=dt;if(u.cd<=0){if(ates(s))u.cd=HT[u.t].hiz*(u.t==='ninja'?Math.pow(.9,u.l-1):1)/S.B.hiz;else u.cd=.1}
+    if(u.isin){const q=u.isin;q.t-=dt;u.atT=.2;   // Portalcı düşmanların ortasında: tek dönüş vuruşu, sonra geri döner
+      if(!q.vurdu&&q.t<=.45){q.vurdu=true;S.dus.forEach(e=>{if(e.canli&&e.cik==null&&Math.hypot(e.cx-q.x,(e.cy-(q.y-12))*1.4)<q.r+e.r)yarala(e,q.d,false,'kapo')});
+        S.efekt.push({tip:'halka',x:q.x,y:q.y-8,r:q.r,t:.4,max:.4,renk:'64,224,230'});S.efekt.push({tip:'kivilcim',x:q.x,y:q.y-12,t:.3,max:.3,s:q.r});cal('pop',.4,.1)}
+      if(q.t<=0)u.isin=null;continue}
+    if(u.u2){const v=u.u2;if(v.atT>0)v.atT-=dt;v.cd-=dt;if(v.cd<=0){if(ates({x:s.x,y:s.y,u:v}))v.cd=HT[v.t].hiz/(S.B.hiz*(S.ozanT>0?1+S.ozanGuc:1));else v.cd=.1}}
+    u.cd-=dt;if(u.cd<=0){if(ates(s))u.cd=HT[u.t].hiz*(u.t==='ninja'?Math.pow(.9,u.l-1):1)/(S.B.hiz*(S.ozanT>0?1+S.ozanGuc:1));else u.cd=.1}
   }
 
   for(const p of S.mermi){
@@ -764,9 +817,10 @@ function guncelle(dt){
         if(p.alan){patla(p.h.cx,p.h.cy,p.alan,p.d,0,1,'alev');S.efekt.push({tip:'halka',x:p.h.x,y:p.h.y,r:p.alan,t:.3,max:.3,renk:'#ff8a3a'})}
         else if(p.buyu){if(p.h.canli&&p.h.k!=='boss'&&!(p.h.buyu>0)){p.h.buyu=p.buyu;p.h.buyuD=p.d;p.h.buyuT=0;S.efekt.push({tip:'yazi',yazi:'CHARMED!',x:p.h.cx,y:p.h.cy-30,vx:0,vy:-30,t:.8,max:.8,renk:'#d2b4ff'})}}
         else if(p.h.canli)yarala(p.h,p.d,p.delici,p.kaynak);
+        if(p.ates)S.atesler.push({x:p.h.x,y:p.h.y,r:p.ates.r,t:p.ates.t,max:p.ates.t,dps:p.ates.dps,tik:0});
         if(p.sis){S.sisler.push({x:p.h.x,y:p.h.y,r:p.sis.r,t:p.sis.t,max:p.sis.t,yk:p.sis.yk});p.h.yavas=1;p.h.yavasK=p.sis.yk}
         p.olu=true}
-      else{p.x+=dx/dd*p.hiz*dt;p.y+=dy/dd*p.hiz*dt}
+      else{p.x+=dx/dd*p.hiz*dt;p.y+=dy/dd*p.hiz*dt;if(p.yonlu)p.don=Math.atan2(dy,dx)}
     }else if(p.k==='kavis'){
       p.p+=dt/p.sure;if(p.p<0)continue;const q=Math.min(1,p.p);
       p.x=p.sx+(p.tx-p.sx)*q;p.y=p.sy+(p.ty-p.sy)*q-(p.dusme?0:Math.sin(q*Math.PI)*70);p.olcek=p.dusme?1:1+Math.sin(q*Math.PI)*.4;
@@ -799,6 +853,8 @@ function guncelle(dt){
 }
 
 // ================= Çiz =================
+// 4 Ara (Erman: "efektler videodaki gibi olsun"): hamur görsellerin arkasına yumuşak ışık
+function parlama(x,y,r,rgb,a=.6){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}
 function resim(img,x,y,w,h,ters=false,aci=0){
   if(!img)return;ctx.save();ctx.translate(x,y);if(aci)ctx.rotate(aci);if(ters)ctx.scale(-1,1);ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
 }
@@ -829,6 +885,12 @@ function ciz(){
   if(S.surukle&&!(S.surukle.teklif&&S.surukle.teklif.tur==='guc')){const d=S.surukle,hs=hedefSlot(d);
     if(hs){const t=d.teklif?d.t:d.u.t,l=d.teklif?1:d.u.l,ok=birakilir(d,hs);if(ok)menzilCiz(hs.x,hs.y,t,ok==='birlestir'?hs.u.l+1:l,.9)}}
   // sis alanları
+  for(const a of S.atesler){const al=Math.min(1,a.t/a.max*2.5),giris=Math.min(1,(a.max-a.t)*5);ctx.save();ctx.globalAlpha=al*.5;
+    ctx.fillStyle='rgba(60,25,8,.55)';ctx.beginPath();ctx.ellipse(a.x,a.y,a.r*.95,a.r*.5,0,0,7);ctx.fill();ctx.restore();
+    parlama(a.x,a.y-4,a.r*1.25,'255,140,40',.5*al);ctx.save();ctx.globalAlpha=al;
+    const n=a.r>30?5:3;for(let i=0;i<n;i++){const ac=i/n*6.283+a.x,fx=a.x+Math.cos(ac)*a.r*(i?.55:0),fy=a.y+Math.sin(ac)*a.r*(i?.28:0),kare=((S.t*7+i*1.7)|0)%2,
+      boy=a.r*(i?.62:.85)*giris*(1+.08*Math.sin(S.t*11+i*2)),im=IMG[kare?'ates2':'ates1'];if(im){const[w]=boyut(im,boy);ctx.drawImage(im,fx-w/2,fy-boy+4,w,boy)}}
+    ctx.restore()}
   for(const p of S.sisler){ctx.globalAlpha=Math.min(1,p.t/p.max*1.5)*.3;resim(IMG.sis1,p.x,p.y-4,p.r*2.4,p.r*.95);ctx.globalAlpha=1}
   // düşmanlar (uzaktan yakına)
   const sira=[...S.dus].sort((a,b)=>a.y-b.y);
@@ -878,7 +940,12 @@ function ciz(){
   for(const p of S.mermi){
     const img=IMG[p.img];const[w,h]=boyut(img,p.img==='sis1'?p.boy*.42:p.boy);const k=p.olcek||1;
     if(p.k==='cizgi'){ctx.globalAlpha=Math.min(1,p.omur*2);resim(img,p.x,p.y,w*k,h*k,false,p.a+Math.PI/2);ctx.globalAlpha=1}
-    else resim(img,p.x,p.y,w*k,h*k,false,p.don||0);
+    else{
+      if(p.img==='alevok'||p.img==='shuriken'){const ok=p.img==='alevok',a=p.h?Math.atan2((p.h.cy??p.h.y)-p.y,(p.h.cx??p.h.x)-p.x):(p.don||0),dx=Math.cos(a),dy=Math.sin(a);
+        if(ok)parlama(p.x,p.y,h*2.2,'255,150,40',.55);
+        for(let i=3;i>=1;i--){ctx.globalAlpha=.22*(4-i)/3;resim(img,p.x-dx*i*(ok?9:7),p.y-dy*i*(ok?9:7),w*k*(1-i*.08),h*k*(1-i*.08),false,ok?a:(p.don||0)-i*.6)}ctx.globalAlpha=1}
+      else if(p.img==='alevtopu')parlama(p.x,p.y,h*1.4,'255,120,30',.5);
+      resim(img,p.x,p.y,w*k,h*k,false,p.don||0)}
   }
   for(const b of S.simsek){
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
@@ -887,7 +954,7 @@ function ciz(){
   }
   for(const f of S.efekt){
     const a=f.t/(f.max||1);
-    if(f.tip==='halka'){ctx.globalAlpha=a;ctx.fillStyle='rgba(243,154,43,.35)';ctx.strokeStyle='#ffd27a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.x,f.y,f.r*(1.2-a*.5),f.r*(1.2-a*.5)*.6,0,0,7);ctx.fill();ctx.stroke()}
+    if(f.tip==='halka'){ctx.globalAlpha=a;ctx.fillStyle=f.renk?`rgba(${f.renk},.3)`:'rgba(243,154,43,.35)';ctx.strokeStyle=f.renk?`rgb(${f.renk})`:'#ffd27a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.x,f.y,f.r*(1.2-a*.5),f.r*(1.2-a*.5)*.6,0,0,7);ctx.fill();ctx.stroke()}
     else if(f.tip==='kivilcim'){ctx.globalAlpha=a;const s=f.s*(1.3-a*.5);resim(IMG.kivilcim,f.x,f.y,s,s,false,(1-a)*2)}
     else if(f.tip==='altinisin'){ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x2,f.y2);ctx.strokeStyle='rgba(255,179,0,.4)';ctx.lineWidth=7*a+13;ctx.stroke();ctx.strokeStyle='#ffe27a';ctx.lineWidth=7*a+2;ctx.stroke();ctx.restore()}
     else if(f.tip==='tasisin'){ctx.save();ctx.globalAlpha=a;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x2,f.y2);ctx.strokeStyle='rgba(122,114,104,.4)';ctx.lineWidth=5*a+10;ctx.stroke();ctx.strokeStyle='#cfc8bd';ctx.lineWidth=5*a+1;ctx.stroke();ctx.restore()}
@@ -949,6 +1016,18 @@ function girdapIsik(gd,b){return hazirTuval('gd'+b,GIRDAP+2*GIRDAP_PAY,GIRDAP+2*
 function seckinIsik(c){return hazirTuval('se'+c,150,76,(g,bf)=>{g.fillStyle=c;g.shadowColor=c;g.shadowBlur=12*bf;g.beginPath();g.ellipse(75,38,55,18,0,0,7);g.fill()})}
 
 function kahramanCiz(x,y,u,alfa=1){
+  if(u.isin&&S&&!(S.surukle&&S.surukle.u===u)){   // ışınlanma: kapıya girer (1→.78), düşmanların ortasında çıkar ve döner (.78→.22), geri gelir (.22→0)
+    const q=u.isin,sc=boyOlcek(q.y),g=IMG.portal_kapo||IMG.portal_girdap,dur=IMG.h_kapo_dur,at=IMG.h_kapo_at,hh0=60+u.l*2,hh=hh0*sc*1.35,py=y-6,ty=q.y-hh*.5;
+    const A=q.t>.78?(1-q.t)/.22:q.t<.22?q.t/.22:1,B=q.t>.78||q.t<.22?0:Math.min(1,(.78-q.t)/.12,(q.t-.22)/.12);   // A: evdeki kapı açıklığı, B: hedefteki
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+20,19,7,0,0,7);ctx.fill();
+    if(g&&A>0){parlama(x,py,24*A,'90,230,235',.45);resim(g,x,py,34*A,34*A,false,-S.t*7)}
+    if(q.t>.78||q.t<.22){const k=1-A,h=hh0*k;if(k>.05&&dur){const[w]=boyut(dur,h);ctx.save();ctx.globalAlpha=Math.min(1,k*1.5);ctx.drawImage(dur,x-w/2,y+20-h-(1-k)*14,w,h);ctx.restore()}}
+    if(B>0){parlama(q.x,ty,hh*.5*B,'90,230,235',.35*B);if(B<1)resim(IMG.kivilcim,q.x,ty,hh*.7*(1-B)+6,hh*.7*(1-B)+6,false,S.t*9);   /* 4 Ara (Erman): düşmanların orada portal yok, yalnız kıvılcım */
+      /* 4 Ara (Erman): 2B dönme yok; yerinde durur, ayağını kaldırıp indirir, tekmenin izi etrafında döner */
+      const tek=q.t<.58&&q.t>.32,kp=tek?(.58-q.t)/.26:0,im=tek&&at?at:(dur||at),h=hh*Math.min(1,B*1.2),[w]=boyut(im,h);
+      if(tek){ctx.save();ctx.strokeStyle='rgba(180,250,255,'+(.8*Math.sin(kp*Math.PI)).toFixed(2)+')';ctx.lineWidth=5*sc;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(q.x,q.y-h*.18,q.r*.85,q.r*.36,0,kp*Math.PI*2-2.2,kp*Math.PI*2);ctx.stroke();ctx.restore()}
+      ctx.drawImage(im,q.x-w/2,q.y-h-(tek?Math.sin(kp*Math.PI)*4:0),w,h)}
+    for(let i=0;i<u.l;i++)resim(IMG.yildiz,x-(u.l-1)*5.5+i*11,y-hh0+14,11,11);return}
   if(u.u2){kahramanCiz1(x+11,y,{...u.u2,tas:u.tas},alfa,.82);kahramanCiz1(x-11,y,u,alfa,.82);return}
   kahramanCiz1(x,y,u,alfa,1);
 }
@@ -964,6 +1043,7 @@ function kahramanCiz1(x,y,u,alfa=1,olc=1){
   resim(u.tas>0&&img?griAl(img):img,x+(u.atT>0?u.yon*6:0),y+20-hh/2,w,hh,u.yon<0);
   if(u.tas>0){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';yaziKontur(ctx,String(Math.ceil(u.tas)),x,y-6,16,'#f1ede6','#4a4540');ctx.restore()}
   for(let i=0;i<u.l;i++)resim(IMG.yildiz,x-(u.l-1)*5.5+i*11,y-hh+14,11,11);
+  if(S&&S.ozanT>0&&u.t!=='ozan'&&alfa===1)resim(IMG.nota,x+17,y-30+Math.sin(S.t*6+x)*2,9,10);
   ctx.globalAlpha=1;
 }
 
@@ -993,9 +1073,9 @@ function hudCiz(){
 // ================= Sürükle bırak =================
 function birakilir(d,s){
   if(d.teklif&&d.teklif.tur==='guc')return null;   // güç kartı kutuya bırakılmaz (29 Kas: sürüklerken HT[undefined] okunuyor, oyun donuyordu)
-  const t=d.teklif?d.t:d.u.t,l=d.teklif?1:d.u.l;if(!HT[t])return null;
+  const t=d.teklif?d.t:d.u.t;if(!HT[t])return null;const l=d.teklif?(HT[t].nadir?NADIR_SEVIYE:1):d.u.l;
   if(s===d.from)return null;if(!s.u)return 'koy';
-  if(s.u.t===t&&s.u.l===l&&l<5&&!HT[t].nadir)return 'birlestir';   // büyücüler tek seviye, birleşmez
+  if(s.u.t===t&&s.u.l===l&&l<5&&!s.u.u2&&!(d.u&&d.u.u2))return 'birlestir';   // 4 Ara (Erman): aynı büyücüden ikisi de birleşir (3★ + 3★ = 4★)
   if(HT[t].nadir&&HT[s.u.t].nadir&&s.u.t!==t&&!s.u.u2&&!(d.u&&d.u.u2))return 'buyubirles';   // iki farklı büyücü aynı karede durur, ikisi de büyü yapar (Erman, 29 Kas: "yer açmak için birleşebilsin")
   if(d.from)return 'degistir';return null;
 }
@@ -1050,6 +1130,7 @@ const durBtn=document.getElementById('dur'),durOv=document.getElementById('durOv
 function evGoster(b){const e=document.getElementById('ev');if(e)e.hidden=!b}   // Clay Hero içinde 🏠 (yalnız menü ekranlarında)
 function duraklat(ac){if(!S||!S.calisiyor)return;S.durdu=ac;S.surukle=null;durOv.hidden=!ac;durBtn.hidden=ac;evGoster(ac);if(muzik){if(ac)muzik.pause();else sesGuncelle()}}
 durBtn.onclick=()=>duraklat(true);document.getElementById('devamBtn').onclick=()=>duraklat(false);document.getElementById('bastanBtn').onclick=()=>basla();
+
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.calisiyor&&!S.durdu)duraklat(true)});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'){if(S&&S.durdu)duraklat(false);else duraklat(true)}});
 function zaferGoster(){
@@ -1064,34 +1145,42 @@ function zaferGoster(){
 }
 document.getElementById('sonsuzBtn').onclick=()=>{zaferOv.hidden=true;S.calisiyor=true;durBtn.hidden=false;evGoster(false);sesGuncelle()};
 document.getElementById('zTekrar').onclick=()=>basla();
-function gorunusSec(g){
-  gorunus=g;try{localStorage.setItem('kule_gorunus',g)}catch(_){}
-  document.querySelectorAll('#gorunus button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+function gorunusSec(){   // 4 Ara: görünüş seçimi yok; kahraman görselleri bir kez yüklenir
   baslaBtn.disabled=true;baslaBtn.textContent='Loading…';
-  kahramanYukle(g).then(()=>{if(g!==gorunus)return;Object.keys(kartOnbellek).forEach(k=>delete kartOnbellek[k]);ornekKartlar();baslaBtn.disabled=false;baslaBtn.textContent='Start defending'});
+  kahramanYukle().then(()=>{Object.keys(kartOnbellek).forEach(k=>delete kartOnbellek[k]);ornekKartlar();baslaBtn.disabled=false;baslaBtn.textContent='Start defending'});
 }
 // Kahraman tanıtımı: her kahraman bir sayfa, sağa kaydırılır (29 Kas gecesi, Erman)
 const KAH_YAZI={hasar:'DAMAGE',hiz:'SPEED',menzil:'RANGE',
-  nadir:'Rare wizard: from Tokyo on it sometimes appears on a card, at most once per game. It has one level and comes with 3 stars.',
+  nadir:'Rare wizard: from Tokyo on it sometimes appears on a card and comes with 3 stars. If the same wizard comes again, stack them: 4 and 5 stars. It has no power card.',
   normal:'Drop two of the same hero on each other to level up (up to 5 stars). Power cards boost damage, speed and range.',
   sehir:'Costume: ',seviye:'LEVEL',vurus:'DAMAGE / SHOT',menz:'RANGE',aralik:'Shot every',sn:' s',tum:'whole field',
-  kiyas:'The bars compare the heroes with each other.',
+  kiyas:'The bars compare the heroes with each other.',tur:'Hero',turNadir:'RARE',gucKart:'Power card',gucAcik:p=>'Damage +'+p+'% per card',sHasar:'DAMAGE',sMenzil:'RANGE',sAralik:'FIRE RATE',nadirKisa:'Comes with 3 stars. If the same wizard comes again, stack them: 4 and 5 stars.',ozelKart:'Special card',ozelTavan:'(up to 3 times)',diyar:'',gucBas:'damage / range',
   kart:(p,c,x,y)=>'Each damage card +'+p+'%: with 5 cards ×'+x+' (e.g. '+y+'★ '+c+')'};
 const kahSerit=document.getElementById('kahSerit'),kahNokta=document.getElementById('kahNokta'),kahOv=document.getElementById('kahOv');
+function kahResim(t){   // kart resmi: kahramanın diyarı önünde saldırı pozu
+  const d=HT[t],c=document.createElement('canvas');c.width=552;c.height=290;c.className='mtgResim';const g=c.getContext('2d'),a=IMG['arka_'+d.sehir];
+  if(a){const sw=a.width,sh=sw*290/552;g.drawImage(a,0,Math.max(0,(a.height-sh)*.25),sw,sh,0,0,552,290)}else{g.fillStyle=d.koyu;g.fillRect(0,0,552,290)}
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,552,290);
+  const h=IMG['h_'+d.kost+'_at'];if(h){const hh=250,hw=hh*h.width/h.height;g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=18;g.shadowOffsetY=6;g.drawImage(h,276-hw/2,2,hw,hh)}
+  return c}
 function ornekKartlar(){
-  kahSerit.innerHTML='';kahNokta.innerHTML='';
-  TURLER.forEach(t=>{const d=HT[t],sec=document.createElement('section');sec.setAttribute('aria-label',d.ad);
-    const ust=document.createElement('div');ust.className='kahUst';ust.appendChild(kartCiz(t,d.nadir?NADIR_SEVIYE:1));sec.appendChild(ust);
-    const bar=(ad,n)=>`<span>${ad}</span><span class="kahBar" style="--c:${d.renk}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'d':''}"></i>`).join('')}</span>`;
-    ust.insertAdjacentHTML('beforeend',`<div><h3 style="color:${renkKar(d.renk,.35)}">${d.ad}</h3><span class="kahRol" style="background:${d.koyu}">${d.rol}</span><p>${d.acik}</p></div>`);
-    sec.insertAdjacentHTML('beforeend',kahTablo(t)+
-      `<div class="kahStat">${bar(KAH_YAZI.hasar,d.hasarP)}${bar(KAH_YAZI.hiz,d.hizP)}${bar(KAH_YAZI.menzil,d.menzilP)}</div><div class="kahNot" style="padding:3px 8px">${KAH_YAZI.kiyas}</div>`+
-      `<div class="kahNot">${d.nadir?KAH_YAZI.nadir:KAH_YAZI.normal}${d.nadir?'':'<br>'+KAH_YAZI.sehir+SEHIRLER[d.sehir].ad}</div>`);
-    kahSerit.appendChild(sec);kahNokta.appendChild(document.createElement('i'))});
+  kahSerit.innerHTML='';kahNokta.innerHTML='';const en=document.documentElement.lang==='en',f=v=>Math.round(v).toLocaleString(en?'en':'tr');
+  TURLER.forEach((t,i)=>{const d=HT[t],sec=document.createElement('section');sec.setAttribute('aria-label',d.ad);
+    const kart=document.createElement('div');kart.className='mtg';kart.style.setProperty('--c',d.renk);kart.style.setProperty('--k',d.koyu);
+    const l0=d.nadir?NADIR_SEVIYE:1,sv=d.nadir?[3,4,5]:[1,2,3,4,5],mz=d.menzil>=9999?'∞':f(d.menzil-MENZIL_KAYMA),hs=l=>d.dmg*Math.pow(d.seviyeKat??2.3,l-1);
+    const ust=document.createElement('div');ust.className='mtgUst';ust.appendChild(kahResim(t));
+    ust.insertAdjacentHTML('beforeend',`<span class="mtgRol">${d.nadir?KAH_YAZI.turNadir+' · ':''}${d.rol}</span><span class="mtgYil">${'★'.repeat(l0)}</span><div class="mtgAd"><b>${d.ad}</b></div>`);
+    kart.appendChild(ust);
+    kart.insertAdjacentHTML('beforeend',`<div class="mtgIc"><div class="mtgSayi"><div><b>${f(hs(l0))}</b><i>${KAH_YAZI.sHasar}</i></div><div><b>${mz}</b><i>${KAH_YAZI.sMenzil}</i></div><div><b>${String(d.hiz).replace('.',en?'.':',')}${KAH_YAZI.sn}</b><i>${KAH_YAZI.sAralik}</i></div></div>`+
+      `<p><b>${d.yetenek}:</b> ${d.acik}.</p>`+
+      `<div class="mtgSev">${sv.map(l=>`<div><i>${'★'.repeat(l)}</i><b>${f(hs(l))}</b></div>`).join('')}</div>`+
+      (d.nadir?`<div class="mtgHap"><span>${KAH_YAZI.nadirKisa}</span></div>`:
+        `<div class="mtgHap"><b>${KAH_YAZI.gucKart}</b><span>${KAH_YAZI.gucAcik(hasarKartPct(t))}</span></div><div class="mtgHap"><b>${OZEL[t].ad}</b><span>${OZEL[t].acik} ${KAH_YAZI.ozelTavan}</span></div>`)+
+      `<p class="mtgSoz">“${d.soz}”</p></div>`);
+    sec.appendChild(kart);kahSerit.appendChild(sec);kahNokta.appendChild(document.createElement('i'))});
   kahGuncelle();
 }
-// gerçek sayılar oyunun kendi formülünden: hasar = taban × 2,3^(seviye-1), menzil = taban × (1 + artış × (seviye-1)); kartlar hariç
-function kahTablo(t){const d=HT[t],sv=d.nadir?[NADIR_SEVIYE]:[1,2,3,4,5],f=v=>Math.round(v).toLocaleString(document.documentElement.lang||'tr');
+function kahTablo(t){const d=HT[t],sv=d.nadir?[3,4,5]:[1,2,3,4,5],f=v=>Math.round(v).toLocaleString(document.documentElement.lang||'tr');
   const hs=l=>d.dmg*Math.pow(d.seviyeKat??2.3,l-1),mz=l=>d.menzil>=9999?KAH_YAZI.tum:f((d.menzil-MENZIL_KAYMA)*(1+(d.menzilArt??.06)*(l-1)));
   const ar=l=>(d.hiz*(t==='ninja'?Math.pow(.9,l-1):1)).toFixed(2).replace(/0$/,'').replace('.',document.documentElement.lang==='en'?'.':',');
   const kp=hasarKartPct(t),kx=Math.pow(1+kp/100,5),l4=d.nadir?NADIR_SEVIYE:4;
@@ -1108,25 +1197,45 @@ document.getElementById('kahGeri').onclick=()=>kahGit(kahSayfa()-1);
 document.getElementById('kahIleri').onclick=()=>kahGit(kahSayfa()+1);
 document.getElementById('kahBtn').onclick=()=>{kahOv.hidden=false;kahSerit.scrollLeft=0;kahGuncelle()};
 document.getElementById('kahKapat').onclick=()=>{kahOv.hidden=true};
-const gr=document.getElementById('gorunus');
-GORUNUSLER.forEach(g=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;b.setAttribute('aria-label','Look '+g.replace(/_/g,' '));
-  const i=document.createElement('img');i.src=R+'portre/'+g+'.jpg';i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>gorunusSec(g);gr.appendChild(b)});
 
+// 4 Ara (Erman: "menüde exit ve save and quit olmalı, kaldığı yerden devam edebilmeli"): kayıt dalga başında tutulur;
+// devam edince içinde bulunulan dalga baştan başlar (düşmanlar ve mermiler saklanmaz), kahramanlar, sur, kartlar ve puan aynen gelir.
+const KAYIT='kule_kayit',kayitBtn=document.getElementById('kayitBtn'),KAYIT_YAZI={devam:'▶ Continue',dalga:'Wave '};
+function kayitOku(){try{const k=JSON.parse(localStorage.getItem(KAYIT)||'null');return k&&k.v===2&&Array.isArray(k.slots)&&k.slots.some(u=>u&&HT[u.t])?k:null}catch(_){return null}}
+document.getElementById('kaydetBtn').onclick=()=>{kayitYaz();anaEkran()};document.getElementById('cikBtn').onclick=()=>anaEkran();kayitBtn.onclick=()=>kayittanBasla();
+function kayitSil(){try{localStorage.removeItem(KAYIT)}catch(_){}kayitGoster()}
+function kayitGoster(){const k=kayitOku();kayitBtn.hidden=!k;if(k)kayitBtn.textContent=KAYIT_YAZI.devam+' ('+KAYIT_YAZI.dalga+Math.max(1,k.dalga+1)+')'}
+function kayitYaz(){if(!S||!slots.some(s=>s.u))return false;const b=u=>u?{t:u.t,l:u.l,u2:u.u2?{t:u.u2.t,l:u.u2.l}:null}:null;
+  try{localStorage.setItem(KAYIT,JSON.stringify({v:2,dalga:Math.max(0,S.dalga-1),sur:S.sur,surMax:S.surMax,xp:S.xp,xpGerek:S.xpGerek,olen:S.olen,teklifSay:S.teklifSay||0,B:S.B,slots:slots.map(s=>b(s.u))}));return true}catch(_){return false}}
+function anaEkran(){if(S){S.calisiyor=false;S.durdu=false;S.surukle=null}if(muzik)muzik.pause();durOv.hidden=true;sonOv.hidden=true;zaferOv.hidden=true;durBtn.hidden=true;basOv.hidden=false;evGoster(true);kayitGoster()}
+function kayittanBasla(){const k=kayitOku();if(!k){basla();return}
+  basOv.hidden=true;sonOv.hidden=true;durOv.hidden=true;zaferOv.hidden=true;durBtn.hidden=false;evGoster(false);if(!muzik)sesHazirla();
+  yeniOyun();const yeni=t=>({t,l:1,cd:.2,atT:0,yon:1,parla:.6,mg:0});
+  slots.forEach((s,i)=>{const u=k.slots[i];s.u=u&&HT[u.t]?{...yeni(u.t),l:Math.min(5,Math.max(1,u.l|0)),...(u.u2&&HT[u.u2.t]?{u2:{...yeni(u.u2.t),l:Math.min(5,Math.max(1,u.u2.l|0))}}:{})}:null});
+  const B=k.B||{};S.B={...S.B,...B,dmg:{...S.B.dmg,...(B.dmg||{})},ek:{...S.B.ek,...(B.ek||{})}};
+  S.dalga=Math.max(0,k.dalga|0);S.sur=Math.max(1,+k.sur||200);S.surMax=Math.max(S.sur,+k.surMax||200);S.xp=+k.xp||0;S.xpGerek=+k.xpGerek||5;S.olen=+k.olen||0;S.teklifSay=Math.max(ILK_IKILI,k.teklifSay|0);
+  S.teklif=[];S.araT=2;const si=sehirNo(S.dalga+1);arka=arkaKur(si);arkaSehir=si;sesGuncelle();
+}
 function basla(){
   try{window.webkit.messageHandlers.olay.postMessage({ad:'level_play',oyun:'kule',seviye:1})}catch(_){} // Adjust: oyun başladı (3 Ara 2026)
-  basOv.hidden=true;sonOv.hidden=true;durOv.hidden=true;zaferOv.hidden=true;durBtn.hidden=false;evGoster(false);
+  kayitSil();basOv.hidden=true;sonOv.hidden=true;durOv.hidden=true;zaferOv.hidden=true;durBtn.hidden=false;evGoster(false);
   if(!muzik)sesHazirla();
   yeniOyun();arkaSehir=-1;arka=arkaKur(0);arkaSehir=0;sesGuncelle();
 }
 function bitti(){
   try{window.webkit.messageHandlers.olay.postMessage({ad:'level_fail',oyun:'kule',seviye:1})}catch(_){} // Adjust: sur yıkıldı (3 Ara 2026)
-  S.calisiyor=false;if(muzik)muzik.pause();
+  kayitSil();S.calisiyor=false;if(muzik)muzik.pause();
   let en=S.dalga;try{en=Math.max(en,+localStorage.getItem('kule_enIyi')||0);localStorage.setItem('kule_enIyi',en)}catch(_){}
   document.getElementById('sSehir').textContent=SEHIRLER[sehirNo(Math.max(1,S.dalga))].ad;
   document.getElementById('sDalga').textContent=S.dalga;document.getElementById('sOlen').textContent=S.olen;document.getElementById('sEnIyi').textContent=en;
   sonOv.hidden=false;durBtn.hidden=true;evGoster(true);
 }
-baslaBtn.onclick=basla;document.getElementById('tekrar').onclick=basla;
+// 4 Ara (Erman): oyun kısa bir giriş videosuyla başlar, "Geç" ile atlanır. Video yoksa ya da oynamazsa doğrudan oyun başlar.
+const girisOv=document.getElementById('girisOv'),girisVid=document.getElementById('girisVid');let girisVar=true;
+function girisBitir(){try{girisVid.pause()}catch(_){}girisOv.hidden=true;basla()}
+function girisOynat(){if(!girisVar){basla();return}basOv.hidden=true;girisOv.hidden=false;evGoster(false);try{girisVid.currentTime=0}catch(_){}girisVid.muted=sessiz;const p=girisVid.play();if(p&&p.catch)p.catch(girisBitir)}
+girisVid.onended=girisBitir;girisVid.onerror=()=>{girisVar=false;if(!girisOv.hidden)girisBitir()};document.getElementById('girisGec').onclick=girisBitir;
+baslaBtn.onclick=girisOynat;document.getElementById('tekrar').onclick=basla;
 
 Promise.all([
   ...ORTAK.map(a=>yukle(a,a.includes('/')?R+'oyun/'+a+'.png':V+a+'.png')),
@@ -1134,7 +1243,7 @@ Promise.all([
   ...SEHIRLER.map((s,i)=>s.kule?yukle('kule_'+i,V+s.kule):null).filter(Boolean),
   yukle('portal_cerceve',V+'portal_cerceve.png'),yukle('portal_girdap',V+'portal_girdap.png'),
   yukle('kapi',R+'oyun/tirtil/varlik/kapi.png'),
-]).then(()=>{arka=arkaKur(0);arkaSehir=0;gorunusSec(gorunus)});
+]).then(()=>{arka=arkaKur(0);arkaSehir=0;gorunusSec();kayitGoster()});
 requestAnimationFrame(dongu);
 </script>
 
