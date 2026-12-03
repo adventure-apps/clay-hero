@@ -1113,11 +1113,13 @@ GORUNUSLER.forEach(g=>{const b=document.createElement('button');b.type='button';
   const i=document.createElement('img');i.src=R+'portre/'+g+'.jpg';i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=()=>gorunusSec(g);gr.appendChild(b)});
 
 function basla(){
+  try{window.webkit.messageHandlers.olay.postMessage({ad:'level_play',oyun:'kule',seviye:1})}catch(_){} // Adjust: oyun başladı (3 Ara 2026)
   basOv.hidden=true;sonOv.hidden=true;durOv.hidden=true;zaferOv.hidden=true;durBtn.hidden=false;evGoster(false);
   if(!muzik)sesHazirla();
   yeniOyun();arkaSehir=-1;arka=arkaKur(0);arkaSehir=0;sesGuncelle();
 }
 function bitti(){
+  try{window.webkit.messageHandlers.olay.postMessage({ad:'level_fail',oyun:'kule',seviye:1})}catch(_){} // Adjust: sur yıkıldı (3 Ara 2026)
   S.calisiyor=false;if(muzik)muzik.pause();
   let en=S.dalga;try{en=Math.max(en,+localStorage.getItem('kule_enIyi')||0);localStorage.setItem('kule_enIyi',en)}catch(_){}
   document.getElementById('sSehir').textContent=SEHIRLER[sehirNo(Math.max(1,S.dalga))].ad;

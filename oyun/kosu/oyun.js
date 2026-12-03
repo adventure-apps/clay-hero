@@ -96,7 +96,7 @@
   }
   function rasgele(o) { o.tohum = (o.tohum * 16807) % 2147483647; return o.tohum / 2147483647; }
   function mesajVer(o, m, sn) { o.mesaj = m; o.mesajSn = sn; }
-  function baslat() { D.oyun = yeniOyun(D.seviye); ekranAc("oyun"); muzik(true); if (D.seviye === 0) cal("a_kosu1", 1); mesajVer(D.oyun, D.oyun.L.ad + ": catch the drones!", 2.5); }
+  function baslat() { olay("level_play", { oyun: "kosu", seviye: D.seviye + 1 }); D.oyun = yeniOyun(D.seviye); ekranAc("oyun"); muzik(true); if (D.seviye === 0) cal("a_kosu1", 1); mesajVer(D.oyun, D.oyun.L.ad + ": catch the drones!", 2.5); }
 
   // ---------- yol ----------
   function kappa(o, s) { // yolun s konumundaki eğriliği: parçalar yarım sinüs biçiminde başlar ve biter (ani kırılma yok)
@@ -195,7 +195,7 @@
     olay(kazandi ? "level_complete" : "level_fail", { oyun: "kosu", seviye: o.sv + 1 });
     if (kazandi && o.sv < SEVIYE.length - 1) {     // ara seviye: dronlar hızlanıp uzaklaşır, sıradaki seviye başlar
       // 22 Kas 2026: koşu KESİLMEZ. Seviye yerinde değişir, 3 sn geri sayım boyunca engel ve köşe gelmez; geçilen seviye kayıt noktasıdır.
-      cal("e_zafer", 0.5); o.sv++; o.L = SEVIYE[o.sv]; D.seviye = o.sv; seviyeYaz(); o.yakin = 0; o.gerisayim = 3;
+      cal("e_zafer", 0.5); o.sv++; o.L = SEVIYE[o.sv]; D.seviye = o.sv; seviyeYaz(); olay("level_play", { oyun: "kosu", seviye: o.sv + 1 });   // ara seviye: düğmesiz başlar o.yakin = 0; o.gerisayim = 3;
       o.engeller = o.engeller.filter(function (e) { return e.s < o.s; }); o.bosluklar = o.bosluklar.filter(function (b) { return b.b < o.s; });
       o.koseler = o.koseler.filter(function (k) { return k.donuldu || k.carpti || k.s + KOSE_BOY < o.s; });
       o.yol = o.yol.filter(function (p) { return !(p.kose && p.a > o.s); }); o.susler = o.susler.filter(function (u) { return !(u.tur === "ok" && u.s > o.s); });

@@ -114,7 +114,7 @@
       durum: "nisan", bekle: 0, cek: null, parcalar: [], mesaj: "Seviye " + (D.seviye + 1) + ": kuleyi yık!", mesajSn: 2.6, kol: 0 };
   }
   function mesajVer(o, m, sn) { o.mesaj = m; o.mesajSn = sn; }
-  function baslat() { D.oyun = yeniOyun(); ekranAc("oyun"); muzik(true); if (D.seviye === 0) cal("a_fbasla", 1); }
+  function baslat() { olay("level_play", { oyun: "final", seviye: D.seviye + 1 }); D.oyun = yeniOyun(); ekranAc("oyun"); muzik(true); if (D.seviye === 0) cal("a_fbasla", 1); }
   function uzayliSay(o) { return o.cisim.filter(function (b) { return !b.olu && uzayliMi(b); }).length; }
 
   function parca(o, x, y, res, n) {
