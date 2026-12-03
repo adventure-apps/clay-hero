@@ -117,9 +117,10 @@
     var p = film.play(); if (p && p.catch) p.catch(function () {});
   }
   function filmBitti() { var f = filmBitince; filmBitince = null; film.pause(); if (f) f(); }
-  film.addEventListener("ended", filmBitti);
+  // Adjust (3 Ara 2026): giriş filmi sonuna kadar izlendi mi, atlandı mı (uygulama cihaz başına bir kez gönderir)
+  film.addEventListener("ended", function () { if (film.dataset.ad === "giris" && filmBitince) olay("intro_complete"); filmBitti(); });
   film.addEventListener("error", function () { if (filmBitince) filmBitti(); });
-  $("gec").addEventListener("click", filmBitti);
+  $("gec").addEventListener("click", function () { if (film.dataset.ad === "giris" && filmBitince) olay("intro_skip"); filmBitti(); });
   // İlk film sayfa açılırken indirilmeye başlar; BAŞLA'ya basınca beklemesin (test ve devam bağlantılarında gerekmez)
   (function () { var q = new URLSearchParams(location.search); if (!q.get("test") && !q.get("devam") && !q.get("londra") && !q.get("merkez")) { film.src = "../filmler/ortak/giris.mp4"; film.load(); } })();
   film.addEventListener("timeupdate", function () {
@@ -336,6 +337,7 @@
   function oyunBaslat() {
     $("zamanAlan").style.display = kostum().guc ? "" : "none"; $("zamanD").textContent = kostum().guc === "dublor" ? "🎬" : kostum().guc === "renk" ? "🎨" : kostum().guc === "ninja" ? "⚡" : "⏱";
     D.oyun = bolumKur(); ekranAc("oyun");
+    olay("level_play", { oyun: "sehirler", seviye: SIRA.indexOf(D.sehir) + 1 });   // Adjust: seviye gerçekten başladı (her denemede; 3 Ara 2026). Uygulama oyun + seviyeyi event adına çevirir.
     muzikBasla();
     cal(sehir().pBasla, 1);
     mesajVer(DOKUNMATIK ? "Sol el: yürü, yukarı it zıpla, aşağı it eğil   Sağ el: ✸ " + (D.secim === "iyi" ? "ağ at" : "elektrik at") : "Yürü: ← →   Zıpla ve uç: ↑ ya da Boşluk   Eğil: ↓   " + (D.secim === "iyi" ? "Ağ at: X" : "Elektrik at: X"), 7);

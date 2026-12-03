@@ -117,6 +117,7 @@
     }
     o.platformlar.push({ x: G / 2, y: -YUKSEKLIK + 120, tur: "mor", g: 320, son: true });
     D.oyun = o; ekranAc("oyun"); muzikBasla(); cal("p_basla", 1);
+    olay("level_play", { oyun: "kacis", seviye: 1 });   // Adjust: seviye gerçekten başladı (her denemede; 3 Ara 2026). Uygulama oyun + seviyeyi event adına çevirir.
   }
 
   function mesajVer(m, sn) { D.oyun.mesaj = m; D.oyun.mesajSn = sn; }

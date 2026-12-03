@@ -6,6 +6,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
+  function olay(ad, p) { try { p = p || {}; p.ad = ad; window.webkit.messageHandlers.olay.postMessage(p); } catch (e) {} } // uygulamaya olay (Adjust); tarayıcıda sessizce geçer
   var TRD = document.documentElement.lang === "tr", MENU = TRD ? "menu_tr.html" : "menu.html";   // 28 Kas 2026: Türkçe sürüm index_tr.html (oyun_kaynak/sayfa_tr.py)
   function T(en, tr) { return TRD ? tr : en; }
   var TEN = [["acik", T("Light", "Açık"), "#f3c7a2"], ["bugday", T("Tan", "Buğday"), "#b9825a"], ["koyu", T("Deep", "Esmer"), "#6b422b"]];
@@ -58,7 +59,7 @@
   });
   $("hazir").addEventListener("click", function () {
     var isim = (K.isim || "").trim(); if (!isim) { $("durum").textContent = T("Give your hero a name first.", "Önce kahramanına bir ad ver."); $("isim").focus(); return; }
-    sakla(); $("durum").textContent = isim + T(" is ready!", " hazır!"); location.href = MENU; // ana menü; kahraman localStorage "clayHero"dan okunur
+    sakla(); olay("hero_complete"); $("durum").textContent = isim + T(" is ready!", " hazır!"); location.href = MENU; // ana menü; kahraman localStorage "clayHero"dan okunur
   });
 
   ciz(); secenekler();

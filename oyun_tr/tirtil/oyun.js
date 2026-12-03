@@ -190,6 +190,7 @@
   }
   function oyunBaslat() {
     D.bolum = Math.max(1, Math.min(BOLUM_SAYISI, D.bolum || 1)); ITME = ITME_B[D.bolum - 1];
+    olay("level_play", { oyun: "tirtil", seviye: D.bolum });   // Adjust: seviye gerçekten başladı (her denemede; 3 Ara 2026). Uygulama oyun + seviyeyi event adına çevirir.
     var g = [], tas = [], r, s2;
     for (r = 0; r < SAT; r++) { g.push([]); for (s2 = 0; s2 < SUT; s2++) g[r].push(-1); }
     tahtaKur(g);
