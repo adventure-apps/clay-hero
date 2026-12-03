@@ -323,9 +323,10 @@
   // ---------- film ve düğmeler ----------
   function filmOynat(sonra) {
     var f = $("film"), g = $("gec"), bitti = false;
-    function kapat() { if (bitti) return; bitti = true; f.pause(); f.style.display = "none"; g.style.display = "none"; sonra(); }
+    // iOS WebKit: ölçeklenen (transform) #sahne, z-index'i yüksek sabit #film'in ÖNÜNE çiziliyordu; film sesi gelip görüntü görünmüyordu (3 Ara 2026, TestFlight). Film oynarken sahne gizlenir.
+    function kapat() { if (bitti) return; bitti = true; f.pause(); f.style.display = "none"; $("sahne").style.visibility = ""; g.style.display = "none"; sonra(); }
     if (BAG.get("film") === "0") { sonra(); return; }
-    f.src = "../../filmler/ortak/final_giris.mp4"; f.style.display = "block"; g.style.display = "block"; f.onended = kapat; f.onerror = kapat; g.onclick = kapat;
+    f.src = "../../filmler/ortak/final_giris.mp4"; f.style.display = "block"; $("sahne").style.visibility = "hidden"; g.style.display = "block"; f.onended = kapat; f.onerror = kapat; g.onclick = kapat;
     var p = f.play(); if (p && p.catch) p.catch(kapat);
   }
   $("basla").addEventListener("click", function () { ekranAc("oyun"); filmOynat(function () { baslat(); }); });

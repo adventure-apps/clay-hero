@@ -483,13 +483,14 @@
   // başlıyor, START'a tekrar tekrar basılıyordu. Artık: film yüklenirken START bir daha filmi baştan yüklemez, kapak kapanır;
   // film FILM_BEKLE sn içinde oynamaya başlamazsa oyun filmsiz başlar.
   var film = $("film"), filmde = false, filmSayac = 0, FILM_BEKLE = 8000;
-  function filmBitti() { if (!filmde) return; filmde = false; clearTimeout(filmSayac); film.pause(); film.style.display = "none"; $("gec").style.display = "none"; baslat(); }
+  // iOS WebKit: ölçeklenen (transform) #sahne, z-index'i yüksek sabit #film'in ÖNÜNE çiziliyordu; film sesi gelip görüntü görünmüyordu (3 Ara 2026, TestFlight). Film oynarken sahne gizlenir.
+  function filmBitti() { if (!filmde) return; filmde = false; clearTimeout(filmSayac); film.pause(); film.style.display = "none"; sahne.style.visibility = ""; $("gec").style.display = "none"; baslat(); }
   film.addEventListener("playing", function () { clearTimeout(filmSayac); });
   film.addEventListener("ended", filmBitti); film.addEventListener("error", filmBitti); $("gec").addEventListener("click", filmBitti);
   $("basla").addEventListener("click", function () {
     if (filmde) return;   // film yükleniyor: ikinci dokunuş filmi baştan yüklemesin
     if (D.seviye > 0) { baslat(); return; }
-    filmde = true; $("kapak").classList.remove("acik"); filmSayac = setTimeout(filmBitti, FILM_BEKLE); film.src = "../../filmler/" + CH.gorunus + "/kosu_giris.mp4"; film.style.display = "block"; $("gec").style.display = "block";
+    filmde = true; $("kapak").classList.remove("acik"); filmSayac = setTimeout(filmBitti, FILM_BEKLE); film.src = "../../filmler/" + CH.gorunus + "/kosu_giris.mp4"; film.style.display = "block"; sahne.style.visibility = "hidden"; $("gec").style.display = "block";
     var p = film.play(); if (p && p.catch) p.catch(function () { filmBitti(); });
   });
   $("tekrar").addEventListener("click", baslat);
