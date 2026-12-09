@@ -1,3 +1,5 @@
+> **Taşındı (4 Ara 2026):** oyun artık `adventure-apps/minik-araba` deposunda. Buradaki `yaris.html` yalnız yeni adrese yönlendirir (9 Ara 2026, Erman); bu notlar eski kopyaya aittir, güncel notlar yeni depoda.
+
 # Minik Araba: uygulama sürümü için notlar
 
 ## Modlar ve arabalar (1 Ara 2026, YÜRÜRLÜKTE)
