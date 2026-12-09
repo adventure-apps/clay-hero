@@ -9,7 +9,7 @@
 - Yeni araba özellikleri (kodda `ARABA_OZ`): `ezme` iniş ezilmesi çarpanı, `virajH` virajlı bölümde azami hız çarpanı, `duz` viraj yokken zamanla eklenen azami hız payı. `sakizK` sakızdaki yavaşlama çarpanı, `tumsek` tümsekten havalanırken eklenen dikey hız, `inisSavr` tümsek inişinden sonraki yanal savrulma. İlerleme `yaris_kayit` içinde `bolum` alanında.
 - Bölüm geçilince sonuç ekranında "YENİ ARABA AÇILDI" kartı çıkar; "Sonraki bölüm" önce "Arabanı seç" ekranını açar ve yeni açılan araba seçili gelir (oyuncu isterse eskisine döner).
 - Ana menüdeki araba listesi Arcade garajıdır: kilitli arabaya bakılabilir (kartta "KİLİTLİ" yazar ve hangi bölümde açılacağı görünür) ama seçilemez.
-- **Online (GEÇİCİ, test için):** `ONLINE_HEPSI=true` iken 9 araba ve 5 kahraman arabasının hepsi seçilebilir (Erman, 2 Ara 2026: "test etmem lazım"). Yayın öncesi `false` yapılırsa asıl kural geri gelir:
+- **Online test anahtarı:** `ONLINE_HEPSI=true` iken bütün arabalar seçilebilir (2–9 Ara 2026 arası test için açıktı). 9 Ara 2026 (Erman): `false` yapıldı, asıl kural yürürlükte:
 - **Online (asıl kural):** yalnız 5 kahraman arabası (ateş edenler). Online'a basan herkes (oyunu kuran da, katılan da) önce "Arabanı seç" ekranını görür: önizleme, güç ve "İlerle"; sonra oyun listesine geçer (`ayar.onKah`).
 - **Survivor:** 7 araba görünür ama yalnız Arcade'de açılmış olanlar seçilir; kahraman arabaları yok. Survivor'a basınca aynı "Arabanı seç" ekranı açılır (`ayar.svSira`).
 - Botlar: Survivor'da yalnız normal arabalarla (güç yok), Online'da yalnız kahraman arabalarıyla gelir.
